@@ -23,6 +23,16 @@
 			<name>Jakub Kubiś</name>
 			<email>247712@edu.p.lodz.pl</email>
 		</developer>
+		<developer>
+			<id>247651</id>
+			<name>Kamil Dzierżawski</name>
+			<email>247651@edu.p.lodz.pl</email>
+		</developer>
+		<developer>
+			<id>248676</id>
+			<name>Wiktoria Bilecka</name>
+			<email>248676@edu.p.lodz.pl</email>
+		</developer>
 	</developers>
 	<scm>
 		<connection/>
