@@ -18,7 +18,11 @@
 		<license/>
 	</licenses>
 	<developers>
-		<developer/>
+		<developer>
+			<id>247711</id>
+			<name>Mikołaj Kubik</name>
+			<email>247711@edu.p.lodz.pl</email>
+		</developer>
 	</developers>
 	<scm>
 		<connection/>
