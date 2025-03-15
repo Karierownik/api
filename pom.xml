@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>pl.lodz.p.it.ssbd2025</groupId>
 	<artifactId>ssbd01</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.1</version>
 	<name>Oferty pracy</name>
 	<description>Wyszukiwarka ofert pracy IT</description>
 	<url/>
@@ -38,6 +38,11 @@
 			<id>247651</id>
 			<name>Kamil Dzierżawski</name>
 			<email>247651@edu.p.lodz.pl</email>
+		</developer>
+		<developer>
+			<id>247677</id>
+			<name>Grzegorz Janasek</name>
+			<email>247677@edu.p.lodz.pl</email>
 		</developer>
 		<developer>
 			<id>248676</id>
