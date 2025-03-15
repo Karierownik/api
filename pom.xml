@@ -18,6 +18,12 @@
 		<license/>
 	</licenses>
 	<developers>
+		<developer/>
+		<developer>
+			<id>247662</id>
+			<name>Mateusz Giełczyński</name>
+			<email>247662@edu.p.lodz.pl</email>
+		</developer>
 		<developer>
 			<id>247711</id>
 			<name>Mikołaj Kubik</name>
