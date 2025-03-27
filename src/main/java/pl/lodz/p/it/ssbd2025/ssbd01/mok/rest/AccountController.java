@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/accounts")
+@RequestMapping("/api/accounts")
 @RequiredArgsConstructor
 public class AccountController {
     private final AccountService accountService;
@@ -24,7 +24,6 @@ public class AccountController {
     @GetMapping
     public ResponseEntity<List<AccountOutputDTO>> getAll() {
         List<Account> accounts = accountService.findAll();
-        Set<Role> roles = accounts.get(0).getRoles();
         return accounts.isEmpty() ? ResponseEntity.noContent().build()
                 : ResponseEntity.ok(accounts.stream().map(AccountMapper::toAccountOutputDTO).toList());
     }
