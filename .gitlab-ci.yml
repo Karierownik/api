@@ -1,0 +1,17 @@
+stages:
+  - test
+
+unit-test-job:
+  stage: test
+  image:  maven:3.9.9-amazoncorretto-23
+  script:
+    - mvn $MAVEN_CLI_OPTS clean verify org.jacoco:jacoco-maven-plugin:prepare-agent test jacoco:report
+  artifacts:
+    when: always
+    paths:
+      - target/site/
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+        - target/failsafe-reports/TEST-*.xml
+
