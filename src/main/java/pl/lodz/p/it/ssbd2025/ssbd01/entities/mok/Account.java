@@ -51,7 +51,7 @@ public class Account extends AbstractEntity {
     @Column(name=DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false)
     private boolean isPasswordChangeRequired;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_LOCATION_ID,
                 nullable = false, referencedColumnName = DatabaseConsts.ID,
                 foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_LOCATION_ID_FK)
@@ -64,12 +64,12 @@ public class Account extends AbstractEntity {
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = DatabaseConsts.ACCOUNT_ROLE_TABLE,
-            joinColumns = @JoinColumn(
+            inverseJoinColumns = @JoinColumn(
                     name = DatabaseConsts.ACCOUNT_ROLE_ID,
                     referencedColumnName = DatabaseConsts.ID,
                     foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_ROLE_ID_FK)
             ),
-            inverseJoinColumns = @JoinColumn(
+            joinColumns = @JoinColumn(
                     name = DatabaseConsts.ACCOUNT_ID,
                     referencedColumnName = DatabaseConsts.ID,
                     foreignKey = @ForeignKey(name = DatabaseConsts.USER_ROLE_ACCOUNT_ID_FK)
