@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: postgres_ssbd
+    restart: always
+    environment:
+      POSTGRES_DB: ssbd01
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./create-user.sql:/docker-entrypoint-initdb.d/create-user.sql
+      - ./pg_hba.conf:/etc/postgresql/pg_hba.conf
