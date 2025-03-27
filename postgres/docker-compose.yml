@@ -1,10 +1,8 @@
-version: '3.8'
-
 services:
   postgres:
-    image: postgres:17
-    container_name: postgres_ssbd
-    restart: always
+    image: postgres:17.4
+    container_name: postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ssbd01
       POSTGRES_USER: admin
@@ -12,5 +10,22 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./create-user.sql:/docker-entrypoint-initdb.d/create-user.sql
-      - ./pg_hba.conf:/etc/postgresql/pg_hba.conf
+      - postgre-data:/var/lib/postgresql/data
+      - ./config/create-user.sql:/docker-entrypoint-initdb.d/create-user.sql
+      - ./config/pg_hba.conf:/etc/postgresql/pg_hba.conf
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin4_container
+    restart: always
+    ports:
+      - "8888:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+
+volumes:
+  pgadmin-data:
+  postgre-data:
