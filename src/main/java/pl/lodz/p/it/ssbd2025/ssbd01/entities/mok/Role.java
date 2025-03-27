@@ -1,0 +1,22 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.entities.mok;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+
+
+@Entity
+@Table(name = DatabaseConsts.ROLE_TABLE)
+@Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Role extends AbstractEntity {
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = DatabaseConsts.ROLE_NAME, nullable = false, unique = true)
+    private RoleName roleName;
+}
