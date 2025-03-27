@@ -1,22 +1,22 @@
 CREATE TABLE account
 (
-    id                          UUID         NOT NULL,
+    id                          UUID                        NOT NULL,
     version                     BIGINT,
     created_by                  UUID,
     created_at                  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at                 TIMESTAMP WITHOUT TIME ZONE,
     modified_by                 UUID,
-    login                       VARCHAR(255) NOT NULL,
-    password_hash               VARCHAR(255) NOT NULL,
-    first_name                  VARCHAR(255) NOT NULL,
-    last_name                   VARCHAR(255) NOT NULL,
-    email                       VARCHAR(255) NOT NULL,
-    language                    VARCHAR(255) NOT NULL,
-    two_factor_enabled          BOOLEAN      NOT NULL,
-    active                      BOOLEAN      NOT NULL,
-    verified                    BOOLEAN      NOT NULL,
-    is_password_change_required BOOLEAN      NOT NULL,
-    location_id                 UUID         NOT NULL,
+    login                       VARCHAR(255)                NOT NULL,
+    password_hash               VARCHAR(255)                NOT NULL,
+    first_name                  VARCHAR(255)                NOT NULL,
+    last_name                   VARCHAR(255)                NOT NULL,
+    email                       VARCHAR(255)                NOT NULL,
+    language                    VARCHAR(255)                NOT NULL,
+    two_factor_enabled          BOOLEAN                     NOT NULL,
+    active                      BOOLEAN                     NOT NULL,
+    verified                    BOOLEAN                     NOT NULL,
+    is_password_change_required BOOLEAN                     NOT NULL,
+    location_id                 UUID                        NOT NULL,
     blocked_till                TIMESTAMP WITHOUT TIME ZONE,
     CONSTRAINT pk_account PRIMARY KEY (id)
 );
@@ -30,55 +30,55 @@ CREATE TABLE account_role
 
 CREATE TABLE domain
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        VARCHAR(255) NOT NULL,
-    description VARCHAR(255) NOT NULL,
+    name        VARCHAR(255)                NOT NULL,
+    description VARCHAR(255)                NOT NULL,
     CONSTRAINT pk_domain PRIMARY KEY (id)
 );
 
 CREATE TABLE employment_type
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        VARCHAR(255) NOT NULL,
+    name        VARCHAR(255)                NOT NULL,
     CONSTRAINT pk_employment_type PRIMARY KEY (id)
 );
 
 CREATE TABLE job_application
 (
-    id                         UUID         NOT NULL,
+    id                         UUID                        NOT NULL,
     version                    BIGINT,
     created_by                 UUID,
     created_at                 TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at                TIMESTAMP WITHOUT TIME ZONE,
     modified_by                UUID,
-    job_application_account_id UUID         NOT NULL,
-    job_offer_id               UUID         NOT NULL,
+    job_application_account_id UUID                        NOT NULL,
+    job_offer_id               UUID                        NOT NULL,
     cv_file_path               VARCHAR(255),
-    email_to_send_to           VARCHAR(255) NOT NULL,
+    email_to_send_to           VARCHAR(255)                NOT NULL,
     CONSTRAINT pk_job_application PRIMARY KEY (id)
 );
 
 CREATE TABLE job_offer
 (
-    id              UUID         NOT NULL,
+    id              UUID                        NOT NULL,
     version         BIGINT,
     created_by      UUID,
     created_at      TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at     TIMESTAMP WITHOUT TIME ZONE,
     modified_by     UUID,
-    job_title       VARCHAR(255) NOT NULL,
+    job_title       VARCHAR(255)                NOT NULL,
     company_name    VARCHAR(255),
-    description     VARCHAR(255) NOT NULL,
+    description     VARCHAR(255)                NOT NULL,
     job_location    VARCHAR(255),
     work_mode       VARCHAR(255),
     origin_url      VARCHAR(255),
@@ -97,48 +97,42 @@ CREATE TABLE job_offer_technology
 
 CREATE TABLE location
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        VARCHAR(255) NOT NULL,
+    name        VARCHAR(255)                NOT NULL,
     CONSTRAINT pk_location PRIMARY KEY (id)
 );
 
 CREATE TABLE login_attempt
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    account_id  UUID         NOT NULL,
+    account_id  UUID                        NOT NULL,
     time        TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    ip_address  VARCHAR(255) NOT NULL,
-    success     BOOLEAN      NOT NULL,
+    ip_address  VARCHAR(255)                NOT NULL,
+    success     BOOLEAN                     NOT NULL,
     CONSTRAINT pk_login_attempt PRIMARY KEY (id)
-);
-
-CREATE TABLE password_hashes
-(
-    account_id          UUID         NOT NULL,
-    old_password_hashes VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE profile
 (
-    id                     UUID NOT NULL,
+    id                     UUID                        NOT NULL,
     version                BIGINT,
     created_by             UUID,
     created_at             TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at            TIMESTAMP WITHOUT TIME ZONE,
     modified_by            UUID,
-    account_id             UUID NOT NULL,
-    perferred_work_mode_id UUID NOT NULL,
-    employment_type_id     UUID NOT NULL,
+    account_id             UUID                        NOT NULL,
+    perferred_work_mode_id UUID                        NOT NULL,
+    employment_type_id     UUID                        NOT NULL,
     location_enabled       BOOLEAN,
     CONSTRAINT pk_profile PRIMARY KEY (id)
 );
@@ -152,49 +146,49 @@ CREATE TABLE profile_technology
 
 CREATE TABLE specialisation
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        VARCHAR(255) NOT NULL,
-    description VARCHAR(255) NOT NULL,
-    domain_id   UUID         NOT NULL,
+    name        VARCHAR(255)                NOT NULL,
+    description VARCHAR(255)                NOT NULL,
+    domain_id   UUID                        NOT NULL,
     CONSTRAINT pk_specialisation PRIMARY KEY (id)
 );
 
 CREATE TABLE technology
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        VARCHAR(255) NOT NULL,
-    description VARCHAR(255) NOT NULL,
+    name        VARCHAR(255)                NOT NULL,
+    description VARCHAR(255)                NOT NULL,
     CONSTRAINT pk_technology PRIMARY KEY (id)
 );
 
 CREATE TABLE token
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    content     VARCHAR(255) NOT NULL,
-    type_id     UUID         NOT NULL,
-    account_id  UUID         NOT NULL,
+    content     VARCHAR(255)                NOT NULL,
+    type_id     UUID                        NOT NULL,
+    account_id  UUID                        NOT NULL,
     expires_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     CONSTRAINT pk_token PRIMARY KEY (id)
 );
 
 CREATE TABLE token_type
 (
-    id          UUID NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
@@ -206,25 +200,25 @@ CREATE TABLE token_type
 
 CREATE TABLE user_role
 (
-    id          UUID         NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        VARCHAR(255) NOT NULL,
+    name        VARCHAR(255)                NOT NULL,
     CONSTRAINT pk_user_role PRIMARY KEY (id)
 );
 
 CREATE TABLE work_mode
 (
-    id          UUID     NOT NULL,
+    id          UUID                        NOT NULL,
     version     BIGINT,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        SMALLINT NOT NULL,
+    name        SMALLINT                    NOT NULL,
     CONSTRAINT pk_work_mode PRIMARY KEY (id)
 );
 
@@ -460,22 +454,21 @@ ALTER TABLE token
     ADD CONSTRAINT TYPE_ID_FK FOREIGN KEY (type_id) REFERENCES token_type (id);
 
 ALTER TABLE account_role
-    ADD CONSTRAINT account_role_id_fk FOREIGN KEY (account_role_id) REFERENCES account (id);
+    ADD CONSTRAINT account_role_id_fk FOREIGN KEY (account_id) REFERENCES account (id);
 
 ALTER TABLE account_role
-    ADD CONSTRAINT account_role_id_fk4I0rDZ FOREIGN KEY (account_id) REFERENCES user_role (id);
-
-ALTER TABLE password_hashes
-    ADD CONSTRAINT password_hashes_fk FOREIGN KEY (account_id) REFERENCES account (id);
+    ADD CONSTRAINT account_role_id_fkZLSmwZ FOREIGN KEY (account_role_id) REFERENCES user_role (id);
 
 ALTER TABLE job_offer_technology
     ADD CONSTRAINT technology_id_fk FOREIGN KEY (technology_id) REFERENCES job_offer (id);
 
 ALTER TABLE profile_technology
-    ADD CONSTRAINT technology_id_fk5wgCwL FOREIGN KEY (technology_id) REFERENCES profile (id);
+    ADD CONSTRAINT technology_id_fk6tZrNA FOREIGN KEY (profile_id) REFERENCES technology (id);
 
 ALTER TABLE profile_technology
-    ADD CONSTRAINT technology_id_fkcERwpz FOREIGN KEY (profile_id) REFERENCES technology (id);
+    ADD CONSTRAINT technology_id_fkPVHxXb FOREIGN KEY (technology_id) REFERENCES profile (id);
 
 ALTER TABLE job_offer_technology
-    ADD CONSTRAINT technology_id_fkdVhwE1 FOREIGN KEY (job_offer_id) REFERENCES technology (id);
+    ADD CONSTRAINT technology_id_fkikbgW4 FOREIGN KEY (job_offer_id) REFERENCES technology (id);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO mok;
