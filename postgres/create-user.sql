@@ -1,0 +1,5 @@
+CREATE USER mok WITH PASSWORD 'mok';
+CREATE USER moop WITH PASSWORD 'moop';
+
+GRANT USAGE ON SCHEMA public TO mok, moop;
+GRANT CREATE, CONNECT ON DATABASE public TO mok, moop;
