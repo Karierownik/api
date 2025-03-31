@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 
 @Getter
@@ -19,10 +20,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 public class Specialisation extends AbstractEntity {
 
     @NotNull
-    @Column(name = DatabaseConsts.SPECIALISATION_NAME, unique = true, nullable = false)
+    @Column(name = DatabaseConsts.SPECIALISATION_NAME, unique = true, nullable = false, length = ValidationConsts.SPECIALISATION_NAME_MAX_LENGTH)
     private String name;
 
-    @Column(name = DatabaseConsts.SPECIALISATION_DESCRIPTION, unique = true, nullable = false)
+    @Column(name = DatabaseConsts.SPECIALISATION_DESCRIPTION, nullable = false, length = ValidationConsts.SPECIALISATION_DESCRIPTION_MAX_LENGTH)
     private String description;
 
     @ManyToOne
@@ -30,8 +31,5 @@ public class Specialisation extends AbstractEntity {
                 referencedColumnName = DatabaseConsts.ID,
                 foreignKey = @ForeignKey(name = DatabaseConsts.SPECIALISATION_DOMAIN_DOMAIN_ID_FK))
     private Domain domain;
-
-
-
 
 }

@@ -64,7 +64,6 @@ public class DatabaseConsts {
 
     /* token type */
     public static final String TOKEN_TYPE_TABLE = "token_type";
-    public static final String TOKEN_TYPE_ENUM = "token_type_enum";
 
     /* job offer */
     public static final String JOB_OFFER_TABLE = "job_offer";
@@ -88,17 +87,16 @@ public class DatabaseConsts {
     /* profile */
     public static final String PROFILE_TABLE = "profile";
     public static final String PROFILE_TECHNOLOGY_TABLE = "profile_technology";
+    public static final String PROFILE_PREFFERED_WORK_MODE = "preferred_work_mode";
     public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID = "technology_id";
     public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID_FK = "technology_id_fk";
     public static final String PROFILE_TECHNOLOGY_PROFILE_ID = "profile_id";
     public static final String PROFILE_TECHNOLOGY_PROFILE_ID_FK = "profile_id_fk";
-    public static final String PROFILE_PREFERRED_WORK_MODE_ID = "perferred_work_mode_id";
-    public static final String PROFILE_EMPLOYMENT_TYPE_ID = "employment_type_id";
-    public static final String PROFILE_PREFERRED_WORK_MODE_ID_FK = "perferred_work_mode_id_fk";
-    public static final String PROFILE_EMPLOYMENT_TYPE_ID_FK = "employment_type_id_fk";
     public static final String PROFILE_LOCATION_ENABLED = "location_enabled";
     public static final String PROFILE_ACCOUNT_ID_FK = "profile_account_id_fk";
 
+
+    /* technology */
 
     public static final String TECHNOLOGY_TABLE = "technology";
     public static final String TECHNOLOGY_NAME = "name";
@@ -106,6 +104,7 @@ public class DatabaseConsts {
 
 
     /* specialisation */
+
     public static final String SPECIALISATION_TABLE = "specialisation";
     public static final String SPECIALISATION_NAME = "name";
     public static final String SPECIALISATION_DESCRIPTION = "description";
@@ -120,12 +119,8 @@ public class DatabaseConsts {
 
 
     /* employment type*/
-    public static final String EMPLOYMENT_TYPE_TABLE = "employment_type";
+
     public static final String EMPLOYMENT_TYPE_NAME = "name";
-
-
-    public static final String WORK_MODE_TABLE = "work_mode";
-    public static final String WORK_MODE_NAME = "name";
 
     /* job application */
     public static final String JOB_APPLICATION_TABLE = "job_application";
