@@ -1,28 +1,25 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
-import java.util.Set;
-
-@Getter @Setter
 @Table(name = DatabaseConsts.DOMAIN_TABLE)
+@Getter @Setter
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
 public class Domain extends AbstractEntity {
 
-    @Column(name = DatabaseConsts.DOMAIN_NAME, unique = true, nullable = false)
+    @Column(name = DatabaseConsts.DOMAIN_NAME, unique = true, nullable = false, length = ValidationConsts.DOMAIN_NAME_MAX_LENGTH)
     private String name;
 
-    @Column(name = DatabaseConsts.DOMAIN_DESCRIPTION, unique = true, nullable = false)
+    @Column(name = DatabaseConsts.DOMAIN_DESCRIPTION, nullable = false, length = ValidationConsts.DOMAIN_DESCRIPTION_MAX_LENGTH)
     private String description;
-
-    @OneToMany(mappedBy = DatabaseConsts.DOMAIN_TABLE, cascade = CascadeType.ALL)
-    private Set<Specialisation> specialisations;
 }

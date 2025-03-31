@@ -3,7 +3,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -12,8 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
-
-import java.util.Set;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 @Getter
 @Setter
@@ -24,13 +22,10 @@ import java.util.Set;
 public class Technology extends AbstractEntity {
 
     @NotNull
-    @Column(name = DatabaseConsts.TECHNOLOGY_NAME, unique = true, nullable = false)
+    @Column(name = DatabaseConsts.TECHNOLOGY_NAME, unique = true, nullable = false, length = ValidationConsts.TECHNOLOGY_NAME_MAX_LENGTH)
     private String name;
 
-    @Column(name = DatabaseConsts.TECHNOLOGY_DESCRIPTION, unique = true, nullable = false)
+    @Column(name = DatabaseConsts.TECHNOLOGY_DESCRIPTION, unique = true, nullable = false, length = ValidationConsts.TECHNOLOGY_DESCRIPTION_MAX_LENGTH)
     private String description;
-
-    @ManyToMany(mappedBy = "technologies")
-    private Set<JobOffer> jobOffers;
 
 }

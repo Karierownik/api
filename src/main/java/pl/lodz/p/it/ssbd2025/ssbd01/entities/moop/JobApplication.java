@@ -9,9 +9,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 
-
-@Entity
 @Table(name = DatabaseConsts.JOB_APPLICATION_TABLE)
+@Entity
 @Getter @Setter
 @NoArgsConstructor
 public class JobApplication extends AbstractEntity {
