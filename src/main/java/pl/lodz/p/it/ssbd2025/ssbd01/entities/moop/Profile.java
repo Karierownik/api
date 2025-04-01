@@ -6,13 +6,12 @@ import lombok.Getter;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.util.Set;
-
-import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_LIMIT;
-
 @Table(name = DatabaseConsts.PROFILE_TABLE)
 @Entity
 @Getter @Setter
@@ -49,11 +48,25 @@ public class Profile extends AbstractEntity {
     @Enumerated(value = EnumType.STRING)
     private EmploymentType employmentType;
 
-    @Column(name = DatabaseConsts.PROFILE_LOCATION_ENABLED, nullable = false)
-    private boolean isLocationEnabled; // użytkownik ustala czy w dopasowywaniu ofert ma być brana pod uwagę lokalizacja
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = DatabaseConsts.PROFILE_LOCATION_TABLE,
+            joinColumns = @JoinColumn(
+                    name = DatabaseConsts.PROFILE_LOCATION_PROFILE_ID,
+                    referencedColumnName = DatabaseConsts.ID,
+                    foreignKey = @ForeignKey(name = DatabaseConsts.PROFILE_LOCATION_PROFILE_ID_FK)
+            ),
+            inverseJoinColumns = @JoinColumn(
+                    name = DatabaseConsts.PROFILE_LOCATION_LOCATION_ID,
+                    referencedColumnName = DatabaseConsts.ID,
+                    foreignKey = @ForeignKey(name = DatabaseConsts.PROFILE_LOCATION_LOCATION_ID_FK)
+            ),
+            uniqueConstraints = @UniqueConstraint(columnNames = {DatabaseConsts.PROFILE_LOCATION_PROFILE_ID, DatabaseConsts.PROFILE_LOCATION_LOCATION_ID})
+    )
+    private Set<Location> preferredLocations;
 
     @Column(name = DatabaseConsts.PROFILE_APPLICATION_LIMIT, nullable = false, updatable = false)
     @Setter(AccessLevel.NONE)
-    private int applicationLimit = APPLICATION_LIMIT; // limit aplikacji na oferty pracy
+    private int applicationLimit = ApplicationConsts.APPLICATION_LIMIT; // limit aplikacji na oferty pracy
 
 }

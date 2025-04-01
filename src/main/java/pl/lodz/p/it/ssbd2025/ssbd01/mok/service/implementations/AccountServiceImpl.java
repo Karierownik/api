@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.AccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.UserRoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
@@ -31,24 +33,20 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public List<Account> findAll() {
+    public List<Account> findAll(String email, RoleName roleName) {
+        if (email != null && roleName != null) {
+            return accountRepository.findByEmailContainsAndRoles_RoleName(email, roleName);
+        } else if (email != null) {
+            return accountRepository.findAllByEmailContains(email);
+        } else if (roleName != null) {
+            return accountRepository.findAllByRoles_RoleName(roleName);
+        }
         return accountRepository.findAll();
     }
 
     @Override
-    public List<Account> findAllByRole(RoleName roleName) {
-        Role role = userRoleRepository.findByRoleName(roleName).orElseThrow(RuntimeException::new);
-        return accountRepository.findByRoles_RoleName(role.getRoleName());
-    }
-
-    @Override
     public Account findById(UUID id) {
-        return accountRepository.findById(id).orElseThrow();
-    }
-
-    @Override
-    public Account findByUsername(String login) {
-        return accountRepository.findByLogin(login).orElseThrow(() -> new RuntimeException("Account not found"));
+        return accountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
     }
 
     @Override

@@ -20,6 +20,7 @@ import java.util.UUID;
 @RestController
 @RequiredArgsConstructor
 public class AccountControllerImpl implements AccountController {
+
     private final AccountService accountService;
 
     private final String accountCreateUrl = "%s/api/accounts/%s";
@@ -40,6 +41,13 @@ public class AccountControllerImpl implements AccountController {
     }
 
     @Override
+    public ResponseEntity<List<AccountOutputDTO>> findAll(String email, RoleName roleName) {
+        List<Account> accounts = accountService.findAll(email, roleName);
+        return accounts.isEmpty() ? ResponseEntity.noContent().build()
+                : ResponseEntity.ok(accounts.stream().map(AccountMapper::toAccountOutputDTO).toList());
+    }
+
+    @Override
     public ResponseEntity<Void> createAccount(RoleName roleName, AccountCreateDTO accountCreateDTO) {
         Account createdAccount = accountService.create(
                 accountCreateDTO.getLogin(),
@@ -54,27 +62,12 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.created(URI.create(accountCreateUrl.formatted(rootUrl, createdAccount.getId()))).build();
     }
 
-    public ResponseEntity<List<AccountOutputDTO>> getAll() {
-        List<Account> accounts = accountService.findAll();
-        return accounts.isEmpty() ? ResponseEntity.noContent().build()
-                : ResponseEntity.ok(accounts.stream().map(AccountMapper::toAccountOutputDTO).toList());
-    }
-
-    public ResponseEntity<AccountOutputDTO> getByUsername(String username) {
-        Account account = accountService.findByUsername(username);
-        return ResponseEntity.ok(AccountMapper.toAccountOutputDTO(account));
-    }
-
-    public ResponseEntity<AccountOutputDTO> getById(UUID id) {
+    @Override
+    public ResponseEntity<AccountOutputDTO> findById(UUID id) {
         Account account = accountService.findById(id);
         return ResponseEntity.ok(AccountMapper.toAccountOutputDTO(account));
     }
 
-    public ResponseEntity<List<AccountOutputDTO>> getByRole(RoleName roleName) {
-        List<Account> accounts = accountService.findAllByRole(roleName);
-        return accounts.isEmpty() ? ResponseEntity.noContent().build()
-                : ResponseEntity.ok(accounts.stream().map(AccountMapper::toAccountOutputDTO).toList());
-    }
 
     @Override
     public ResponseEntity<AccountOutputDTO> updateAccountData(AccountUpdateInfoDTO accountUpdateInfoDTO) {

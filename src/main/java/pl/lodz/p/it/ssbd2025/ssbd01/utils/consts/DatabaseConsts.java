@@ -93,10 +93,14 @@ public class DatabaseConsts {
     public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID_FK = "profile_technology_id_fk";
     public static final String PROFILE_TECHNOLOGY_PROFILE_ID = "profile_id";
     public static final String PROFILE_TECHNOLOGY_PROFILE_ID_FK = "profile_id_fk";
-    public static final String PROFILE_LOCATION_ENABLED = "location_enabled";
     public static final String PROFILE_ACCOUNT_ID = "account_id";
     public static final String PROFILE_ACCOUNT_ID_FK = "profile_account_id_fk";
     public static final String PROFILE_APPLICATION_LIMIT = "application_limit";
+    public static final String PROFILE_LOCATION_TABLE = "profile_location";
+    public static final String PROFILE_LOCATION_PROFILE_ID = "profile_id";
+    public static final String PROFILE_LOCATION_PROFILE_ID_FK = "profile_id_fk";
+    public static final String PROFILE_LOCATION_LOCATION_ID = "location_id";
+    public static final String PROFILE_LOCATION_LOCATION_ID_FK = "location_id_fk";
 
 
     /* technology */
