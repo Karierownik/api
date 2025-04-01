@@ -36,7 +36,6 @@ public class DatabaseConsts {
     public static final String USER_ROLE_ACCOUNT_ID_FK = "user_role_account_id_fk";
     public static final String ACCOUNT_PASSWORD_HASHES = "password_hashes";
     public static final String ACCOUNT_PASSWORD_HASHES_FK = "password_hashes_fk";
-
     public static final String ACCOUNT_ID = "account_id";
 
     /* location */
@@ -69,7 +68,7 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_TABLE = "job_offer";
     public static final String JOB_OFFER_JOB_TITLE = "job_title";
     public static final String JOB_OFFER_COMPANY_NAME = "company_name";
-    public static final String JOB_OFFER_DESCRIPTION = "description";
+    public static final String JOB_OFFER_CONTENT = "content";
     public static final String JOB_OFFER_LOCATION = "job_location";
     public static final String JOB_OFFER_WORK_MODE = "work_mode";
     public static final String JOB_OFFER_ORIGIN_URL = "origin_url";
@@ -83,17 +82,21 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID_FK = "technology_id_fk";
     public static final String JOB_OFFER_TECHNOLOGY_JOB_OFFER_ID = "job_offer_id";
     public static final String JOB_OFFER_TECHNOLOGY_JOB_OFFER_ID_FK = "job_offer_id_fk";
+    public static final String JOB_OFFER_SPECIALISATION_SPECIALISATION_ID = "specialisation_id";
+    public static final String JOB_OFFER_SPECIALISATION_SPECIALISATION_ID_FK = "specialisation_id_fk";
 
     /* profile */
     public static final String PROFILE_TABLE = "profile";
     public static final String PROFILE_TECHNOLOGY_TABLE = "profile_technology";
     public static final String PROFILE_PREFFERED_WORK_MODE = "preferred_work_mode";
     public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID = "technology_id";
-    public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID_FK = "technology_id_fk";
+    public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID_FK = "profile_technology_id_fk";
     public static final String PROFILE_TECHNOLOGY_PROFILE_ID = "profile_id";
     public static final String PROFILE_TECHNOLOGY_PROFILE_ID_FK = "profile_id_fk";
     public static final String PROFILE_LOCATION_ENABLED = "location_enabled";
+    public static final String PROFILE_ACCOUNT_ID = "account_id";
     public static final String PROFILE_ACCOUNT_ID_FK = "profile_account_id_fk";
+    public static final String PROFILE_APPLICATION_LIMIT = "application_limit";
 
 
     /* technology */

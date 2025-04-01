@@ -29,20 +29,22 @@ public class JobOffer extends AbstractEntity {
     private String companyName;
 
     @NotNull
-    @Column(name = DatabaseConsts.JOB_OFFER_DESCRIPTION, nullable = false)
-    private String description;
+    @Column(name = DatabaseConsts.JOB_OFFER_CONTENT, nullable = false)
+    private String content;
 
     @Column(name = DatabaseConsts.JOB_OFFER_LOCATION, length = ValidationConsts.JOB_OFFER_LOCATION_MAX_LENGTH)
     private String location;
 
     @Column(name = DatabaseConsts.JOB_OFFER_WORK_MODE, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
-    private String workMode; // remote, in person, part-remote, "Hybrid (Remote and In Person)"
+    @Enumerated(value = EnumType.STRING)
+    private WorkMode workMode; // remote, in person, part-remote, "Hybrid (Remote and In Person)"
 
     @Column(name = DatabaseConsts.JOB_OFFER_ORIGIN_URL)
     private String originUrl;
 
     @Column(name = DatabaseConsts.JOB_OFFER_EMPLOYMENT_TYPE, length = ValidationConsts.EMPLOYMENT_TYPE_NAME_MAX_LENGTH)
-    private String employmentType; // full-time, part-time
+    @Enumerated(value = EnumType.STRING)
+    private EmploymentType employmentType; // full-time, part-time
 
     @Column(name = DatabaseConsts.JOB_OFFER_EXPERTISE_AREA, length = ValidationConsts.JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH)
     private String expertiseArea;
@@ -50,6 +52,12 @@ public class JobOffer extends AbstractEntity {
     @Email
     @Column(name = DatabaseConsts.JOB_OFFER_COMPANY_EMAIL)
     private String companyEmail;
+
+    @ManyToOne
+    @JoinColumn(name = DatabaseConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID, nullable = false,
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID_FK))
+    private Specialisation specialisation;
 
     @ManyToMany
     @JoinTable(
