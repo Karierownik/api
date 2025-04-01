@@ -73,7 +73,8 @@ public class Account extends AbstractEntity {
                     name = DatabaseConsts.ACCOUNT_ID,
                     referencedColumnName = DatabaseConsts.ID,
                     foreignKey = @ForeignKey(name = DatabaseConsts.USER_ROLE_ACCOUNT_ID_FK)
-            )
+            ),
+            uniqueConstraints = @UniqueConstraint(columnNames = {DatabaseConsts.ACCOUNT_ID, DatabaseConsts.ACCOUNT_ROLE_ID})
     )
     private Set<Role> roles;
 
@@ -82,9 +83,10 @@ public class Account extends AbstractEntity {
     @ElementCollection
     @CollectionTable(
             name = DatabaseConsts.ACCOUNT_PASSWORD_HASHES,
-            joinColumns = @JoinColumn(name = DatabaseConsts.ACCOUNT_ID,
-                                      referencedColumnName = DatabaseConsts.ID,
-                                      foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_PASSWORD_HASHES_FK)
+            joinColumns = @JoinColumn(
+                    name = DatabaseConsts.ACCOUNT_ID,
+                    referencedColumnName = DatabaseConsts.ID,
+                    foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_PASSWORD_HASHES_FK)
             )
     )
     private Set<String> oldPasswordHashes;

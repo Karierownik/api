@@ -22,11 +22,11 @@ public abstract class AbstractEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = DatabaseConsts.ID)
+    @Column(name = DatabaseConsts.ID, updatable = false)
     private UUID id;
 
     @Version
-    @Column(name = DatabaseConsts.ABSTRACT_ENTITY_VERSION)
+    @Column(name = DatabaseConsts.ABSTRACT_ENTITY_VERSION, nullable = false)
     private Long version;
 
     @OneToOne(fetch = FetchType.LAZY)

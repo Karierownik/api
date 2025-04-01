@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
@@ -10,13 +11,15 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.util.Set;
 
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_LIMIT;
+
 @Table(name = DatabaseConsts.PROFILE_TABLE)
 @Entity
 @Getter @Setter
 public class Profile extends AbstractEntity {
 
     @OneToOne
-    @JoinColumn(name = DatabaseConsts.ACCOUNT_ID,
+    @JoinColumn(name = DatabaseConsts.PROFILE_ACCOUNT_ID,
                 nullable = false,
                 referencedColumnName = DatabaseConsts.ID,
                 foreignKey = @ForeignKey(name = DatabaseConsts.PROFILE_ACCOUNT_ID_FK))
@@ -38,14 +41,19 @@ public class Profile extends AbstractEntity {
     )
     private Set<Technology> technologies;
 
-    @Column(name = DatabaseConsts.PROFILE_PREFFERED_WORK_MODE, nullable = false, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
+    @Column(name = DatabaseConsts.PROFILE_PREFFERED_WORK_MODE, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
     @Enumerated(value = EnumType.STRING)
     private WorkMode preferredWorkMode;
 
-    @Column(name = DatabaseConsts.EMPLOYMENT_TYPE_NAME, unique = true, nullable = false, length = ValidationConsts.EMPLOYMENT_TYPE_NAME_MAX_LENGTH)
+    @Column(name = DatabaseConsts.EMPLOYMENT_TYPE_NAME, length = ValidationConsts.EMPLOYMENT_TYPE_NAME_MAX_LENGTH)
+    @Enumerated(value = EnumType.STRING)
     private EmploymentType employmentType;
 
-    @Column(name = DatabaseConsts.PROFILE_LOCATION_ENABLED)
+    @Column(name = DatabaseConsts.PROFILE_LOCATION_ENABLED, nullable = false)
     private boolean isLocationEnabled; // użytkownik ustala czy w dopasowywaniu ofert ma być brana pod uwagę lokalizacja
+
+    @Column(name = DatabaseConsts.PROFILE_APPLICATION_LIMIT, nullable = false, updatable = false)
+    @Setter(AccessLevel.NONE)
+    private int applicationLimit = APPLICATION_LIMIT; // limit aplikacji na oferty pracy
 
 }
