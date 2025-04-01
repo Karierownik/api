@@ -13,7 +13,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import java.util.List;
 import java.util.UUID;
 
-@RequestMapping("/api/accounts")
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
+
+@RequestMapping(APPLICATION_CONTEXT + "/accounts")
 public interface AccountController {
 
     /* create methods */
@@ -27,17 +29,13 @@ public interface AccountController {
 
 
     /* read methods */
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<AccountOutputDTO>> getAll();
+    @GetMapping(path = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<AccountOutputDTO>> findAll(@RequestParam(value = "email", required = false) String email,
+                                                   @RequestParam(value = "role", required = false) RoleName roleName);
 
-    @GetMapping(path = "/username/{username}", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AccountOutputDTO> getByUsername(@PathVariable String username);
 
     @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AccountOutputDTO> getById(@PathVariable UUID id);
-
-    @GetMapping(path = "/role/{roleName}", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<AccountOutputDTO>> getByRole(@PathVariable RoleName roleName);
+    ResponseEntity<AccountOutputDTO> findById(@PathVariable UUID id);
 
     /* update methods */
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

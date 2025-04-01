@@ -5,11 +5,11 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface AccountRepository extends JpaRepository<Account, UUID> {
-    Optional<Account> findByLogin(String login);
-    List<Account> findByRoles_RoleName(RoleName roleName);
+    List<Account> findAllByEmailContains(String email);
+    List<Account> findAllByRoles_RoleName(RoleName roleName);
+    List<Account> findByEmailContainsAndRoles_RoleName(String email, RoleName roleName);
 }
 

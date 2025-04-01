@@ -8,15 +8,11 @@ import java.util.UUID;
 
 public interface AccountService {
 
+    List<Account> findAll(String email, RoleName roleName);
+
     Account create(String login, String password, String email, String firstName, String lastName, String language, RoleName role);
 
-    List<Account> findAll();
-
-    List<Account> findAllByRole(RoleName roleName);
-
     Account findById(UUID id);
-
-    Account findByUsername(String login);
 
     Account updateAccountData(UUID id, Account updatedFields);
 }
