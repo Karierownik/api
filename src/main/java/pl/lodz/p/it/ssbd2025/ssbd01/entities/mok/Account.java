@@ -3,14 +3,12 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.mok;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 
@@ -19,6 +17,7 @@ import java.util.Set;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Account extends AbstractEntity {
 
     @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false)
@@ -51,9 +50,9 @@ public class Account extends AbstractEntity {
     @Column(name=DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false)
     private boolean isPasswordChangeRequired;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_LOCATION_ID,
-                nullable = false, referencedColumnName = DatabaseConsts.ID,
+                referencedColumnName = DatabaseConsts.ID,
                 foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_LOCATION_ID_FK)
     )
     private Location location;
@@ -61,7 +60,7 @@ public class Account extends AbstractEntity {
     @Column(name = DatabaseConsts.ACCOUNT_BLOCKED_TILL)
     private LocalDateTime blockedTill;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
     @JoinTable(
             name = DatabaseConsts.ACCOUNT_ROLE_TABLE,
             inverseJoinColumns = @JoinColumn(
@@ -76,7 +75,7 @@ public class Account extends AbstractEntity {
             ),
             uniqueConstraints = @UniqueConstraint(columnNames = {DatabaseConsts.ACCOUNT_ID, DatabaseConsts.ACCOUNT_ROLE_ID})
     )
-    private Set<Role> roles;
+    private Set<Role> roles = new HashSet<>();
 
     @NotNull
     @Column(nullable = false)
@@ -89,6 +88,19 @@ public class Account extends AbstractEntity {
                     foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_PASSWORD_HASHES_FK)
             )
     )
-    private Set<String> oldPasswordHashes;
+    private Set<String> oldPasswordHashes = new HashSet<>();
+
+    public Account(String login, String passwordHash, String email, String firstName, String lastName, String language) {
+        this.login = login;
+        this.passwordHash = passwordHash;
+        this.email = email;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.language = language;
+        this.twoFactorEnabled = false;
+        this.verified = false;
+        this.active = true;
+        this.isPasswordChangeRequired = false;
+    }
 
 }

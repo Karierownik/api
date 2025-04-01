@@ -6,6 +6,35 @@ public class ValidationConsts {
         throw new IllegalStateException("Utility class");
     }
 
+
+    /* account */
+
+    public static final int ACCOUNT_LOGIN_MIN_LENGTH = 2;
+    public static final int ACCOUNT_LOGIN_MAX_LENGTH = 50;
+    public static final String ACCOUNT_LOGIN_TOO_SHORT = "account.login.too.short";
+    public static final String ACCOUNT_LOGIN_TOO_LONG = "account.login.too.long";
+    public static final String ACCOUNT_LOGIN_BLANK = "account.login.blank";
+
+    public static final int ACCOUNT_PASSWORD_MIN_LENGTH = 8;
+    public static final int ACCOUNT_PASSWORD_MAX_LENGTH = 50;
+    public static final String ACCOUNT_PASSWORD_BLANK = "account.password.blank";
+    public static final String ACCOUNT_PASSWORD_TOO_SHORT = "account.password.too.short";
+    public static final String ACCOUNT_PASSWORD_TOO_LONG = "account.password.too.long";
+    public static final int ACCOUNT_FIRST_NAME_MIN_LENGTH = 2;
+    public static final int ACCOUNT_FIRST_NAME_MAX_LENGTH = 50;
+    public static final String ACCOUNT_FIRST_NAME_BLANK = "account.first.name.blank";
+    public static final String ACCOUNT_FIRST_NAME_TOO_SHORT = "account.first.name.too.short";
+    public static final String ACCOUNT_FIRST_NAME_TOO_LONG = "account.first.name.too.long";
+
+    public static final int ACCOUNT_LAST_NAME_MIN_LENGTH = 2;
+    public static final int ACCOUNT_LAST_NAME_MAX_LENGTH = 50;
+    public static final String ACCOUNT_LAST_NAME_BLANK = "account.last.name.blank";
+    public static final String ACCOUNT_LAST_NAME_TOO_SHORT = "account.last.name.too.short";
+    public static final String ACCOUNT_LAST_NAME_TOO_LONG = "account.last.name.too.long";
+
+    public static final String ACCOUNT_EMAIL_BLANK = "account.email.blank";
+    public static final String ACCOUNT_EMAIL_INVALD_FORMAT = "account.email.invalid.format";
+
     /* domain*/
 
     public static final int DOMAIN_NAME_MIN_LENGTH = 2;
@@ -13,8 +42,8 @@ public class ValidationConsts {
 
     public static final int DOMAIN_DESCRIPTION_MAX_LENGTH = 128;
 
-    public static final String DOMAIN_NAME_TOO_SHORT = "validation.domain.name.too.short";
-    public static final String DOMAIN_NAME_TOO_LONG = "validation.domain.name.too.long";
+    public static final String DOMAIN_NAME_TOO_SHORT = "domain.name.too.short";
+    public static final String DOMAIN_NAME_TOO_LONG = "domain.name.too.long";
 
     /* specialisation */
 
