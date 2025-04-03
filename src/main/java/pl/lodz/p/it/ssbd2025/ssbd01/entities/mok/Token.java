@@ -22,7 +22,7 @@ public class Token extends AbstractEntity {
     // jesli 2fa to hash kodu
     // jesli PASSWORD_RESET to nowe hasło
     // jedyny przypadek kiedy content nie potrzebny to ACTIVATE_ACCOUNT
-    @Column(name = DatabaseConsts.TOKEN_CONTENT, nullable = false)
+    @Column(name = DatabaseConsts.TOKEN_CONTENT, nullable = false, length = 128)
     private String content;
 
     @ManyToOne

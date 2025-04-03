@@ -16,7 +16,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 public class TokenType extends AbstractEntity {
 
     @Enumerated(EnumType.STRING)
-    @Column(name = DatabaseConsts.TOKEN_TYPE_TABLE)
+    @Column(name = DatabaseConsts.TOKEN_TYPE_TABLE, length = 25)
     private TokenTypeEnum tokenTypeEnum;
 
 }

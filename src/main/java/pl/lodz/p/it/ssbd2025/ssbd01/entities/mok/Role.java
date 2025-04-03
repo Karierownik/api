@@ -17,6 +17,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 public class Role extends AbstractEntity {
 
     @Enumerated(EnumType.STRING)
-    @Column(name = DatabaseConsts.ROLE_NAME, nullable = false, unique = true)
+    @Column(name = DatabaseConsts.ROLE_NAME, nullable = false, unique = true, length = 25)
     private RoleName roleName;
 }

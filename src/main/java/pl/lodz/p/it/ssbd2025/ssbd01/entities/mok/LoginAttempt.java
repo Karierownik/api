@@ -28,7 +28,7 @@ public class LoginAttempt extends AbstractEntity {
     @Column(name = DatabaseConsts.LOGIN_ATTEMPT_TIME, nullable = false)
     private LocalDateTime time = LocalDateTime.now();
 
-    @Column(name = DatabaseConsts.LOGIN_ATTEMPT_IP_ADDRESS, nullable = false)
+    @Column(name = DatabaseConsts.LOGIN_ATTEMPT_IP_ADDRESS, nullable = false, length = 15)
     private String ipAddress;
 
     @Column(name = DatabaseConsts.LOGIN_ATTEMPT_SUCCESS, nullable = false)
