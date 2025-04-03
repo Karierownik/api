@@ -3,6 +3,16 @@ stages:
   - build
   - docker-build
 
+services:
+  - name: docker:dind
+    command: ["--tls=false"]
+
+variables:
+  DOCKER_HOST: "tcp://docker:2375"
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_DRIVER: overlay2
+
+
 unit-test-job:
   stage: test
   image:  maven:3.9.9-amazoncorretto-23
