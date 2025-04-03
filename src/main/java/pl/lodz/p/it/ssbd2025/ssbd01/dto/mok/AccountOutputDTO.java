@@ -1,10 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.experimental.SuperBuilder;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.SignedDTO;
 
 import java.util.List;
 import java.util.UUID;

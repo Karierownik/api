@@ -1,4 +1,7 @@
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO mok;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO moop;
+
 INSERT INTO location (id, version, created_at, modified_at, name)
 VALUES
     ('7de62ad6-e1ca-441e-88bb-6f5559a03d78', 0, NOW(), NULL, 'Warsaw'),
@@ -17,7 +20,8 @@ VALUES
     ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', 0, NOW(), NULL, 'admin', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Admin', 'System', 'admin@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
     ('42e1611e-322c-445d-890c-0b961933d4ef', 0, NOW(), NULL, 'jdoe', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'John', 'Doe', 'john.doe@example.com', 'en', true, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
     ('e8448ed4-ea54-452e-99ab-ae19a5f28e65', 0, NOW(), NULL, 'asmith', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Alice', 'Smith', 'alice.smith@example.com', 'pl', false, true, true, true, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
-    ('53fef3e2-699e-4339-a383-80bce8f6c6c5', 0, NOW(), NULL, 'bob', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Bob', 'Bom', 'bob.bom@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL);
+    ('53fef3e2-699e-4339-a383-80bce8f6c6c5', 0, NOW(), NULL, 'bob', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Bob', 'Bom', 'bob.bom@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+    ('8a61ae3f-acf6-446a-8ba9-db576470b5a7', 0, NOW(), NULL, 'Maciek123', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Maciek', 'Kowal', 'kowalM@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL);
 
 
 INSERT INTO account_role (account_id, account_role_id)
@@ -27,3 +31,10 @@ VALUES
     ('42e1611e-322c-445d-890c-0b961933d4ef', '94f061d9-4e03-408f-9055-5e95a85e12d7'),
     ('e8448ed4-ea54-452e-99ab-ae19a5f28e65', '94f061d9-4e03-408f-9055-5e95a85e12d7'),
     ('53fef3e2-699e-4339-a383-80bce8f6c6c5', '94f061d9-4e03-408f-9055-5e95a85e12d7');
+
+INSERT INTO technology (id, version, created_at, modified_at, name, description)
+VALUES
+    ('f5759cb6-034f-4585-89d0-bfb4019d62cd', 0, NOW(), NULL, 'Java', 'obiektowy, wieloplatformowy, wydajny, bezpieczny'),
+    ('55a99416-9e4c-4ffe-806b-65dc889f20ae', 0, NOW(), NULL, 'Spring', 'modularny, elastyczny, kontenerowy, ułatwiający'),
+    ('49643781-0139-44a0-b6f4-54fffcf46861', 0, NOW(), NULL, 'JavaScript', 'dynamiczny, wszechstronny, event-driven, lekki'),
+    ('ff5688b8-5b1c-4d27-b606-ffa655a5c8a8', 0, NOW(), NULL, 'React', 'komponentowy, deklaratywny, interaktywny, wydajny');
