@@ -25,11 +25,9 @@ public class Token extends AbstractEntity {
     @Column(name = DatabaseConsts.TOKEN_CONTENT, nullable = false, length = 128)
     private String content;
 
-    @ManyToOne
-    @JoinColumn(name = DatabaseConsts.TOKEN_TYPE_ID, nullable = false,
-                referencedColumnName = DatabaseConsts.ID,
-                foreignKey = @ForeignKey(name = DatabaseConsts.TOKEN_TYPE_ID_FK))
-    private TokenType tokenTypeEnum;
+    @Enumerated(EnumType.STRING)
+    @Column(name = DatabaseConsts.TOKEN_TYPE_ENUM, nullable = false)
+    private TokenType tokenType;
 
     @ManyToOne
     @JoinColumn(name = DatabaseConsts.ACCOUNT_ID, nullable = false,
