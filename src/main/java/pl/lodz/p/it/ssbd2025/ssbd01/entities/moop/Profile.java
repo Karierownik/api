@@ -1,9 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
@@ -11,10 +9,14 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
+import java.util.HashSet;
 import java.util.Set;
 @Table(name = DatabaseConsts.PROFILE_TABLE)
 @Entity
 @Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Profile extends AbstractEntity {
 
     @OneToOne
@@ -24,7 +26,7 @@ public class Profile extends AbstractEntity {
                 foreignKey = @ForeignKey(name = DatabaseConsts.PROFILE_ACCOUNT_ID_FK))
     private Account account;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = DatabaseConsts.PROFILE_TECHNOLOGY_TABLE,
             joinColumns = @JoinColumn(
@@ -38,7 +40,7 @@ public class Profile extends AbstractEntity {
                     foreignKey = @ForeignKey(name = DatabaseConsts.PROFILE_TECHNOLOGY_TECHNOLOGY_ID_FK)
             )
     )
-    private Set<Technology> technologies;
+    private Set<Technology> technologies = new HashSet<>();
 
     @Column(name = DatabaseConsts.PROFILE_PREFFERED_WORK_MODE, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
     @Enumerated(value = EnumType.STRING)
@@ -48,7 +50,7 @@ public class Profile extends AbstractEntity {
     @Enumerated(value = EnumType.STRING)
     private EmploymentType employmentType;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = DatabaseConsts.PROFILE_LOCATION_TABLE,
             joinColumns = @JoinColumn(
@@ -63,7 +65,7 @@ public class Profile extends AbstractEntity {
             ),
             uniqueConstraints = @UniqueConstraint(columnNames = {DatabaseConsts.PROFILE_LOCATION_PROFILE_ID, DatabaseConsts.PROFILE_LOCATION_LOCATION_ID})
     )
-    private Set<Location> preferredLocations;
+    private Set<Location> preferredLocations = new HashSet<>();
 
     @Column(name = DatabaseConsts.PROFILE_APPLICATION_LIMIT, nullable = false, updatable = false)
     @Setter(AccessLevel.NONE)

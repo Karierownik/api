@@ -1,10 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.SignedDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 @Getter @Setter
