@@ -3,6 +3,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 public class DatabaseConsts {
 
 
+
+
     private DatabaseConsts() {
     }
 
@@ -60,6 +62,7 @@ public class DatabaseConsts {
     public static final String TOKEN_TYPE_ID = "type_id";
     public static final String TOKEN_TYPE_ID_FK = "type_id_fk";
     public static final String TOKEN_EXPIRES_AT = "expires_at";
+    public static final String TOKEN_TYPE_ENUM = "token_type_enum";
 
     /* token type */
     public static final String TOKEN_TYPE_TABLE = "token_type";
