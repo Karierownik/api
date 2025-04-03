@@ -18,7 +18,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 @AllArgsConstructor
 public class Location extends AbstractEntity {
 
-    @Column(name = DatabaseConsts.LOCATION_NAME, nullable = false)
+    @Column(name = DatabaseConsts.LOCATION_NAME, nullable = false, length = 25)
     private String name;
 
 }

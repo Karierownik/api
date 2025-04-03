@@ -14,40 +14,41 @@ import java.util.Set;
 
 @Entity
 @Table(name = DatabaseConsts.ACCOUNT_TABLE)
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class Account extends AbstractEntity {
 
-    @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false, length = 50, updatable = false)
     private String login;
 
-    @Column(name = DatabaseConsts.ACCOUNT_PASSWORD_HASH, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_PASSWORD_HASH, nullable = false, length = 255)
     private String passwordHash;
 
-    @Column(name = DatabaseConsts.ACCOUNT_FIRST_NAME, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_FIRST_NAME, nullable = false, length = 25)
     private String firstName;
 
-    @Column(name = DatabaseConsts.ACCOUNT_LAST_NAME, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_LAST_NAME, nullable = false, length = 25)
     private String lastName;
 
-    @Column(name=DatabaseConsts.ACCOUNT_EMAIL, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_EMAIL, unique = true, nullable = false, length = 50)
     private String email;
 
-    @Column(name=DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false, length = 25)
     private String language;
 
-    @Column(name=DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false)
     private boolean twoFactorEnabled;
 
     @Column(name = DatabaseConsts.ACCOUNT_ACTIVE, nullable = false)
     private boolean active;
 
-    @Column(name = DatabaseConsts.ACCOUNT_VERIFIED,nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_VERIFIED, nullable = false)
     private boolean verified;
 
-    @Column(name=DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false)
     private boolean isPasswordChangeRequired;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
@@ -72,8 +73,7 @@ public class Account extends AbstractEntity {
                     name = DatabaseConsts.ACCOUNT_ID,
                     referencedColumnName = DatabaseConsts.ID,
                     foreignKey = @ForeignKey(name = DatabaseConsts.USER_ROLE_ACCOUNT_ID_FK)
-            ),
-            uniqueConstraints = @UniqueConstraint(columnNames = {DatabaseConsts.ACCOUNT_ID, DatabaseConsts.ACCOUNT_ROLE_ID})
+            )
     )
     private Set<Role> roles = new HashSet<>();
 
