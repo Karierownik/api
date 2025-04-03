@@ -5,13 +5,17 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: ssbd01
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
+      POSTGRES_USER: ${DB_ADMIN_USERNAME:-admin}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-admin}
+      MOK_USERNAME: ${DB_MOK_USERNAME:-mok}
+      MOK_PASSWORD: ${DB_MOK_PASSWORD:-mok}
+      MOOP_USERNAME: ${DB_MOOP_USERNAME:-moop}
+      MOOP_PASSWORD: ${DB_MOOP_PASSWORD:-moop}
     ports:
       - "5432:5432"
     volumes:
       - postgre-data:/var/lib/postgresql/data
-      - ./config/create-user.sql:/docker-entrypoint-initdb.d/create-user.sql
+      - ./config/init-users.sh:/docker-entrypoint-initdb.d/init-users.sh:z
       - ./config/pg_hba.conf:/etc/postgresql/pg_hba.conf
 
   pgadmin:
@@ -21,8 +25,8 @@ services:
     ports:
       - "8888:80"
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-szef@szef.pl}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-pgadmin}
     volumes:
       - pgadmin-data:/var/lib/pgadmin
 
