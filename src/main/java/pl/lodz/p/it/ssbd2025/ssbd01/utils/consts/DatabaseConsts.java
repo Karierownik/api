@@ -2,9 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 
 public class DatabaseConsts {
 
-
-
-
     private DatabaseConsts() {
     }
 
@@ -59,13 +56,8 @@ public class DatabaseConsts {
     public static final String TOKEN_TABLE = "token";
     public static final String TOKEN_ACCOUNT_ID_FK = "token_account_id_fk";
     public static final String TOKEN_CONTENT = "content";
-    public static final String TOKEN_TYPE_ID = "type_id";
-    public static final String TOKEN_TYPE_ID_FK = "type_id_fk";
     public static final String TOKEN_EXPIRES_AT = "expires_at";
     public static final String TOKEN_TYPE_ENUM = "token_type_enum";
-
-    /* token type */
-    public static final String TOKEN_TYPE_TABLE = "token_type";
 
     /* job offer */
     public static final String JOB_OFFER_TABLE = "job_offer";
@@ -77,6 +69,7 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_ORIGIN_URL = "origin_url";
     public static final String JOB_OFFER_EMPLOYMENT_TYPE = "employment_type";
     public static final String JOB_OFFER_EXPERTISE_AREA = "expertise_area";
+    public static final String JOB_OFFER_PUBLISHED = "published";
 
     public static final String JOB_OFFER_COMPANY_EMAIL = "company_email";
 
@@ -91,7 +84,7 @@ public class DatabaseConsts {
     /* profile */
     public static final String PROFILE_TABLE = "profile";
     public static final String PROFILE_TECHNOLOGY_TABLE = "profile_technology";
-    public static final String PROFILE_PREFFERED_WORK_MODE = "preferred_work_mode";
+    public static final String PROFILE_PREFERRED_WORK_MODE = "preferred_work_mode";
     public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID = "technology_id";
     public static final String PROFILE_TECHNOLOGY_TECHNOLOGY_ID_FK = "profile_technology_id_fk";
     public static final String PROFILE_TECHNOLOGY_PROFILE_ID = "profile_id";
@@ -140,6 +133,10 @@ public class DatabaseConsts {
     public static final String JOB_APPLICATION_EMAIL_TO_SEND_TO = "email_to_send_to";
     public static final String JOB_APPLICATION_ACCOUNT_ID = "job_application_account_id";
     public static final String JOB_APPLICATION_ACCOUNT_ID_FK = "job_application_account_id_fk";
+
+    /* job offer hash */
+    public static final String HASH_TABLE = "hash";
+    public static final String HASH_CONTENT = "content";
 
 
 }

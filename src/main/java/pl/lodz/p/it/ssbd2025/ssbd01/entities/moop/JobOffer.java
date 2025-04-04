@@ -53,6 +53,9 @@ public class JobOffer extends AbstractEntity {
     @Column(name = DatabaseConsts.JOB_OFFER_COMPANY_EMAIL)
     private String companyEmail;
 
+    @Column(name = DatabaseConsts.JOB_OFFER_PUBLISHED, nullable = false)
+    private boolean published;
+
     @ManyToOne
     @JoinColumn(name = DatabaseConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID, nullable = false,
             referencedColumnName = DatabaseConsts.ID,
