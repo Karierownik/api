@@ -42,7 +42,7 @@ public class Profile extends AbstractEntity {
     )
     private Set<Technology> technologies = new HashSet<>();
 
-    @Column(name = DatabaseConsts.PROFILE_PREFFERED_WORK_MODE, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
+    @Column(name = DatabaseConsts.PROFILE_PREFERRED_WORK_MODE, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
     @Enumerated(value = EnumType.STRING)
     private WorkMode preferredWorkMode;
 
