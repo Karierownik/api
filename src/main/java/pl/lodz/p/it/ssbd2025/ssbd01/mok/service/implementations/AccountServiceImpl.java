@@ -7,8 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.mok.AccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.mok.RoleNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.AccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.UserRoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
@@ -18,7 +17,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(propagation = Propagation.REQUIRED)
+@Transactional(propagation = Propagation.REQUIRED, transactionManager = "mokTransactionManager")
 public class AccountServiceImpl implements AccountService {
     private final AccountRepository accountRepository;
     private final UserRoleRepository userRoleRepository;

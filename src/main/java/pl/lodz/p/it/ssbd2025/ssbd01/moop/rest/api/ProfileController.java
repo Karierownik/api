@@ -8,10 +8,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.ProfileUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileLocationAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileTechnologyAlreadyExistsException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.moop.ProfileAccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.moop.ProfileLocationNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.moop.ProfileNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found.moop.ProfileTechnologyNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileLocationNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileTechnologyNotFoundException;
 
 import java.util.UUID;
 

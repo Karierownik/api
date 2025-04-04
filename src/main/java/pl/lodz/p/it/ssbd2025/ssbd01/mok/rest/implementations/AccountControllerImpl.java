@@ -2,7 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.implementations;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
@@ -23,7 +23,7 @@ public class AccountControllerImpl implements AccountController {
 
     private final AccountService accountService;
 
-    private final String accountCreateUrl = "%s/api/accounts/%s";
+    private static final String ACCOUNT_CREATE_URL = "%s/api/accounts/%s";
 
     @Override
     public ResponseEntity<Void> createCandidate(String language, AccountCreateDTO accountCreateDTO) {
@@ -37,7 +37,7 @@ public class AccountControllerImpl implements AccountController {
                 RoleName.CANDIDATE
         );
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
-        return ResponseEntity.created(URI.create(accountCreateUrl.formatted(rootUrl, createdAccount.getId()))).build();
+        return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
 
     @Override
@@ -59,7 +59,7 @@ public class AccountControllerImpl implements AccountController {
                 roleName
         );
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
-        return ResponseEntity.created(URI.create(accountCreateUrl.formatted(rootUrl, createdAccount.getId()))).build();
+        return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
 
     @Override
