@@ -5,6 +5,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 
 public class AccountMapper {
+    private AccountMapper() {
+    }
 
     public static AccountOutputDTO toAccountOutputDTO(Account account) {
 

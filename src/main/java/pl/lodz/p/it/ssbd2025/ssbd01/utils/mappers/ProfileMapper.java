@@ -13,6 +13,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.WorkMode;
 import java.util.stream.Collectors;
 
 public class ProfileMapper {
+    private ProfileMapper() {
+    }
 
     public static ProfileOutputDTO toProfileOutputDTO(Profile profile) {
         return new ProfileOutputDTO(

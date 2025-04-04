@@ -1,4 +1,4 @@
-package pl.lodz.p.it.ssbd2025.ssbd01.exceptions.bad_request;
+package pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest;
 
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.ApplicationException;
 

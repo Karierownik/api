@@ -1,4 +1,4 @@
-package pl.lodz.p.it.ssbd2025.ssbd01.exceptions.not_found;
+package pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound;
 
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.ApplicationException;
 

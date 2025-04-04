@@ -29,7 +29,7 @@ public interface AccountController {
 
 
     /* read methods */
-    @GetMapping(path = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<AccountOutputDTO>> findAll(@RequestParam(value = "email", required = false) String email,
                                                    @RequestParam(value = "role", required = false) RoleName roleName);
 
