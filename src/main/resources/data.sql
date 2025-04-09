@@ -1,6 +1,28 @@
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO mok;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO moop;
+-- mok account privileges
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.account       TO mok;
+GRANT SELECT,INSERT               ON public.account_role  TO mok;
+GRANT SELECT,INSERT               ON public.location      TO mok;
+GRANT SELECT,INSERT               ON public.login_attempt TO mok;
+GRANT SELECT,INSERT               ON public.password_hash TO mok;
+GRANT SELECT,INSERT               ON public.token         TO mok;
+GRANT SELECT                      ON public.role          TO mok;
+
+
+-- moop account privileges
+GRANT SELECT                      ON public.account               TO moop;
+GRANT SELECT,INSERT               ON public.job_offer_hash        TO moop;
+GRANT SELECT                      ON public.domain                TO moop;
+GRANT SELECT,INSERT               ON public.job_application       TO moop;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.job_offer             TO moop;
+GRANT SELECT,INSERT,DELETE        ON public.job_offer_technology  TO moop;
+GRANT SELECT,INSERT               ON public.location              TO moop;
+GRANT SELECT,INSERT,UPDATE        ON public.profile               TO moop;
+GRANT SELECT,INSERT,DELETE        ON public.profile_location      TO moop;
+GRANT SELECT,INSERT,DELETE        ON public.profile_technology    TO moop;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.specialisation        TO moop;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.technology            TO moop;
+
 
 INSERT INTO location (id, version, created_at, modified_at, name)
 VALUES
