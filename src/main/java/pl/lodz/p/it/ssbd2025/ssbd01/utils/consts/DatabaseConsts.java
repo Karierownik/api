@@ -33,8 +33,8 @@ public class DatabaseConsts {
     public static final String ACCOUNT_ROLE_ID = "account_role_id";
     public static final String ACCOUNT_ROLE_ID_FK = "account_role_id_fk";
     public static final String USER_ROLE_ACCOUNT_ID_FK = "user_role_account_id_fk";
-    public static final String ACCOUNT_PASSWORD_HASHES = "password_hashes";
-    public static final String ACCOUNT_PASSWORD_HASHES_FK = "password_hashes_fk";
+    public static final String ACCOUNT_PASSWORD_HASHES = "password_hash";
+    public static final String ACCOUNT_PASSWORD_HASHES_FK = "password_hash_fk";
     public static final String ACCOUNT_ID = "account_id";
 
     /* location */
@@ -42,7 +42,7 @@ public class DatabaseConsts {
     public static final String LOCATION_NAME = "name";
 
     /* role */
-    public static final String ROLE_TABLE = "user_role";
+    public static final String ROLE_TABLE = "role";
     public static final String ROLE_NAME = "name";
 
     /* login attempt */
@@ -135,7 +135,7 @@ public class DatabaseConsts {
     public static final String JOB_APPLICATION_ACCOUNT_ID_FK = "job_application_account_id_fk";
 
     /* job offer hash */
-    public static final String HASH_TABLE = "hash";
+    public static final String HASH_TABLE = "job_offer_hash";
     public static final String HASH_CONTENT = "content";
 
 
