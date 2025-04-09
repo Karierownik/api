@@ -1,6 +1,28 @@
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO mok;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO moop;
+-- mok account privileges
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.account       TO mok;
+GRANT SELECT,INSERT               ON public.account_role  TO mok;
+GRANT SELECT,INSERT               ON public.location      TO mok;
+GRANT SELECT,INSERT               ON public.login_attempt TO mok;
+GRANT SELECT,INSERT               ON public.password_hash TO mok;
+GRANT SELECT,INSERT               ON public.token         TO mok;
+GRANT SELECT                      ON public.role          TO mok;
+
+
+-- moop account privileges
+GRANT SELECT                      ON public.account               TO moop;
+GRANT SELECT,INSERT               ON public.job_offer_hash        TO moop;
+GRANT SELECT                      ON public.domain                TO moop;
+GRANT SELECT,INSERT               ON public.job_application       TO moop;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.job_offer             TO moop;
+GRANT SELECT,INSERT,DELETE        ON public.job_offer_technology  TO moop;
+GRANT SELECT,INSERT               ON public.location              TO moop;
+GRANT SELECT,INSERT,UPDATE        ON public.profile               TO moop;
+GRANT SELECT,INSERT,DELETE        ON public.profile_location      TO moop;
+GRANT SELECT,INSERT,DELETE        ON public.profile_technology    TO moop;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.specialisation        TO moop;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.technology            TO moop;
+
 
 INSERT INTO location (id, version, created_at, modified_at, name)
 VALUES
@@ -9,7 +31,7 @@ VALUES
     ('5b2c47fd-8d63-431e-a575-f8c4677b902d', 0, NOW(), NULL, 'Lodz');
 
 
-INSERT INTO user_role (id, version, created_at, name) VALUES
+INSERT INTO role (id, version, created_at, name) VALUES
                                                           ('cbbeca59-f0b1-48c3-85ce-ff20746bbca5', 0, NOW(), 'ADMIN'),
                                                           ('29c0af74-ce52-4d33-a7ab-0ec85bbd3a35', 0, NOW(), 'MODERATOR'),
                                                           ('94f061d9-4e03-408f-9055-5e95a85e12d7', 0, NOW(), 'CANDIDATE');
