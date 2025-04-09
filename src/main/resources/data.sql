@@ -9,7 +9,7 @@ VALUES
     ('5b2c47fd-8d63-431e-a575-f8c4677b902d', 0, NOW(), NULL, 'Lodz');
 
 
-INSERT INTO user_role (id, version, created_at, name) VALUES
+INSERT INTO role (id, version, created_at, name) VALUES
                                                           ('cbbeca59-f0b1-48c3-85ce-ff20746bbca5', 0, NOW(), 'ADMIN'),
                                                           ('29c0af74-ce52-4d33-a7ab-0ec85bbd3a35', 0, NOW(), 'MODERATOR'),
                                                           ('94f061d9-4e03-408f-9055-5e95a85e12d7', 0, NOW(), 'CANDIDATE');
