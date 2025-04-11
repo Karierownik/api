@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 
 @Entity
@@ -17,6 +18,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 public class Role extends AbstractEntity {
 
     @Enumerated(EnumType.STRING)
-    @Column(name = DatabaseConsts.ROLE_NAME, nullable = false, unique = true, length = 25)
+    @Column(name = DatabaseConsts.ROLE_NAME, nullable = false, unique = true, length = ValidationConsts.ROLE_ROLE_NAME_MAX_LENGTH)
     private RoleName roleName;
 }

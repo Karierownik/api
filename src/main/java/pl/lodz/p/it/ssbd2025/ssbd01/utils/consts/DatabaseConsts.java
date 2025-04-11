@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 
 public class DatabaseConsts {
 
+
     private DatabaseConsts() {
     }
 
@@ -64,12 +65,14 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_JOB_TITLE = "job_title";
     public static final String JOB_OFFER_COMPANY_NAME = "company_name";
     public static final String JOB_OFFER_CONTENT = "content";
-    public static final String JOB_OFFER_LOCATION = "job_location";
     public static final String JOB_OFFER_WORK_MODE = "work_mode";
     public static final String JOB_OFFER_ORIGIN_URL = "origin_url";
     public static final String JOB_OFFER_EMPLOYMENT_TYPE = "employment_type";
     public static final String JOB_OFFER_EXPERTISE_AREA = "expertise_area";
-    public static final String JOB_OFFER_PUBLISHED = "published";
+    public static final String JOB_OFFER_STATE = "state";
+
+    public static final String JOB_OFFER_LOCATION_ID = "location_id";
+    public static final String JOB_OFFER_LOCATION_ID_FK = "location_id_fk";
 
     public static final String JOB_OFFER_COMPANY_EMAIL = "company_email";
 

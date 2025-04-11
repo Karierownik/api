@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
@@ -32,8 +33,13 @@ public class JobOffer extends AbstractEntity {
     @Column(name = DatabaseConsts.JOB_OFFER_CONTENT, nullable = false)
     private String content;
 
-    @Column(name = DatabaseConsts.JOB_OFFER_LOCATION, length = ValidationConsts.JOB_OFFER_LOCATION_MAX_LENGTH)
-    private String location;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = DatabaseConsts.JOB_OFFER_LOCATION_ID,
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_LOCATION_ID_FK)
+    )
+    private Location location;
 
     @Column(name = DatabaseConsts.JOB_OFFER_WORK_MODE, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
     @Enumerated(value = EnumType.STRING)
@@ -50,11 +56,12 @@ public class JobOffer extends AbstractEntity {
     private String expertiseArea;
 
     @Email
-    @Column(name = DatabaseConsts.JOB_OFFER_COMPANY_EMAIL)
+    @Column(name = DatabaseConsts.JOB_OFFER_COMPANY_EMAIL, length = ValidationConsts.EMAIL_MAX_LENGTH)
     private String companyEmail;
 
-    @Column(name = DatabaseConsts.JOB_OFFER_PUBLISHED, nullable = false)
-    private boolean published;
+    @Column(name = DatabaseConsts.JOB_OFFER_STATE, nullable = false, length = ValidationConsts.JOB_OFFER_STATE_MAX_LENGTH)
+    @Enumerated(value = EnumType.STRING)
+    private JobOfferState state;
 
     @ManyToOne
     @JoinColumn(name = DatabaseConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID, nullable = false,
