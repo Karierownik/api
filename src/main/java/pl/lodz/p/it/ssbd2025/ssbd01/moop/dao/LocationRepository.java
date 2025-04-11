@@ -6,6 +6,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ProfileLocationRepository extends JpaRepository<Location, UUID> {
+public interface LocationRepository extends JpaRepository<Location, UUID> {
     Optional<Location> findByName(String name);
 }

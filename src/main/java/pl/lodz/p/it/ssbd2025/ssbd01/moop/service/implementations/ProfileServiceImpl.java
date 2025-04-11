@@ -17,10 +17,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFo
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileLocationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileTechnologyNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileAccountRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileLocationRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPAccountRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.LocationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileTechnologyRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.ProfileService;
 
 import java.util.Set;
@@ -33,9 +33,9 @@ import java.util.stream.Collectors;
 public class ProfileServiceImpl implements ProfileService {
 
     private final ProfileRepository profileRepository;
-    private final ProfileAccountRepository profileAccountRepository;
-    private final ProfileTechnologyRepository profileTechnologyRepository;
-    private final ProfileLocationRepository profileLocationRepository;
+    private final MOOPAccountRepository MOOPAccountRepository;
+    private final TechnologyRepository technologyRepository;
+    private final LocationRepository locationRepository;
 
     // todo: Loginy są tymczasowe do czasu powstania modułu autoryzacji
 
@@ -46,7 +46,7 @@ public class ProfileServiceImpl implements ProfileService {
         if (profileRepository.findProfileByAccountLogin(login).isPresent()) {
             throw new ProfileAlreadyExistsException();
         }
-        Account account = profileAccountRepository.findByLogin(login)
+        Account account = MOOPAccountRepository.findByLogin(login)
                 .orElseThrow(ProfileAccountNotFoundException::new);
         Profile profile = new Profile();
         profile.setAccount(account);
@@ -88,7 +88,7 @@ public class ProfileServiceImpl implements ProfileService {
         if (profile.getTechnologies() != null) {
             Set<Technology> updatedTechnologies = profile.getTechnologies().stream()
                     .filter(technology -> technology.getName() != null)
-                    .map(technology -> profileTechnologyRepository.findByName(technology.getName())
+                    .map(technology -> technologyRepository.findByName(technology.getName())
                             .orElseThrow(ProfileTechnologyNotFoundException::new))
                     .collect(Collectors.toSet());
             profileToUpdate.setTechnologies(updatedTechnologies);
@@ -97,7 +97,7 @@ public class ProfileServiceImpl implements ProfileService {
         if (profile.getPreferredLocations() != null) {
             Set<Location> updatedLocations = profile.getPreferredLocations().stream()
                     .filter(location -> location.getName() != null)
-                    .map(location -> profileLocationRepository.findByName(location.getName())
+                    .map(location -> locationRepository.findByName(location.getName())
                             .orElseThrow(ProfileLocationNotFoundException::new))
                     .collect(Collectors.toSet());
             profileToUpdate.setPreferredLocations(updatedLocations);
@@ -111,7 +111,7 @@ public class ProfileServiceImpl implements ProfileService {
             ProfileTechnologyNotFoundException,
             ProfileTechnologyAlreadyExistsException,
             ProfileNotFoundException {
-        Technology technology = profileTechnologyRepository.findById(technologyUuid)
+        Technology technology = technologyRepository.findById(technologyUuid)
                 .orElseThrow(ProfileTechnologyNotFoundException::new);
         Profile profile = profileRepository.findProfileByAccountLogin(login)       // tez
                 .orElseThrow(ProfileNotFoundException::new);
@@ -127,7 +127,7 @@ public class ProfileServiceImpl implements ProfileService {
             ProfileLocationNotFoundException,
             ProfileLocationAlreadyExistsException,
             ProfileNotFoundException {
-        Location location = profileLocationRepository.findById(locationUuid)
+        Location location = locationRepository.findById(locationUuid)
                 .orElseThrow(ProfileLocationNotFoundException::new);
         Profile profile = profileRepository.findProfileByAccountLogin(login)
                 .orElseThrow(ProfileNotFoundException::new);

@@ -6,6 +6,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ProfileAccountRepository extends JpaRepository<Account, UUID> {
+public interface MOOPAccountRepository extends JpaRepository<Account, UUID> {
     Optional<Account> findByLogin(String login);
 }
