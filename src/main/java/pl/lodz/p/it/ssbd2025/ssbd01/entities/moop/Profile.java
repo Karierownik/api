@@ -62,8 +62,7 @@ public class Profile extends AbstractEntity {
                     name = DatabaseConsts.PROFILE_LOCATION_LOCATION_ID,
                     referencedColumnName = DatabaseConsts.ID,
                     foreignKey = @ForeignKey(name = DatabaseConsts.PROFILE_LOCATION_LOCATION_ID_FK)
-            ),
-            uniqueConstraints = @UniqueConstraint(columnNames = {DatabaseConsts.PROFILE_LOCATION_PROFILE_ID, DatabaseConsts.PROFILE_LOCATION_LOCATION_ID})
+            )
     )
     private Set<Location> preferredLocations = new HashSet<>();
 

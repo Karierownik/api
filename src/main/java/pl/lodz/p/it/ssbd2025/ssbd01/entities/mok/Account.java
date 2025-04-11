@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -21,22 +22,22 @@ import java.util.Set;
 @Builder
 public class Account extends AbstractEntity {
 
-    @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false, length = 50, updatable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false, length = ValidationConsts.ACCOUNT_LOGIN_MAX_LENGTH, updatable = false)
     private String login;
 
-    @Column(name = DatabaseConsts.ACCOUNT_PASSWORD_HASH, nullable = false, length = 255)
+    @Column(name = DatabaseConsts.ACCOUNT_PASSWORD_HASH, nullable = false, length = ValidationConsts.PASSWORD_HASH_MAX_LENGTH)
     private String passwordHash;
 
-    @Column(name = DatabaseConsts.ACCOUNT_FIRST_NAME, nullable = false, length = 25)
+    @Column(name = DatabaseConsts.ACCOUNT_FIRST_NAME, nullable = false, length = ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH)
     private String firstName;
 
-    @Column(name = DatabaseConsts.ACCOUNT_LAST_NAME, nullable = false, length = 25)
+    @Column(name = DatabaseConsts.ACCOUNT_LAST_NAME, nullable = false, length = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH)
     private String lastName;
 
-    @Column(name = DatabaseConsts.ACCOUNT_EMAIL, unique = true, nullable = false, length = 50)
+    @Column(name = DatabaseConsts.ACCOUNT_EMAIL, unique = true, nullable = false, length = ValidationConsts.EMAIL_MAX_LENGTH)
     private String email;
 
-    @Column(name = DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false, length = 25)
+    @Column(name = DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false, length = ValidationConsts.ACCOUNT_LANGUAGE_MAX_LENGTH)
     private String language;
 
     @Column(name = DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false)
@@ -78,7 +79,7 @@ public class Account extends AbstractEntity {
     private Set<Role> roles = new HashSet<>();
 
     @NotNull
-    @Column(nullable = false)
+    @Column(nullable = false, length = ValidationConsts.PASSWORD_HASH_MAX_LENGTH)
     @ElementCollection
     @CollectionTable(
             name = DatabaseConsts.ACCOUNT_PASSWORD_HASHES,

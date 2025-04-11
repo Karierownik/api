@@ -35,6 +35,11 @@ public class ValidationConsts {
     public static final String ACCOUNT_EMAIL_BLANK = "account.email.blank";
     public static final String ACCOUNT_EMAIL_INVALD_FORMAT = "account.email.invalid.format";
 
+    public static final int EMAIL_MAX_LENGTH = 50;
+    public static final int ACCOUNT_LANGUAGE_MAX_LENGTH = 25;
+
+    public static final int PASSWORD_HASH_MAX_LENGTH = 255;
+
     /* domain*/
 
     public static final int DOMAIN_NAME_MIN_LENGTH = 2;
@@ -76,10 +81,27 @@ public class ValidationConsts {
     public static final int JOB_OFFER_COMPANY_NAME_MIN_LENGTH = 2;
     public static final int JOB_OFFER_COMPANY_NAME_MAX_LENGTH = 50;
 
-    public static final int JOB_OFFER_LOCATION_MIN_LENGTH = 2;
-    public static final int JOB_OFFER_LOCATION_MAX_LENGTH = 20;
+    public static final int LOCATION_MIN_LENGTH = 2;
+    public static final int LOCATION_MAX_LENGTH = 20;
 
     public static final int JOB_OFFER_EXPERTISE_AREA_MIN_LENGTH = 2;
     public static final int JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH = 20;
+
+    public static final int JOB_OFFER_STATE_MAX_LENGTH = 20;
+
+    /* login attempt */
+
+    public static final int LOGIN_ATTEMPT_IP_ADDRESS_MAX_LENGTH = 15;
+
+
+    /* role */
+
+    public static final int ROLE_ROLE_NAME_MAX_LENGTH = 25;
+
+
+    /* token */
+
+    public static final int TOKEN_CONTENT_MAX_LENGTH = 128;
+    public static final int TOKEN_TOKEN_TYPE_MAX_LENGTH = 20;
 
 }

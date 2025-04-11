@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 @Entity
 @Table(name = DatabaseConsts.LOCATION_TABLE)
@@ -18,7 +19,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 @AllArgsConstructor
 public class Location extends AbstractEntity {
 
-    @Column(name = DatabaseConsts.LOCATION_NAME, nullable = false, length = 25)
+    @Column(name = DatabaseConsts.LOCATION_NAME, nullable = false, length = ValidationConsts.LOCATION_MAX_LENGTH)
     private String name;
 
 }
