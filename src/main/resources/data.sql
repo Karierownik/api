@@ -40,6 +40,7 @@ INSERT INTO role (id, version, created_at, name) VALUES
 INSERT INTO account (id, version, created_at, modified_at, login, password_hash, first_name, last_name, email, language, two_factor_enabled, active, verified, is_password_change_required, location_id, blocked_till)
 VALUES
     ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', 0, NOW(), NULL, 'admin', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Admin', 'System', 'admin@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+    ('50ac23a1-a939-401d-9080-d8bcbc2fcf72', 0, NOW(), NULL, 'moderator', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Moderator', 'System', 'moderator@example.com', 'en', FALSE, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
     ('42e1611e-322c-445d-890c-0b961933d4ef', 0, NOW(), NULL, 'jdoe', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'John', 'Doe', 'john.doe@example.com', 'en', true, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
     ('e8448ed4-ea54-452e-99ab-ae19a5f28e65', 0, NOW(), NULL, 'asmith', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Alice', 'Smith', 'alice.smith@example.com', 'pl', false, true, true, true, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
     ('53fef3e2-699e-4339-a383-80bce8f6c6c5', 0, NOW(), NULL, 'bob', '076d3e6c4b9f654b5b220b9045b7458ab6b4cbc6', 'Bob', 'Bom', 'bob.bom@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
@@ -50,9 +51,11 @@ INSERT INTO account_role (account_id, account_role_id)
 VALUES
     ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', 'cbbeca59-f0b1-48c3-85ce-ff20746bbca5'),
     ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', '29c0af74-ce52-4d33-a7ab-0ec85bbd3a35'),
+    ('50ac23a1-a939-401d-9080-d8bcbc2fcf72', '29c0af74-ce52-4d33-a7ab-0ec85bbd3a35'),
     ('42e1611e-322c-445d-890c-0b961933d4ef', '94f061d9-4e03-408f-9055-5e95a85e12d7'),
     ('e8448ed4-ea54-452e-99ab-ae19a5f28e65', '94f061d9-4e03-408f-9055-5e95a85e12d7'),
-    ('53fef3e2-699e-4339-a383-80bce8f6c6c5', '94f061d9-4e03-408f-9055-5e95a85e12d7');
+    ('53fef3e2-699e-4339-a383-80bce8f6c6c5', '94f061d9-4e03-408f-9055-5e95a85e12d7'),
+    ('8a61ae3f-acf6-446a-8ba9-db576470b5a7', '94f061d9-4e03-408f-9055-5e95a85e12d7');
 
 INSERT INTO technology (id, version, created_at, modified_at, name, description)
 VALUES
