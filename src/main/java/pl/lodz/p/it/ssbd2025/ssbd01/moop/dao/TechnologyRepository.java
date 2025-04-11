@@ -6,6 +6,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ProfileTechnologyRepository extends JpaRepository<Technology, UUID> {
+public interface TechnologyRepository extends JpaRepository<Technology, UUID> {
     Optional<Technology> findByName(String name);
 }
