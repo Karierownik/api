@@ -1,4 +1,4 @@
-package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
+package pl.lodz.p.it.ssbd2025.ssbd01.mok.dao;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
@@ -6,6 +6,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface LocationRepository extends JpaRepository<Location, UUID> {
+public interface MOKLocationRepository extends JpaRepository<Location, UUID> {
     Optional<Location> findByName(String name);
 }

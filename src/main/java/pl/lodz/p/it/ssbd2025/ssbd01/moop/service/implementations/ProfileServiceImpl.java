@@ -18,7 +18,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileLocationNotF
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileTechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPAccountRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.LocationRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPLocationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.ProfileService;
@@ -35,7 +35,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final ProfileRepository profileRepository;
     private final MOOPAccountRepository MOOPAccountRepository;
     private final TechnologyRepository technologyRepository;
-    private final LocationRepository locationRepository;
+    private final MOOPLocationRepository MOOPLocationRepository;
 
     // todo: Loginy są tymczasowe do czasu powstania modułu autoryzacji
 
@@ -97,7 +97,7 @@ public class ProfileServiceImpl implements ProfileService {
         if (profile.getPreferredLocations() != null) {
             Set<Location> updatedLocations = profile.getPreferredLocations().stream()
                     .filter(location -> location.getName() != null)
-                    .map(location -> locationRepository.findByName(location.getName())
+                    .map(location -> MOOPLocationRepository.findByName(location.getName())
                             .orElseThrow(ProfileLocationNotFoundException::new))
                     .collect(Collectors.toSet());
             profileToUpdate.setPreferredLocations(updatedLocations);
@@ -127,7 +127,7 @@ public class ProfileServiceImpl implements ProfileService {
             ProfileLocationNotFoundException,
             ProfileLocationAlreadyExistsException,
             ProfileNotFoundException {
-        Location location = locationRepository.findById(locationUuid)
+        Location location = MOOPLocationRepository.findById(locationUuid)
                 .orElseThrow(ProfileLocationNotFoundException::new);
         Profile profile = profileRepository.findProfileByAccountLogin(login)
                 .orElseThrow(ProfileNotFoundException::new);
