@@ -10,13 +10,20 @@ import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.util.Set;
 
 @Getter
 @Setter
-@Table(name = DatabaseConsts.JOB_OFFER_TABLE)
+@Table(name = DatabaseConsts.JOB_OFFER_TABLE,
+        indexes = {
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_LOCATION_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_LOCATION_ID),
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID),
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
+        })
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
@@ -81,7 +88,11 @@ public class JobOffer extends AbstractEntity {
                     name = DatabaseConsts.JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID,
                     referencedColumnName = DatabaseConsts.ID,
                     foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID_FK)
-            )
+            ),
+            indexes = {
+                    @Index(name = DatabaseIndexConsts.JOB_OFFER_TECHNOLOGY_JOB_OFFER_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_TECHNOLOGY_JOB_OFFER_ID),
+                    @Index(name = DatabaseIndexConsts.JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID)
+            }
     )
     private Set<Technology> technologies;
 }

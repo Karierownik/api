@@ -7,15 +7,22 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = DatabaseConsts.TOKEN_TABLE)
+@Table(name = DatabaseConsts.TOKEN_TABLE,
+        indexes = {
+                @Index(name = DatabaseIndexConsts.TOKEN_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.ACCOUNT_ID),
+                @Index(name = DatabaseIndexConsts.TOKEN_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
+                @Index(name = DatabaseIndexConsts.TOKEN_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
+        })
 @AllArgsConstructor
 @NoArgsConstructor
-@Getter @Setter
+@Getter
+@Setter
 public class Token extends AbstractEntity {
 
     //zawartość zależna od tokenu, np:
@@ -32,8 +39,9 @@ public class Token extends AbstractEntity {
 
     @ManyToOne
     @JoinColumn(name = DatabaseConsts.ACCOUNT_ID, nullable = false,
-                referencedColumnName = DatabaseConsts.ID,
-                foreignKey = @ForeignKey(name = DatabaseConsts.TOKEN_ACCOUNT_ID_FK))
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.TOKEN_ACCOUNT_ID_FK),
+            updatable = false)
     private Account account;
 
     @Column(name = DatabaseConsts.TOKEN_EXPIRES_AT, nullable = false)

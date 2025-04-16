@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.time.LocalDateTime;
@@ -14,7 +15,12 @@ import java.util.Set;
 
 
 @Entity
-@Table(name = DatabaseConsts.ACCOUNT_TABLE)
+@Table(name = DatabaseConsts.ACCOUNT_TABLE,
+        indexes = {
+                @Index(name = DatabaseIndexConsts.ACCOUNT_LOCATION_ID_INDEX, columnList = DatabaseConsts.ACCOUNT_LOCATION_ID),
+                @Index(name = DatabaseIndexConsts.ACCOUNT_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
+                @Index(name = DatabaseIndexConsts.ACCOUNT_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
+        })
 @Getter
 @Setter
 @NoArgsConstructor
@@ -40,16 +46,16 @@ public class Account extends AbstractEntity {
     @Column(name = DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false, length = ValidationConsts.ACCOUNT_LANGUAGE_MAX_LENGTH)
     private String language;
 
-    @Column(name = DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false, columnDefinition = "boolean default false")
     private boolean twoFactorEnabled;
 
-    @Column(name = DatabaseConsts.ACCOUNT_ACTIVE, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_ACTIVE, nullable = false, columnDefinition = "boolean default true")
     private boolean active;
 
-    @Column(name = DatabaseConsts.ACCOUNT_VERIFIED, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_VERIFIED, nullable = false, columnDefinition = "boolean default false")
     private boolean verified;
 
-    @Column(name = DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false)
+    @Column(name = DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false, columnDefinition = "boolean default false")
     private boolean isPasswordChangeRequired;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
@@ -64,6 +70,10 @@ public class Account extends AbstractEntity {
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
     @JoinTable(
+            indexes = {
+                    @Index(name = DatabaseIndexConsts.ACCOUNT_ROLE_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.ACCOUNT_ID),
+                    @Index(name = DatabaseIndexConsts.ACCOUNT_ROLE_ROLE_ID_INDEX, columnList = DatabaseConsts.ACCOUNT_ROLE_ID)
+            },
             name = DatabaseConsts.ACCOUNT_ROLE_TABLE,
             inverseJoinColumns = @JoinColumn(
                     name = DatabaseConsts.ACCOUNT_ROLE_ID,
@@ -87,7 +97,10 @@ public class Account extends AbstractEntity {
                     name = DatabaseConsts.ACCOUNT_ID,
                     referencedColumnName = DatabaseConsts.ID,
                     foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_PASSWORD_HASHES_FK)
-            )
+            ),
+            indexes = {
+                    @Index(name = DatabaseIndexConsts.ACCOUNT_PASSWORD_HASHES_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.ACCOUNT_ID)
+            }
     )
     private Set<String> oldPasswordHashes = new HashSet<>();
 
