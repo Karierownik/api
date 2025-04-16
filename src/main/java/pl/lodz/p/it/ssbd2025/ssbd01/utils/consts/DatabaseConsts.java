@@ -100,6 +100,7 @@ public class DatabaseConsts {
     public static final String PROFILE_LOCATION_PROFILE_ID_FK = "profile_id_fk";
     public static final String PROFILE_LOCATION_LOCATION_ID = "location_id";
     public static final String PROFILE_LOCATION_LOCATION_ID_FK = "location_id_fk";
+    public static final String PROFILE_EMPLOYMENT_TYPE_NAME = "preferred_employment_type_name";
 
 
     /* technology */

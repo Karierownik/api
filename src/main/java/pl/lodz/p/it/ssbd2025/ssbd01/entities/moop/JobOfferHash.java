@@ -2,14 +2,20 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 
 @Entity
-@Table(name = DatabaseConsts.HASH_TABLE)
+@Table(name = DatabaseConsts.HASH_TABLE,
+        indexes = {
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_HASH_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_HASH_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
+        })
 @Getter @Setter
 public class JobOfferHash extends AbstractEntity {
 

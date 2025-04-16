@@ -8,27 +8,37 @@ import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 
-@Table(name = DatabaseConsts.JOB_APPLICATION_TABLE)
+@Table(name = DatabaseConsts.JOB_APPLICATION_TABLE,
+        indexes = {
+                @Index(name = DatabaseIndexConsts.JOB_APPLICATION_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.JOB_APPLICATION_ACCOUNT_ID),
+                @Index(name = DatabaseIndexConsts.JOB_APPLICATION_JOB_OFFER_ID_INDEX, columnList = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID),
+                @Index(name = DatabaseIndexConsts.JOB_APPLICATION_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
+                @Index(name = DatabaseIndexConsts.JOB_APPLICATION_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
+        })
 @Entity
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 public class JobApplication extends AbstractEntity {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.JOB_APPLICATION_ACCOUNT_ID,
-                referencedColumnName = DatabaseConsts.ID,
-                foreignKey = @ForeignKey(name = DatabaseConsts.JOB_APPLICATION_ACCOUNT_ID_FK),
-                nullable = false
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_APPLICATION_ACCOUNT_ID_FK),
+            nullable = false,
+            updatable = false
     )
     private Account account;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID,
-                referencedColumnName = DatabaseConsts.ID,
-                foreignKey = @ForeignKey(name = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID_FK),
-                nullable = false
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID_FK),
+            nullable = false,
+            updatable = false
     )
     private JobOffer jobOffer;
 

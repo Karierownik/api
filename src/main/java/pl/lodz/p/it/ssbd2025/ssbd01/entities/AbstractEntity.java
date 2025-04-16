@@ -29,7 +29,7 @@ public abstract class AbstractEntity implements Serializable {
     @Column(name = DatabaseConsts.ABSTRACT_ENTITY_VERSION, nullable = false)
     private Long version;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY, referencedColumnName = DatabaseConsts.ID)
     private Account createdBy;
 
@@ -39,7 +39,7 @@ public abstract class AbstractEntity implements Serializable {
     @Column(name = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_AT)
     private LocalDateTime modifiedAt;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY, referencedColumnName = DatabaseConsts.ID)
     private Account modifiedBy;
 }
