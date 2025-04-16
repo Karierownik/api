@@ -1,0 +1,11 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Domain;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface DomainRepository extends JpaRepository<Domain, UUID> {
+    Optional<Domain> findByName(String name);
+}
