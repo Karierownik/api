@@ -45,7 +45,6 @@ public class AdminDBConfig {
             JpaProperties jpaProperties) {
 
 
-        // tu jakieś vendorProperties, co to jest?
         Map<String, Object> vendorProperties = hibernateProperties.determineHibernateProperties(
                 jpaProperties.getProperties(), new HibernateSettings());
         vendorProperties.put("hibernate.hbm2ddl.auto", hibernateDdlAuto);

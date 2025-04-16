@@ -7,6 +7,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface UserRoleRepository extends JpaRepository<Role, UUID> {
+public interface RoleRepository extends JpaRepository<Role, UUID> {
     Optional<Role> findByRoleName(RoleName role);
 }
