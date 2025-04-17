@@ -2,7 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
@@ -95,5 +95,5 @@ public class JobOffer extends AbstractEntity {
                     @Index(name = DatabaseIndexConsts.JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID)
             }
     )
-    private Set<Technology> technologies;
+    private Set<Technology> technologies = new HashSet<>();
 }
