@@ -30,7 +30,7 @@ public abstract class AbstractEntity implements Serializable {
     private Long version;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY, referencedColumnName = DatabaseConsts.ID)
+    @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY, referencedColumnName = DatabaseConsts.ID, updatable = false)
     private Account createdBy;
 
     @Column(name = DatabaseConsts.ABSTRACT_ENTITY_CREATED_AT, nullable = false)
