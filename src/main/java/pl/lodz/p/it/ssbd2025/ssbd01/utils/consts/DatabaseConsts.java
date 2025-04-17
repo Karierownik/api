@@ -108,6 +108,7 @@ public class DatabaseConsts {
     public static final String TECHNOLOGY_TABLE = "technology";
     public static final String TECHNOLOGY_NAME = "name";
     public static final String TECHNOLOGY_DESCRIPTION = "description";
+    public static final String TECHNOLOGY_JOB_OFFER_COUNT = "job_offer_count";
 
 
     /* specialisation */

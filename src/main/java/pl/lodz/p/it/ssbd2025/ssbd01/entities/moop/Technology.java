@@ -34,4 +34,7 @@ public class Technology extends AbstractEntity {
     @Column(name = DatabaseConsts.TECHNOLOGY_DESCRIPTION, unique = true, nullable = false, length = ValidationConsts.TECHNOLOGY_DESCRIPTION_MAX_LENGTH)
     private String description;
 
+    @Column(name = DatabaseConsts.TECHNOLOGY_JOB_OFFER_COUNT, nullable = false, columnDefinition = "integer default 0 CHECK (job_offer_count >= 0)")
+    private int jobOfferCount = 0;
+
 }

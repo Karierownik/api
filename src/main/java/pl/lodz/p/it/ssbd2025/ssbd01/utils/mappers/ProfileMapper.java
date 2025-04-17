@@ -36,7 +36,7 @@ public class ProfileMapper {
                 null,
                 profileUpdateDTO.getTechnologies() != null ?
                         profileUpdateDTO.getTechnologies().stream()
-                                .map(technologyName -> new Technology(technologyName, null))
+                                .map(technologyName -> new Technology(technologyName, null, 0))
                                 .collect(Collectors.toSet()) : null,
                 profileUpdateDTO.getPreferredWorkMode() != null ?
                         WorkMode.valueOf(profileUpdateDTO.getPreferredWorkMode()) : null,
