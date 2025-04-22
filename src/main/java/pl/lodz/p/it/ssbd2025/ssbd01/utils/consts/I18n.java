@@ -5,10 +5,23 @@ public class I18n {
     private I18n() {
     }
 
+    /* auth exeptions*/
+
+    public static final String AUTH_TOKEN_EXPIRED_EXCEPTION = "auth.token.expired.exception";
+    public static final String REFRESH_TOKEN_NOT_FOUND = "refresh.token.not.found";
+
+    /* general exceptions */
+    public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
+    public static final String ACCOUNT_NOT_VERIFIED_EXCEPTION = "account.not.verified.exception";
+    public static final String ACCOUNT_BLOCKED_EXCEPTION = "account.blocked.exception";
+
+    /* mok exceptions*/
     public static final String ACCOUNT_NOT_FOUND_EXCEPTION = "account.not.found.exception";
     public static final String ROLE_NOT_FOUND_EXCEPTION = "role.not.found.exception";
+    public static final String EMAIL_ALREADY_EXISTS_EXCEPTION = "email.already.exist.exception";
+    public static final String LOGIN_ALREADY_EXISTS_EXCEPTION = "login.already.exist.exception";
 
-    /* profile */
+    /* moop exceptions*/
     public static final String PROFILE_ACCOUNT_NOT_FOUND_EXCEPTION = "profile.account.not.found.exception";
     public static final String PROFILE_NOT_FOUND_EXCEPTION = "profile.not.found.exception";
     public static final String PROFILE_ALREADY_EXIST_EXCEPTION = "profile.already.exist.exception";

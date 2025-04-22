@@ -5,7 +5,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateAnyDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
@@ -19,13 +20,12 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 public interface AccountController {
 
     /* create methods */
-    @PostMapping(path = "/candidate", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> createCandidate(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language, // nagłówek dołączany domyślnie przez przeglądarkę
-                                         @RequestBody @Valid AccountCreateDTO accountCreateDTO);
+    @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> createCandidateAccount(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language, // nagłówek dołączany domyślnie przez przeglądarkę
+                                                @RequestBody @Valid AccountCreateCandidateDTO accountCreateCandidateDTO);
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> createAccount(@RequestParam RoleName roleName,
-                                         @RequestBody @Valid AccountCreateDTO accountCreateDTO);
+    ResponseEntity<Void> createAnyAccount(@RequestBody @Valid AccountCreateAnyDTO accountCreateAnyDTO);
 
 
     /* read methods */
@@ -39,7 +39,7 @@ public interface AccountController {
 
     /* update methods */
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AccountOutputDTO> updateAccountData(@RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
+    ResponseEntity<AccountOutputDTO> updateAnyAccountData(@RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
 
 
 
