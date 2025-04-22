@@ -44,4 +44,12 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         templateModel.put("username", username);
         return getHtmlBodyFromTemplate(templateModel,"user-unblocked.html",locale);
     }
+
+    @Override
+    public String getRoleAddToAccountHtml(Locale locale, String login, String roleName) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("login", login);
+        templateModel.put("roleName", roleName);
+        return getHtmlBodyFromTemplate(templateModel, "add-role-to-account.html", locale);
+    }
 }

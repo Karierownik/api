@@ -50,4 +50,7 @@ public interface AccountController {
 
     @PostMapping(path = "/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> resetPassword(@RequestBody @Valid AccountUpdatePasswordDTO accountUpdatePasswordDTO);
+
+    @PostMapping(path = "/{id}/add-role", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<AccountOutputDTO> addRoleToAccount(@PathVariable UUID id, @RequestParam RoleName roleName);
 }

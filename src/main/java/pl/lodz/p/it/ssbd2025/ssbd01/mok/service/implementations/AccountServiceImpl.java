@@ -170,4 +170,24 @@ public class AccountServiceImpl implements AccountService {
         Thread.ofVirtual().start(() -> mailService.sendAccountUnblockedMail(account.getEmail(),accountLang,account));
     }
 
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public Account addRoleToAccount(UUID id, RoleName roleName) {
+        Role role = roleRepository.findByRoleName(roleName)
+                .orElseThrow(RoleNotFoundException::new);
+
+        Account account = mokAccountRepository.findById(id)
+                .orElseThrow(AccountNotFoundException::new);
+
+        if (account.getRoles().contains(role)) {
+            throw new RoleAlreadyAssignedException();
+        }
+
+        account.getRoles().add(role);
+        mokAccountRepository.saveAndFlush(account);
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendRoleAddToAccountMail(account.getEmail(), accountLang, account.getLogin(), roleName.toString()));
+        return account;
+    }
 }

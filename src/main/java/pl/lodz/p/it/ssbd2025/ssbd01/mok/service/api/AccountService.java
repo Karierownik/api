@@ -27,4 +27,6 @@ public interface AccountService {
     void blockAccount(String login);
 
     void unblockAccount(String login);
+
+    Account addRoleToAccount(UUID id, RoleName roleName);
 }
