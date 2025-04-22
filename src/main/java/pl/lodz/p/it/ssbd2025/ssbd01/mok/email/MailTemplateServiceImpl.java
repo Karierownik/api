@@ -1,0 +1,47 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
+
+import lombok.AllArgsConstructor;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+@AllArgsConstructor
+@Service
+public class MailTemplateServiceImpl implements MailTemplateService {
+
+    private ResourceBundleMessageSource emailMessageSource;
+    private SpringTemplateEngine thymeleafTemplateEngine;
+
+    private String getHtmlBodyFromTemplate(Map<String, Object> model, String templateName, Locale locale) {
+        Context thymeleafContext = new Context();
+        thymeleafContext.setVariables(model);
+        thymeleafContext.setLocale(locale);
+        return thymeleafTemplateEngine.process(templateName, thymeleafContext);
+    }
+
+    @Override
+    public String getPasswordResetHtml(Locale locale, String token) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("resetUrl", "https://team-1.proj-sum.it.p.lodz.pl/reset-password?token=" + token + "\">Reset Password</a>");
+        return getHtmlBodyFromTemplate(templateModel,"reset-password.html",locale);
+    }
+
+    @Override
+    public String getAccountBlockedHtml(Locale locale, String username) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("username", username);
+        return getHtmlBodyFromTemplate(templateModel,"user-blocked.html",locale);
+    }
+
+    @Override
+    public String getAccountUnblockedHtml(Locale locale, String username) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("username", username);
+        return getHtmlBodyFromTemplate(templateModel,"user-unblocked.html",locale);
+    }
+}

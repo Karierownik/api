@@ -1,34 +1,71 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 @AllArgsConstructor
 @Service
 public class MailServiceImpl implements MailService {
 
     private final JavaMailSender mailSender;
+    private ResourceBundleMessageSource emailMessageSource;
+    private MailTemplateService mailTemplateService;
 
-    //todo move strings to internationalized const's
+
+    private void sendHtmlMessage(String to, String subject, String htmlBody) throws MessagingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setFrom("noreply@team-1.proj-sum.it.p.lodz.pl");
+        helper.setText(htmlBody, true);
+        mailSender.send(message);
+    }
+
+
     @Override
-    public void sendPasswordResetMail(String to, String token) {
-        MimeMessage mimeMessage = mailSender.createMimeMessage();
-        MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage);
-        String subject = "Password Reset Request";
-        String body =
-                "<p>To reset your password, please click the link below:</p>" +
-                        "<a href=\"https://team-1.proj-sum.it.p.lodz.pl/reset-password?token=" + token + "\">Reset Password</a>" +
-                        "<p>If you did not request a password reset, please ignore this email.</p>";
+    public void sendPasswordResetMail(String to,Locale locale, String token) {
+        String subject = emailMessageSource.getMessage("reset.password.subject", null, locale);
+        String htmlBody = mailTemplateService.getPasswordResetHtml(locale, token);
         try {
-            mimeMessageHelper.setTo(to);
-            mimeMessageHelper.setFrom("team-1.proj-sum@it.p.lodz.pl");
-            mimeMessageHelper.setSubject(subject);
-            mimeMessageHelper.setText(body, true);
-            mailSender.send(mimeMessage);
-        } catch (Exception e) { //todo manage mail errors
+            sendHtmlMessage(to,subject,htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendAccountBlockedMail(String to,Locale locale, Account account) {
+        String subject = emailMessageSource.getMessage("account.blocked.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountBlockedHtml(locale,account.getLogin());
+        try {
+            sendHtmlMessage(to,subject,htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendAccountUnblockedMail(String to, Locale locale, Account account) {
+        String subject = emailMessageSource.getMessage("account.unblocked.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountUnblockedHtml(locale,account.getLogin());
+        try {
+            sendHtmlMessage(to,subject,htmlBody);
+        } catch (Exception e) {
             throw new RuntimeException("Failed to send email", e);
         }
     }

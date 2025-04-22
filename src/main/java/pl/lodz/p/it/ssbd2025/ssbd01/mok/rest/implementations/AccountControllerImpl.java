@@ -84,4 +84,19 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @Override
+    public ResponseEntity<Void> blockAccount(String login) {
+        accountService.blockAccount(login);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @Override
+    public ResponseEntity<Void> unblockAccount(String login) {
+        accountService.unblockAccount(login);
+        return ResponseEntity.noContent().build();
+    }
+
+
 }
