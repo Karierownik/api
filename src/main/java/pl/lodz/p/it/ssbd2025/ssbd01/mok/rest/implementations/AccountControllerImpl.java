@@ -99,4 +99,11 @@ public class AccountControllerImpl implements AccountController {
     }
 
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    public ResponseEntity<AccountOutputDTO> addRoleToAccount(UUID id, RoleName roleName) {
+        Account account = accountService.addRoleToAccount(id, roleName);
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
+    }
+
 }

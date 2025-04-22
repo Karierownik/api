@@ -6,8 +6,9 @@ import java.util.Locale;
 
 @Service
 public interface MailTemplateService {
-    public String getPasswordResetHtml(Locale locale, String token);
-    public String getAccountBlockedHtml(Locale locale, String username);
-    public String getAccountUnblockedHtml(Locale locale, String username);
+    String getPasswordResetHtml(Locale locale, String token);
+    String getAccountBlockedHtml(Locale locale, String username);
+    String getAccountUnblockedHtml(Locale locale, String username);
+    String getRoleAddToAccountHtml(Locale locale, String login, String roleName);
 
 }

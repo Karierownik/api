@@ -3,19 +3,13 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.thymeleaf.context.Context;
-import org.thymeleaf.spring6.SpringTemplateEngine;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 @AllArgsConstructor
 @Service
@@ -65,6 +59,17 @@ public class MailServiceImpl implements MailService {
         String htmlBody = mailTemplateService.getAccountUnblockedHtml(locale,account.getLogin());
         try {
             sendHtmlMessage(to,subject,htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendRoleAddToAccountMail(String to, Locale locale, String login, String roleName) {
+        String subject = emailMessageSource.getMessage("role.added.subject", null, locale);
+        String htmlBody = mailTemplateService.getRoleAddToAccountHtml(locale, login, roleName);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
         } catch (Exception e) {
             throw new RuntimeException("Failed to send email", e);
         }
