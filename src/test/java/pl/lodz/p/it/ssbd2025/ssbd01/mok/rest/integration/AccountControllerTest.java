@@ -1,16 +1,25 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration;
 
+import com.icegreen.greenmail.junit5.GreenMailExtension;
+import com.icegreen.greenmail.util.ServerSetupTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.ResponseBodyExtractionOptions;
+import jakarta.mail.Address;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
+import org.springframework.test.context.TestPropertySource;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateAnyDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
@@ -27,6 +36,13 @@ import java.util.Set;
 import java.util.UUID;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPropertySource(properties = {
+        "spring.mail.host=localhost",
+        "spring.mail.port=3025",
+        "spring.mail.protocol=smtp",
+        "spring.mail.username=",  // clear auth
+        "spring.mail.password="
+})
 class AccountControllerTest extends PostgresContainer {
 
     private static final String BASE_URI = "/api/accounts";
@@ -47,6 +63,12 @@ class AccountControllerTest extends PostgresContainer {
     @Autowired
     private AuthProvider authProvider;
 
+
+
+    @RegisterExtension
+    static GreenMailExtension greenMail = new GreenMailExtension(ServerSetupTest.SMTP);
+
+
     @BeforeEach
     void setup() {
         RestAssured.port = port;
@@ -54,7 +76,6 @@ class AccountControllerTest extends PostgresContainer {
         Account admin = new Account("admin", "P@ssw0rd!", "admin@gmail.com", "Admin", "Admin", "PL");
         accountService.create(admin, Set.of(RoleName.ADMIN));
     }
-
 
     @Test
     void shouldFindAllUsersTest() {
@@ -150,6 +171,51 @@ class AccountControllerTest extends PostgresContainer {
 
         Assertions.assertNotNull(body);
         Assertions.assertEquals(accountCreateAnyDTO.getLogin(), body.jsonPath().getString("login"));
+    }
+    @Test
+    void shouldBlockAccountTest() throws MessagingException {
+        Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
+        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+
+        RestAssured.given()
+                .cookie(String.valueOf(authCookie))
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .put(BASE_URI + "/"+currentUser.getLogin()+"/block")
+                .then()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        Assertions.assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        Assertions.assertTrue(messages.length > 0);
+        Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);
+        String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
+        Assertions.assertEquals(currentUser.getEmail(), recipientEmail);
+        Account blockedUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
+        Assertions.assertFalse(blockedUser.isActive());
+    }
+
+    @Test
+    void shouldUnblockAccountTest() throws MessagingException {
+        Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
+        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+
+        RestAssured.given()
+                .cookie(String.valueOf(authCookie))
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .delete(BASE_URI + "/"+currentUser.getLogin()+"/block")
+                .then()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        Assertions.assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        Assertions.assertTrue(messages.length > 0);
+        Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);
+        String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
+        Assertions.assertEquals(currentUser.getEmail(), recipientEmail);
+        Account unblockedUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
+        Assertions.assertTrue(unblockedUser.isActive());
     }
 
     @Test

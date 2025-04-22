@@ -32,7 +32,7 @@ class PostgresContainer {
         registry.add("spring.datasource.admin.name", () -> "adminDS");
     }
 
-    // Tworzymy kontener na potrzeby każdego testu
+//     Tworzymy kontener na potrzeby każdego testu
     @BeforeAll
     static void setUp() {
         postgres.start();

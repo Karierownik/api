@@ -41,6 +41,13 @@ public interface AccountController {
     @PostMapping(path = "/{login}/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> requestPasswordReset(@PathVariable String login);
 
+    @PutMapping(path = "/{login}/block",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> blockAccount(@PathVariable String login);
+
+    /* delete methods */
+    @DeleteMapping(path = "/{login}/block",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> unblockAccount(@PathVariable String login);
+
     @PostMapping(path = "/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> resetPassword(@RequestBody @Valid AccountUpdatePasswordDTO accountUpdatePasswordDTO);
 }

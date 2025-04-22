@@ -23,4 +23,8 @@ public interface AccountService {
     void requestPasswordReset(String login);
 
     void updatePasswordWithToken(String encodedToken, String password);
+
+    void blockAccount(String login);
+
+    void unblockAccount(String login);
 }
