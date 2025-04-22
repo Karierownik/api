@@ -13,7 +13,8 @@ public class WebConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         /* enables CORS requests from any origin to any endpoint in the application */
         registry.addMapping("/**")
-                .allowedOrigins("https://localhost:5173")
+                .allowedOrigins("http://localhost:3000")
+                .allowCredentials(true)
                 .allowedMethods("*")
                 .allowedHeaders("*")
                 .exposedHeaders(HttpHeaders.ETAG);

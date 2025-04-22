@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,6 +34,9 @@ public interface AccountController {
 
     @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> findById(@PathVariable UUID id);
+
+    @GetMapping(path = "/self",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<AccountOutputDTO> findSelf() throws AccountNotFoundException;
 
     /* update methods */
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
