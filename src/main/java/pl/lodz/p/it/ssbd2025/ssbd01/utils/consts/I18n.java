@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 
 public class I18n {
 
+
     private I18n() {
     }
 
@@ -11,15 +12,21 @@ public class I18n {
     public static final String REFRESH_TOKEN_NOT_FOUND = "refresh.token.not.found";
 
     /* general exceptions */
-    public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
-    public static final String ACCOUNT_NOT_VERIFIED_EXCEPTION = "account.not.verified.exception";
-    public static final String ACCOUNT_BLOCKED_EXCEPTION = "account.blocked.exception";
 
     /* mok exceptions*/
+    public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
+    public static final String ACCOUNT_BLOCKED_EXCEPTION = "account.blocked.exception";
     public static final String ACCOUNT_NOT_FOUND_EXCEPTION = "account.not.found.exception";
+    public static final String ACCOUNT_INACTIVE_EXCEPTION = "account.inactive.exception";
+    public static final String ACCOUNT_NOT_VERIFIED_EXCEPTION = "account.not.verified.exception";
     public static final String ROLE_NOT_FOUND_EXCEPTION = "role.not.found.exception";
     public static final String EMAIL_ALREADY_EXISTS_EXCEPTION = "email.already.exist.exception";
     public static final String LOGIN_ALREADY_EXISTS_EXCEPTION = "login.already.exist.exception";
+    public static final String PASSWORD_HAVE_BEEN_USED_BEFORE_EXCEPTION = "password.have.been.used.before.exception";
+    public static final String TOKEN_ALREADY_USED_EXCEPTION = "token.already.used.exception";
+    public static final String TOKEN_EXPIRED_EXCEPTION = "token.expired.exception";
+    public static final String TOKEN_WRONG_TYPE_EXCEPTION = "token.wrong.type.exception";
+    public static final String TOKEN_INVALID_EXCEPTION = "token.invalid.exception";
 
     /* moop exceptions*/
     public static final String PROFILE_ACCOUNT_NOT_FOUND_EXCEPTION = "profile.account.not.found.exception";

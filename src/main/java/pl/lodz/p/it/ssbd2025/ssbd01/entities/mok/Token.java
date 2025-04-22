@@ -28,9 +28,9 @@ public class Token extends AbstractEntity {
     //zawartość zależna od tokenu, np:
     // jesli CHANGE_EMAIL to będzie to email na który ma być zmieniony,
     // jesli 2fa to hash kodu
-    // jesli PASSWORD_RESET to nowe hasło
-    // jedyny przypadek kiedy content nie potrzebny to ACTIVATE_ACCOUNT
-    @Column(name = DatabaseConsts.TOKEN_CONTENT, nullable = false, length = ValidationConsts.TOKEN_CONTENT_MAX_LENGTH)
+    // jesli PASSWORD_RESET to content nie jest potrzebny
+    // (już nie jedyny) przypadek kiedy content nie potrzebny to ACTIVATE_ACCOUNT
+    @Column(name = DatabaseConsts.TOKEN_CONTENT, length = ValidationConsts.TOKEN_CONTENT_MAX_LENGTH)
     private String content;
 
     @Enumerated(EnumType.STRING)
@@ -47,5 +47,9 @@ public class Token extends AbstractEntity {
     @Column(name = DatabaseConsts.TOKEN_EXPIRES_AT, nullable = false)
     private LocalDateTime expiresAt;
 
-
+    public Token(TokenType tokenType, Account account, LocalDateTime expiresAt) {
+        this.tokenType = tokenType;
+        this.account = account;
+        this.expiresAt = expiresAt;
+    }
 }
