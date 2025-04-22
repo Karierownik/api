@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org" lang="en" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<!--  TODO: Create a decent looking email template-->
+  <meta charset="UTF-8">
+  <title>Email</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f8fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .email-wrapper {
+      width: 100%;
+      background: #f5f8fa;
+      padding: 40px 0;
+    }
+
+    .email-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+
+    .email-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .email-header h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    .email-content {
+      padding: 30px 40px;
+      color: #4a4a4a;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .email-content p {
+      margin: 0 0 20px;
+    }
+
+    .email-button {
+      display: inline-block;
+      margin-top: 20px;
+      background: #667eea;
+      color: #ffffff !important;
+      text-decoration: none;
+      padding: 14px 24px;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    .email-button:hover {
+      background: #5a67d8;
+    }
+
+    .email-footer {
+      text-align: center;
+      font-size: 13px;
+      color: #999999;
+      padding: 20px 40px;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+<div class="email-wrapper">
+  <div class="email-container">
+
+    <div class="email-header">
+      <h1 th:text="#{base.header}"></h1>
+    </div>
+
+    <div class="email-content" layout:fragment="content">  </div>
+
+    <div class="email-footer">
+      &copy; 2025 <span th:text="#{base.company}"></span> — All rights reserved.<br>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

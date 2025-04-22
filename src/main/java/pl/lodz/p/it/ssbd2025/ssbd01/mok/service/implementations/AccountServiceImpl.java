@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -104,8 +106,9 @@ public class AccountServiceImpl implements AccountService {
         Token token = new Token(TokenType.PASSWORD_RESET, account, LocalDateTime.now().plusMinutes(20));
         tokenRepository.save(token);
 
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         // todo sending mail in transaction?
-        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(), jwsService.generateToken(token)));
+        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(),accountLang, jwsService.generateToken(token)));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -147,4 +150,24 @@ public class AccountServiceImpl implements AccountService {
             throw new BlockedAccountException();
         }
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void blockAccount(String login) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        account.setActive(false);
+        mokAccountRepository.saveAndFlush(account);
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendAccountBlockedMail(account.getEmail(),accountLang,account));
+    }
+
+    @Override
+    public void unblockAccount(String login) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        account.setActive(true);
+        mokAccountRepository.saveAndFlush(account);
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendAccountUnblockedMail(account.getEmail(),accountLang,account));
+    }
+
 }
