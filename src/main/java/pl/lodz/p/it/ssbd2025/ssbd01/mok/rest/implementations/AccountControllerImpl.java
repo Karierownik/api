@@ -7,10 +7,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateAnyDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
@@ -70,6 +67,21 @@ public class AccountControllerImpl implements AccountController {
         Account account = AccountMapper.INSTANCE.toAccount(accountUpdateInfoDTO);
         Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.getId(), account);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(updatedAccount));
+    }
+
+    @Override
+    public ResponseEntity<Void> requestPasswordReset(String login) {
+        accountService.requestPasswordReset(login);
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> resetPassword(AccountUpdatePasswordDTO accountUpdatePasswordDTO) {
+        accountService.updatePasswordWithToken(
+                accountUpdatePasswordDTO.getToken(),
+                accountUpdatePasswordDTO.getPassword()
+        );
+        return ResponseEntity.ok().build();
     }
 
 }

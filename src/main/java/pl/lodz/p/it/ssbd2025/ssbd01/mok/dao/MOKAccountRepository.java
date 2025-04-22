@@ -16,7 +16,4 @@ public interface MOKAccountRepository extends JpaRepository<Account, UUID> {
     List<Account> findAllByEmailContains(String email);
     List<Account> findAllByRoles_RoleName(RoleName roleName);
     List<Account> findByEmailContainsAndRoles_RoleName(String email, RoleName roleName);
-
 }
-
-

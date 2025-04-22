@@ -5,7 +5,7 @@ GRANT SELECT, INSERT, DELETE ON public.account_role TO mok;
 GRANT SELECT,INSERT               ON public.location      TO mok;
 GRANT SELECT,INSERT               ON public.login_attempt TO mok;
 GRANT SELECT, INSERT, DELETE ON public.password_hash TO mok;
-GRANT SELECT,INSERT               ON public.token         TO mok;
+GRANT SELECT, INSERT, DELETE ON public.token TO mok;
 GRANT SELECT                      ON public.role          TO mok;
 
 
@@ -36,7 +36,7 @@ INSERT INTO role (id, version, created_at, name) VALUES
                                                           ('29c0af74-ce52-4d33-a7ab-0ec85bbd3a35', 0, NOW(), 'MODERATOR'),
                                                           ('94f061d9-4e03-408f-9055-5e95a85e12d7', 0, NOW(), 'CANDIDATE');
 
-
+-- Hasło: P@ssw0rd!
 INSERT INTO account (id, version, created_at, modified_at, login, password_hash, first_name, last_name, email, language, two_factor_enabled, active, verified, is_password_change_required, location_id, blocked_till)
 VALUES
     ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', 0, NOW(), NULL, 'admin', '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Admin', 'System', 'admin@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),

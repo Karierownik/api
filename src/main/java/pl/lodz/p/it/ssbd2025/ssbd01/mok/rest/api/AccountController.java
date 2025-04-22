@@ -5,10 +5,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateAnyDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 
 import java.util.List;
@@ -41,6 +38,9 @@ public interface AccountController {
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> updateAnyAccountData(@RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
 
+    @PostMapping(path = "/{login}/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> requestPasswordReset(@PathVariable String login);
 
-
+    @PostMapping(path = "/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> resetPassword(@RequestBody @Valid AccountUpdatePasswordDTO accountUpdatePasswordDTO);
 }

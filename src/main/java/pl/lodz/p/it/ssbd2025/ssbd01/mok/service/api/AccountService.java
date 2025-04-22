@@ -19,4 +19,8 @@ public interface AccountService {
     Optional<Account> findByLogin(String login);
 
     Account updateAccountData(UUID id, Account updatedFields);
+
+    void requestPasswordReset(String login);
+
+    void updatePasswordWithToken(String encodedToken, String password);
 }

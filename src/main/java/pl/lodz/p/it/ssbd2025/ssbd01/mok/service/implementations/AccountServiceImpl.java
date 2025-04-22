@@ -8,17 +8,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.EmailAlreadyExistsException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.LoginAlreadyExistsException;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.jws.JwsService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -30,7 +32,10 @@ import java.util.UUID;
 public class AccountServiceImpl implements AccountService {
     private final MOKAccountRepository mokAccountRepository;
     private final RoleRepository roleRepository;
+    private final MailService mailService;
+    private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final JwsService jwsService;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
@@ -89,5 +94,57 @@ public class AccountServiceImpl implements AccountService {
             account.setLastName(updatedFields.getLastName());
         }
         return mokAccountRepository.saveAndFlush(account);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void requestPasswordReset(String login) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        validateAccount(account);
+        Token token = new Token(TokenType.PASSWORD_RESET, account, LocalDateTime.now().plusMinutes(20));
+        tokenRepository.save(token);
+
+        // todo sending mail in transaction?
+        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(), jwsService.generateToken(token)));
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void updatePasswordWithToken(String encodedToken, String password) {
+        if (!jwsService.validateToken(encodedToken)) {
+            throw new TokenExpiredException();
+        }
+        if (!jwsService.extractTokenType(encodedToken).equals(TokenType.PASSWORD_RESET)) {
+            throw new TokenWrongTypeException();
+        }
+
+        Token token = tokenRepository.findById(UUID.fromString(jwsService.extractId(encodedToken))).orElseThrow(TokenAlreadyUsedException::new);
+
+        Account account = token.getAccount();
+        validateAccount(account);
+
+        if (passwordEncoder.matches(password, account.getPasswordHash())) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+        if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(password, oldPasswordHash))) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        account.getOldPasswordHashes().add(account.getPasswordHash());
+        account.setPasswordHash(passwordEncoder.encode(password));
+        mokAccountRepository.save(account);
+        tokenRepository.delete(token);
+    }
+
+    private void validateAccount(Account account) {
+        if (!account.isActive()) {
+            throw new AccountInactiveException();
+        }
+        if (!account.isVerified()) {
+            throw new AccountNotVerifiedException();
+        }
+        if (account.getBlockedTill() != null && account.getBlockedTill().isBefore(LocalDateTime.now())) {
+            throw new BlockedAccountException();
+        }
     }
 }
