@@ -1,0 +1,29 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api;
+
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
+
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
+@RequestMapping(APPLICATION_CONTEXT + "/auth")
+public interface AuthenticationController {
+
+    @PostMapping(value = "login", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> login(@RequestBody @Valid LoginDTO loginDTO, HttpServletResponse response);
+
+    @PostMapping(value = "refresh")
+    ResponseEntity<Void> refresh(@CookieValue(name = AuthConsts.REFRESH_COOKIE_NAME, required = false) String refreshToken,
+                                  HttpServletResponse response);
+
+    @PostMapping(value = "logout")
+    ResponseEntity<Void> logout(@CookieValue(name = AuthConsts.AUTH_COOKIE_NAME, required = false) String authToken,
+                                @CookieValue(name = AuthConsts.AUTH_COOKIE_NAME, required = false) String refreshToken,
+                                HttpServletResponse response);
+}

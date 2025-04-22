@@ -3,7 +3,10 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.mok;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
@@ -25,7 +28,6 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Account extends AbstractEntity {
 
     @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false, length = ValidationConsts.ACCOUNT_LOGIN_MAX_LENGTH, updatable = false)
@@ -47,16 +49,16 @@ public class Account extends AbstractEntity {
     private String language;
 
     @Column(name = DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false, columnDefinition = "boolean default false")
-    private boolean twoFactorEnabled;
+    private boolean twoFactorEnabled = false;
 
     @Column(name = DatabaseConsts.ACCOUNT_ACTIVE, nullable = false, columnDefinition = "boolean default true")
-    private boolean active;
+    private boolean active = true;
 
     @Column(name = DatabaseConsts.ACCOUNT_VERIFIED, nullable = false, columnDefinition = "boolean default false")
-    private boolean verified;
+    private boolean verified = false;
 
     @Column(name = DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false, columnDefinition = "boolean default false")
-    private boolean isPasswordChangeRequired;
+    private boolean isPasswordChangeRequired = false;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_LOCATION_ID,
@@ -86,6 +88,7 @@ public class Account extends AbstractEntity {
                     foreignKey = @ForeignKey(name = DatabaseConsts.USER_ROLE_ACCOUNT_ID_FK)
             )
     )
+
     private Set<Role> roles = new HashSet<>();
 
     @NotNull
@@ -102,6 +105,7 @@ public class Account extends AbstractEntity {
                     @Index(name = DatabaseIndexConsts.ACCOUNT_PASSWORD_HASHES_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.ACCOUNT_ID)
             }
     )
+
     private Set<String> oldPasswordHashes = new HashSet<>();
 
     public Account(String login, String passwordHash, String email, String firstName, String lastName, String language) {

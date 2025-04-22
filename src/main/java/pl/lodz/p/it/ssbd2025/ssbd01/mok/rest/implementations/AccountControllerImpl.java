@@ -2,9 +2,13 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.implementations;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateAnyDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -15,10 +19,12 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
+@Transactional(propagation = Propagation.NEVER, transactionManager = "mokTransactionManager")
 public class AccountControllerImpl implements AccountController {
 
     private final AccountService accountService;
@@ -26,54 +32,44 @@ public class AccountControllerImpl implements AccountController {
     private static final String ACCOUNT_CREATE_URL = "%s/api/accounts/%s";
 
     @Override
-    public ResponseEntity<Void> createCandidate(String language, AccountCreateDTO accountCreateDTO) {
-        Account createdAccount = accountService.create(
-                accountCreateDTO.getLogin(),
-                accountCreateDTO.getPassword(),
-                accountCreateDTO.getEmail(),
-                accountCreateDTO.getFirstName(),
-                accountCreateDTO.getLastName(),
-                language.substring(0,2),
-                RoleName.CANDIDATE
-        );
+    public ResponseEntity<Void> createCandidateAccount(String language, AccountCreateCandidateDTO accountCreateCandidateDTO) {
+        Account account = AccountMapper.INSTANCE.createCandidateToAccount(accountCreateCandidateDTO, language);
+        Account createdAccount = accountService.create(account, Set.of(RoleName.CANDIDATE));
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<List<AccountOutputDTO>> findAll(String email, RoleName roleName) {
         List<Account> accounts = accountService.findAll(email, roleName);
         return accounts.isEmpty() ? ResponseEntity.noContent().build()
-                : ResponseEntity.ok(accounts.stream().map(AccountMapper::toAccountOutputDTO).toList());
+                : ResponseEntity.ok(accounts.stream().map(AccountMapper.INSTANCE::toAccountOutputDTO).toList());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
-    public ResponseEntity<Void> createAccount(RoleName roleName, AccountCreateDTO accountCreateDTO) {
-        Account createdAccount = accountService.create(
-                accountCreateDTO.getLogin(),
-                accountCreateDTO.getPassword(),
-                accountCreateDTO.getEmail(),
-                accountCreateDTO.getFirstName(),
-                accountCreateDTO.getLastName(),
-                "en",
-                roleName
-        );
+    public ResponseEntity<Void> createAnyAccount(AccountCreateAnyDTO accountCreateAnyDTO) {
+        Account account = AccountMapper.INSTANCE.createAnyToAccount(accountCreateAnyDTO, "en");
+        Account createdAccount = accountService.create(account, accountCreateAnyDTO.getRoleNames());
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> findById(UUID id) {
         Account account = accountService.findById(id);
-        return ResponseEntity.ok(AccountMapper.toAccountOutputDTO(account));
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
     }
 
 
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
-    public ResponseEntity<AccountOutputDTO> updateAccountData(AccountUpdateInfoDTO accountUpdateInfoDTO) {
-        Account account = AccountMapper.toAccount(accountUpdateInfoDTO);
+    public ResponseEntity<AccountOutputDTO> updateAnyAccountData(AccountUpdateInfoDTO accountUpdateInfoDTO) {
+        Account account = AccountMapper.INSTANCE.toAccount(accountUpdateInfoDTO);
         Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.getId(), account);
-        return ResponseEntity.ok(AccountMapper.toAccountOutputDTO(updatedAccount));
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(updatedAccount));
     }
 
 }

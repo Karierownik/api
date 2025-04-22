@@ -1,0 +1,113 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.utils.providers;
+
+
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import org.apache.tomcat.util.http.SameSiteCookies;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Service;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Service
+public class AuthProvider {
+
+    @Value("${secret.key}")
+    private String secret;
+
+    private long authTokenTTL = 30;
+    private long refreshTokenTTL = 60;
+
+    // when user signs in using email and one-time code - use this method, and set shorter expiration time
+    public String createAuthToken(Account account, Instant expiration) {
+        return JWT.create()
+                .withSubject(account.getLogin())
+                .withClaim(AuthConsts.JWT_ROLES, account.getRoles().stream().map(role ->
+                        role.getRoleName().toString().toUpperCase()).toList())
+                .withIssuedAt(Instant.now())
+                .withExpiresAt(expiration)
+                .withIssuer(AuthConsts.JWT_ISSUER)
+                .sign(Algorithm.HMAC256(secret));
+    }
+
+    public String createRefreshToken(Account account, Instant expiration) {
+        //no roles needed in refresh token
+        return JWT.create()
+                .withSubject(account.getLogin())
+                .withIssuedAt(Instant.now())
+                .withExpiresAt(expiration)
+                .withIssuer(AuthConsts.JWT_ISSUER)
+                .sign(Algorithm.HMAC256(secret));
+    }
+
+    public ResponseCookie createAuthCookie(Account account) {
+        Instant expiration = Instant.now().plus(authTokenTTL, ChronoUnit.MINUTES);
+        String authToken = createAuthToken(account, expiration);
+        return ResponseCookie.from(AuthConsts.AUTH_COOKIE_NAME, authToken)
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .sameSite(SameSiteCookies.STRICT.toString())
+                .maxAge(expiration.toEpochMilli())
+                .build();
+    }
+
+    public ResponseCookie createRefreshCookie(Account account) {
+        Instant expiration = Instant.now().plus(refreshTokenTTL, ChronoUnit.MINUTES);
+        String authToken = createRefreshToken(account, expiration);
+        return ResponseCookie.from(AuthConsts.REFRESH_COOKIE_NAME, authToken)
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .sameSite(SameSiteCookies.STRICT.toString())
+                .maxAge(expiration.toEpochMilli())
+                .build();
+    }
+
+    public String extractLogin(String token) {
+        DecodedJWT jwt = JWT.decode(token);
+        return jwt.getSubject();
+    }
+
+    public Set<String> extractRoles(String token) {
+        DecodedJWT jwt = JWT.decode(token);
+        List<String> roles = jwt.getClaim("roles").asList(String.class);
+        return new HashSet<>(roles);
+    }
+
+    public boolean validateToken(String token) {
+        try {
+            JWT.require(Algorithm.HMAC256(secret))
+                    .build()
+                    .verify(token);
+        } catch (JWTVerificationException e) {
+            return false;
+        }
+        DecodedJWT decodedJWT = JWT.decode(token);
+        return decodedJWT.getExpiresAt().after(Date.from(Instant.now()));
+    }
+
+    public ResponseCookie expireCookie(ResponseCookie cookie) {
+        return cookie.mutate().maxAge(0).build();
+    }
+
+    //public String generateSignature(SignedDTO signedDTO) {
+    //    JWTCreator.Builder builder = JWT.create();
+    //    Map<String, String> claims = signedDTO.signedFields();
+    //    for (Map.Entry<String, String> claim : claims.entrySet()) {
+    //        builder.withClaim(claim.getKey(), claim.getValue());
+    //    }
+    //    return builder.sign(Algorithm.HMAC256(getSecret()));
+    //}
+
+}

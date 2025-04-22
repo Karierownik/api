@@ -13,7 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @Getter @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AccountCreateDTO {
+public class AccountCreateCandidateDTO {
 
     @NotBlank(message = ValidationConsts.ACCOUNT_LOGIN_BLANK)
     @Size(min = ValidationConsts.ACCOUNT_LOGIN_MIN_LENGTH, message = ValidationConsts.ACCOUNT_LOGIN_TOO_SHORT)

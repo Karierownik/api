@@ -25,8 +25,5 @@ public class ValidationExceptionResolver {
                 .toList();
         Map<String, List<String>> errorResponse = Map.of("validation.errors", errors);
         return ResponseEntity.badRequest().body(errorResponse);
-
-
-
     }
 }

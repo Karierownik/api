@@ -1,4 +1,4 @@
-package pl.lodz.p.it.ssbd2025.ssbd01.config;
+package pl.lodz.p.it.ssbd2025.ssbd01.config.database;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
