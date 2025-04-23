@@ -6,6 +6,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
@@ -39,6 +40,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/v3/api-docs"
     );
 
+    @Value("${frontend.server.url}")
+    private String frontendDomain;
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -48,11 +52,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Cookie refreshCookie = WebUtils.getCookie(request, AuthConsts.REFRESH_COOKIE_NAME);
         if (authCookie == null) {
             if (refreshCookie != null) {
-                    //TODO: Throw some exception or something
+                    //TODO: This hack needs to change,
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.setContentType("application/json");
                     response.getWriter().write("{\"error\": \"Unauthorized: Token missing or invalid\"}");
-                    response.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
+                    response.setHeader("Access-Control-Allow-Origin", frontendDomain);
                     response.setHeader("Access-Control-Allow-Credentials", "true");
             } else {
                 filterChain.doFilter(request, response);
