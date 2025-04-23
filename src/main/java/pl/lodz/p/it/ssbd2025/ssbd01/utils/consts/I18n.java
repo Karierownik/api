@@ -27,6 +27,7 @@ public class I18n {
     public static final String TOKEN_EXPIRED_EXCEPTION = "token.expired.exception";
     public static final String TOKEN_WRONG_TYPE_EXCEPTION = "token.wrong.type.exception";
     public static final String TOKEN_INVALID_EXCEPTION = "token.invalid.exception";
+    public static final String TOKEN_NOT_FOUND_EXCEPTION = "token.not.found.exception";
     public static final String ROLE_ALREADY_ASSIGNED_EXCEPTION = "role.already.assigned.exception";
 
     /* moop exceptions*/

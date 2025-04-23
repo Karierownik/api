@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -10,21 +11,22 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenAlreadyUsedException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenWrongTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.jws.JwsService;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -38,6 +40,7 @@ public class AccountServiceImpl implements AccountService {
     private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final JwsService jwsService;
+    private final TaskScheduler taskScheduler;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
@@ -103,12 +106,20 @@ public class AccountServiceImpl implements AccountService {
     public void requestPasswordReset(String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         validateAccount(account);
-        Token token = new Token(TokenType.PASSWORD_RESET, account, LocalDateTime.now().plusMinutes(20));
+        Token token = new Token(TokenType.PASSWORD_RESET, account, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
         tokenRepository.save(token);
 
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
-        // todo sending mail in transaction?
-        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(),accountLang, jwsService.generateToken(token)));
+        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(), accountLang, jwsService.generateToken(token)));
+
+        taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES / 2 * 60));
+        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES * 60));
+    }
+
+    private void resendTokenIfExists(UUID tokenId) {
+        Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
+        Locale accountLang = Locale.forLanguageTag(token.getAccount().getLanguage());
+        mailService.sendPasswordResetMail(token.getAccount().getEmail(), accountLang, jwsService.generateToken(token));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")

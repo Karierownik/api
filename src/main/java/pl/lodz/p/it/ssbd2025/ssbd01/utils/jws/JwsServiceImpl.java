@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.TokenInvalidException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenInvalidException;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
