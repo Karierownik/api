@@ -48,8 +48,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Cookie refreshCookie = WebUtils.getCookie(request, AuthConsts.REFRESH_COOKIE_NAME);
         if (authCookie == null) {
             if (refreshCookie != null) {
-                handlerExceptionResolver.resolveException(request, response, null,
-                        new AuthTokenExpiredException());
+                    //TODO: Throw some exception or something
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"error\": \"Unauthorized: Token missing or invalid\"}");
+                    response.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
+                    response.setHeader("Access-Control-Allow-Credentials", "true");
             } else {
                 filterChain.doFilter(request, response);
             }
