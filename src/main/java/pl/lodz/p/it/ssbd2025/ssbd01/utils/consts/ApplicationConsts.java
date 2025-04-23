@@ -9,4 +9,6 @@ public class ApplicationConsts {
     public static final String APPLICATION_CONTEXT = "/api";
 
     public static final int APPLICATION_LIMIT = 10;
+
+    public static final int PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES = 20;
 }
