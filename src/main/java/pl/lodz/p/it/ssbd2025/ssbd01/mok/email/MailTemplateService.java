@@ -10,5 +10,6 @@ public interface MailTemplateService {
     String getAccountBlockedHtml(Locale locale, String username);
     String getAccountUnblockedHtml(Locale locale, String username);
     String getRoleAddToAccountHtml(Locale locale, String login, String roleName);
+    String getRoleRemoveFromAccountHtml(Locale locale, String login, String roleName);
 
 }

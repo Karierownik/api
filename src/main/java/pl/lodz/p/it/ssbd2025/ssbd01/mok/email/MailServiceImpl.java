@@ -74,4 +74,15 @@ public class MailServiceImpl implements MailService {
             throw new RuntimeException("Failed to send email", e);
         }
     }
+
+    @Override
+    public void sendRoleRemoveFromAccountMail(String to, Locale locale, String login, String roleName) {
+        String subject = emailMessageSource.getMessage("role.removed.subject", null, locale);
+        String htmlBody = mailTemplateService.getRoleRemoveFromAccountHtml(locale, login, roleName);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
 }

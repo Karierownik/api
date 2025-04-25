@@ -106,4 +106,10 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    public ResponseEntity<AccountOutputDTO> removeRoleFromAccount(UUID id, RoleName roleName) {
+        Account account = accountService.removeRoleFromAccount(id, roleName);
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
+    }
 }

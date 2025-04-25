@@ -16,6 +16,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenWrongTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountRoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
@@ -187,10 +188,8 @@ public class AccountServiceImpl implements AccountService {
     public Account addRoleToAccount(UUID id, RoleName roleName) {
         Role role = roleRepository.findByRoleName(roleName)
                 .orElseThrow(RoleNotFoundException::new);
-
         Account account = mokAccountRepository.findById(id)
                 .orElseThrow(AccountNotFoundException::new);
-
         if (account.getRoles().contains(role)) {
             throw new RoleAlreadyAssignedException();
         }
@@ -199,6 +198,26 @@ public class AccountServiceImpl implements AccountService {
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         Thread.ofVirtual().start(() -> mailService.sendRoleAddToAccountMail(account.getEmail(), accountLang, account.getLogin(), roleName.toString()));
+        return account;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public Account removeRoleFromAccount(UUID id, RoleName roleName) {
+        Role role = roleRepository.findByRoleName(roleName)
+                .orElseThrow(RoleNotFoundException::new);
+        Account account = mokAccountRepository.findById(id)
+                .orElseThrow(AccountNotFoundException::new);
+        if (!account.getRoles().contains(role)) {
+            throw new AccountRoleNotFoundException();
+        }
+        if (account.getRoles().size() == 1) {
+            throw new LastRoleRemovalException();
+        }
+        account.getRoles().remove(role);
+        mokAccountRepository.saveAndFlush(account);
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendRoleRemoveFromAccountMail(account.getEmail(), accountLang, account.getLogin(), roleName.toString()));
         return account;
     }
 }
