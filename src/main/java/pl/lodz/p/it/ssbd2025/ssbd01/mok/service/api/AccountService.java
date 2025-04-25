@@ -29,4 +29,6 @@ public interface AccountService {
     void unblockAccount(String login);
 
     Account addRoleToAccount(UUID id, RoleName roleName);
+
+    Account removeRoleFromAccount(UUID id, RoleName roleName);
 }

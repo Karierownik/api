@@ -344,4 +344,78 @@ class AccountControllerTest extends PostgresContainer {
         Assertions.assertTrue(roles.contains("CANDIDATE"));
     }
 
+    @Test
+    void shouldRemoveRoleFromAccountTest() throws MessagingException {
+        Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
+        testAccount.setActive(true);
+        testAccount.setVerified(true);
+        testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE, RoleName.MODERATOR));
+
+        Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
+        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+
+        RestAssured.given()
+                .cookie(String.valueOf(authCookie))
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .queryParam("roleName", "MODERATOR")
+                .delete(BASE_URI + "/" + testAccount.getId() + "/remove-role")
+                .then()
+                .statusCode(HttpStatus.OK.value());
+
+        Assertions.assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        MimeMessage[] messages = greenMail.getReceivedMessages();
+        Assertions.assertTrue(messages.length > 0);
+        Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);
+        String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
+        Assertions.assertEquals(testAccount.getEmail(), recipientEmail);
+
+        ResponseBodyExtractionOptions body = RestAssured.given()
+                .cookie(String.valueOf(authCookie))
+                .contentType(ContentType.JSON)
+                .get(BASE_URI + "/" + testAccount.getId())
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body();
+
+        Assertions.assertNotNull(body);
+        List<String> roles = body.jsonPath().getList("roles");
+        Assertions.assertFalse(roles.contains("MODERATOR"));
+        Assertions.assertTrue(roles.contains("CANDIDATE"));
+    }
+
+    @Test
+    void shouldNotRemoveNonExistingRoleFromAccountTest() {
+        Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
+        testAccount.setActive(true);
+        testAccount.setVerified(true);
+        testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE));
+
+        Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
+        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+
+        RestAssured.given()
+                .cookie(String.valueOf(authCookie))
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .queryParam("roleName", "MODERATOR")
+                .delete(BASE_URI + "/" + testAccount.getId() + "/remove-role")
+                .then()
+                .statusCode(HttpStatus.NOT_FOUND.value());
+
+        ResponseBodyExtractionOptions body = RestAssured.given()
+                .cookie(String.valueOf(authCookie))
+                .contentType(ContentType.JSON)
+                .get(BASE_URI + "/" + testAccount.getId())
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body();
+
+        Assertions.assertNotNull(body);
+        List<String> roles = body.jsonPath().getList("roles");
+        Assertions.assertTrue(roles.contains("CANDIDATE"));
+    }
+
 }
