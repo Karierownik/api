@@ -1,9 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.implementations;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,10 +29,10 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     @Override
     public ResponseEntity<Void> login(LoginDTO loginDTO, HttpServletResponse response) {
         Account account = authenticationService.login(loginDTO.getLogin(), loginDTO.getPassword());
-        ResponseCookie authCookie = authProvider.createAuthCookie(account);
-        ResponseCookie refreshCookie = authProvider.createRefreshCookie(account);
-        response.addHeader(HttpHeaders.SET_COOKIE, authCookie.toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+        Cookie authCookie = authProvider.createAuthCookie(account);
+        Cookie refreshCookie = authProvider.createRefreshCookie(account);
+        response.addCookie(authCookie);
+        response.addCookie(refreshCookie);
         return ResponseEntity.ok().build();
     }
 
@@ -44,10 +43,10 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         }
         String login = authProvider.extractLogin(authToken != null ? authToken : refreshToken);
         Account account = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(account);
-        ResponseCookie refreshCookie = authProvider.createRefreshCookie(account);
-        response.addHeader(HttpHeaders.SET_COOKIE, authProvider.expireCookie(authCookie).toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, authProvider.expireCookie(refreshCookie).toString());
+        Cookie authCookie = authProvider.createAuthCookie(account);
+        Cookie refreshCookie = authProvider.createRefreshCookie(account);
+        response.addCookie(authProvider.expireCookie(authCookie));
+        response.addCookie(authProvider.expireCookie(refreshCookie));
         return ResponseEntity.ok().build();
     }
 
@@ -58,10 +57,8 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         }
         String login = authProvider.extractLogin(refreshToken);
         Account account = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(account);
-        ResponseCookie refreshCookie = authProvider.createRefreshCookie(account);
-        response.addHeader(HttpHeaders.SET_COOKIE, authCookie.toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+        Cookie authCookie = authProvider.createAuthCookie(account);
+        response.addCookie(authCookie);
         return ResponseEntity.ok().build();
     }
 }
