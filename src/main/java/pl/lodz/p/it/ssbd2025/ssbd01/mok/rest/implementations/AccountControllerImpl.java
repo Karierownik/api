@@ -67,7 +67,7 @@ public class AccountControllerImpl implements AccountController {
     }
 
     @Override
-    public ResponseEntity<AccountOutputDTO> findSelf() throws AccountNotFoundException {
+    public ResponseEntity<AccountOutputDTO> findSelf(){
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
         Account user = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(user));

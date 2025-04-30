@@ -36,7 +36,7 @@ public interface AccountController {
     ResponseEntity<AccountOutputDTO> findById(@PathVariable UUID id);
 
     @GetMapping(path = "/self",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AccountOutputDTO> findSelf() throws AccountNotFoundException;
+    ResponseEntity<AccountOutputDTO> findSelf();
 
     /* update methods */
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
