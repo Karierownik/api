@@ -6,10 +6,11 @@ public class I18n {
     private I18n() {
     }
 
-    /* auth exeptions*/
+    /* auth exceptions*/
 
     public static final String AUTH_TOKEN_EXPIRED_EXCEPTION = "auth.token.expired.exception";
     public static final String REFRESH_TOKEN_NOT_FOUND = "refresh.token.not.found";
+    public static final String ACCESS_DENIED_EXCEPTION = "access.denied.exception";
 
     /* general exceptions */
 
