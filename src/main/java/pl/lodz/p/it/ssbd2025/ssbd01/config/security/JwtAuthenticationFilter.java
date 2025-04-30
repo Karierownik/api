@@ -15,7 +15,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.util.WebUtils;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.AuthTokenExpiredException;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
@@ -29,6 +33,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final AuthProvider authProvider;
 
     private final HandlerExceptionResolver handlerExceptionResolver;
+
+    private final AccountService accountService;
 
     private static final Set<String> excludedUrls = Set.of(
             "/api/auth/login",
@@ -47,13 +53,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Cookie authCookie = WebUtils.getCookie(request, AuthConsts.AUTH_COOKIE_NAME);
         Cookie refreshCookie = WebUtils.getCookie(request, AuthConsts.REFRESH_COOKIE_NAME);
         if (authCookie == null) {
-            if (refreshCookie != null) {
-                handlerExceptionResolver.resolveException(request, response, null,
-                        new AuthTokenExpiredException());
+            if (refreshCookie != null && authProvider.validateToken(refreshCookie.getValue())) {
+                Account currentUser = null;
+                try {
+                    currentUser = accountService.findByLogin(authProvider.extractLogin(refreshCookie.getValue()))
+                            .orElseThrow(AuthTokenExpiredException::new);
+                    if (!currentUser.isActive()) throw new BlockedAccountException();
+                } catch (AuthTokenExpiredException | BlockedAccountException e) {
+                    handlerExceptionResolver.resolveException(request, response, null, e);
+                    return;
+                }
+                authCookie = authProvider.createAuthCookie(currentUser);
+                refreshCookie = authProvider.createRefreshCookie(currentUser);
+                response.addCookie(authCookie);
+                response.addCookie(refreshCookie);
             } else {
                 filterChain.doFilter(request, response);
+                return;
             }
-            return;
         }
         String token = authCookie.getValue();
         if (authProvider.validateToken(token)) {
@@ -74,9 +91,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+    protected boolean shouldNotFilter(HttpServletRequest request) {
         String uri = request.getRequestURI();
         return excludedUrls.stream().anyMatch(uri::startsWith);
     }
 }
-

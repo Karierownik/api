@@ -5,6 +5,7 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import jakarta.servlet.http.Cookie;
 import org.apache.tomcat.util.http.SameSiteCookies;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -25,8 +27,8 @@ public class AuthProvider {
     @Value("${secret.key}")
     private String secret;
 
-    private long authTokenTTL = 30;
-    private long refreshTokenTTL = 60;
+    private long authTokenTTL = 10;
+    private long refreshTokenTTL = 15;
 
     // when user signs in using email and one-time code - use this method, and set shorter expiration time
     public String createAuthToken(Account account, Instant expiration) {
@@ -50,28 +52,28 @@ public class AuthProvider {
                 .sign(Algorithm.HMAC256(secret));
     }
 
-    public ResponseCookie createAuthCookie(Account account) {
+    public Cookie createAuthCookie(Account account) {
         Instant expiration = Instant.now().plus(authTokenTTL, ChronoUnit.MINUTES);
         String authToken = createAuthToken(account, expiration);
-        return ResponseCookie.from(AuthConsts.AUTH_COOKIE_NAME, authToken)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .sameSite(SameSiteCookies.STRICT.toString())
-                .maxAge(expiration.toEpochMilli())
-                .build();
+        Cookie authCookie = new Cookie(AuthConsts.AUTH_COOKIE_NAME, authToken);
+        authCookie.setHttpOnly(true);
+        authCookie.setSecure(true);
+        authCookie.setPath("/");
+        authCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        authCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return authCookie;
     }
 
-    public ResponseCookie createRefreshCookie(Account account) {
+    public Cookie createRefreshCookie(Account account) {
         Instant expiration = Instant.now().plus(refreshTokenTTL, ChronoUnit.MINUTES);
         String authToken = createRefreshToken(account, expiration);
-        return ResponseCookie.from(AuthConsts.REFRESH_COOKIE_NAME, authToken)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .sameSite(SameSiteCookies.STRICT.toString())
-                .maxAge(expiration.toEpochMilli())
-                .build();
+        Cookie refreshCookie = new Cookie(AuthConsts.REFRESH_COOKIE_NAME, authToken);
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(true);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        refreshCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return refreshCookie;
     }
 
     public String extractLogin(String token) {
@@ -97,8 +99,9 @@ public class AuthProvider {
         return decodedJWT.getExpiresAt().after(Date.from(Instant.now()));
     }
 
-    public ResponseCookie expireCookie(ResponseCookie cookie) {
-        return cookie.mutate().maxAge(0).build();
+    public Cookie expireCookie(Cookie cookie) {
+        cookie.setMaxAge(0);
+        return cookie;
     }
 
     //public String generateSignature(SignedDTO signedDTO) {

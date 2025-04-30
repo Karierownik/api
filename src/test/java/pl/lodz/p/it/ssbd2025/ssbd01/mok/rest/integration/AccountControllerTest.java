@@ -10,6 +10,7 @@ import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.test.context.TestPropertySource;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateBasicDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
@@ -81,9 +81,9 @@ class AccountControllerTest extends PostgresContainer {
     @Test
     void shouldFindAllUsersTest() {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.OK.value())
@@ -97,10 +97,10 @@ class AccountControllerTest extends PostgresContainer {
     @Test
     void shouldFindSelfTest(){
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         AccountOutputDTO response = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .get(BASE_URI+"/self")
                 .then()
                 .statusCode(HttpStatus.OK.value())
@@ -119,7 +119,7 @@ class AccountControllerTest extends PostgresContainer {
 
 
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         AccountCreateBasicDTO accountCreateBasicDTO = new AccountCreateBasicDTO();
         accountCreateBasicDTO.setLogin(testLogin);
@@ -130,7 +130,7 @@ class AccountControllerTest extends PostgresContainer {
 
         String createdUserUrl = RestAssured.given()
                 .contentType(ContentType.JSON)
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .header("Accept-Language", "en")
                 .body(accountCreateBasicDTO)
                 .post(BASE_URI + "/register")
@@ -142,7 +142,7 @@ class AccountControllerTest extends PostgresContainer {
         Assertions.assertNotNull(createdUserUrl);
 
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .get(createdUserUrl)
                 .then()
                 .statusCode(HttpStatus.OK.value())
@@ -156,8 +156,6 @@ class AccountControllerTest extends PostgresContainer {
     @Test
     void shouldCreateAccountWithRolesTest() {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
-
         AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO();
         accountCreateWithRolesDTO.setLogin(testLogin);
         accountCreateWithRolesDTO.setPassword(testPassword);
@@ -170,9 +168,11 @@ class AccountControllerTest extends PostgresContainer {
         roles.add(RoleName.CANDIDATE);
         accountCreateWithRolesDTO.setRoleNames(roles);
 
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
+
         String createdUserUrl = RestAssured.given()
                 .contentType(ContentType.JSON)
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
@@ -183,7 +183,7 @@ class AccountControllerTest extends PostgresContainer {
         Assertions.assertNotNull(createdUserUrl);
 
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .get(createdUserUrl)
                 .then()
                 .statusCode(HttpStatus.OK.value())
@@ -197,10 +197,10 @@ class AccountControllerTest extends PostgresContainer {
     @Test
     void shouldBlockAccountTest() throws MessagingException {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .put(BASE_URI + "/"+currentUser.getLogin()+"/block")
@@ -220,10 +220,10 @@ class AccountControllerTest extends PostgresContainer {
     @Test
     void shouldUnblockAccountTest() throws MessagingException {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .delete(BASE_URI + "/"+currentUser.getLogin()+"/block")
@@ -243,7 +243,7 @@ class AccountControllerTest extends PostgresContainer {
     @Test
     void updateAccountTest() {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         AccountCreateBasicDTO accountCreateBasicDTO = new AccountCreateBasicDTO();
         accountCreateBasicDTO.setLogin(testLogin);
@@ -253,7 +253,7 @@ class AccountControllerTest extends PostgresContainer {
         accountCreateBasicDTO.setLastName(testLastName);
 
         String createdUserUrl = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .body(accountCreateBasicDTO)
@@ -266,7 +266,7 @@ class AccountControllerTest extends PostgresContainer {
         Assertions.assertNotNull(createdUserUrl);
 
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .get(createdUserUrl)
                 .then()
                 .statusCode(HttpStatus.OK.value())
@@ -281,7 +281,7 @@ class AccountControllerTest extends PostgresContainer {
         updateInfoDTO.setLastName("updatedLastName");
 
         ResponseBodyExtractionOptions updatedUserBody = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .body(updateInfoDTO)
                 .patch(BASE_URI)
@@ -301,10 +301,10 @@ class AccountControllerTest extends PostgresContainer {
         testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE));
 
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .queryParam("roleName", "MODERATOR")
@@ -320,7 +320,7 @@ class AccountControllerTest extends PostgresContainer {
         Assertions.assertEquals(testAccount.getEmail(), recipientEmail);
 
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .get(BASE_URI + "/" + testAccount.getId())
                 .then()
@@ -341,10 +341,10 @@ class AccountControllerTest extends PostgresContainer {
         testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE));
 
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .queryParam("roleName", "CANDIDATE")
@@ -353,7 +353,7 @@ class AccountControllerTest extends PostgresContainer {
                 .statusCode(HttpStatus.CONFLICT.value());
 
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .get(BASE_URI + "/" + testAccount.getId())
                 .then()
@@ -374,10 +374,10 @@ class AccountControllerTest extends PostgresContainer {
         testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE, RoleName.MODERATOR));
 
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .queryParam("roleName", "MODERATOR")
@@ -393,7 +393,7 @@ class AccountControllerTest extends PostgresContainer {
         Assertions.assertEquals(testAccount.getEmail(), recipientEmail);
 
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .get(BASE_URI + "/" + testAccount.getId())
                 .then()
@@ -415,10 +415,10 @@ class AccountControllerTest extends PostgresContainer {
         testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE));
 
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
-        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+        Cookie authCookie = authProvider.createAuthCookie(currentUser);
 
         RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .queryParam("roleName", "MODERATOR")
@@ -427,7 +427,7 @@ class AccountControllerTest extends PostgresContainer {
                 .statusCode(HttpStatus.NOT_FOUND.value());
 
         ResponseBodyExtractionOptions body = RestAssured.given()
-                .cookie(String.valueOf(authCookie))
+                .cookie(authCookie.getName(), authCookie.getValue())
                 .contentType(ContentType.JSON)
                 .get(BASE_URI + "/" + testAccount.getId())
                 .then()
