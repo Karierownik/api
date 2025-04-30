@@ -14,7 +14,7 @@ import java.util.Set;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AccountCreateAnyDTO extends AccountCreateCandidateDTO {
+public class AccountCreateWithRolesDTO extends AccountCreateBasicDTO {
 
     @NotEmpty
     @NotNull
