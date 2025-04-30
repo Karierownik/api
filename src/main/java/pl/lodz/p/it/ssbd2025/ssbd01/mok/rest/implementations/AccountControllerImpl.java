@@ -3,6 +3,11 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.implementations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,6 +15,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
@@ -58,6 +64,13 @@ public class AccountControllerImpl implements AccountController {
     public ResponseEntity<AccountOutputDTO> findById(UUID id) {
         Account account = accountService.findById(id);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
+    }
+
+    @Override
+    public ResponseEntity<AccountOutputDTO> findSelf(){
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        Account user = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(user));
     }
 
 

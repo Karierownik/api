@@ -1,8 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.config.security;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -16,6 +18,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -25,6 +30,20 @@ public class SecurityConfig {
 
     private final CustomUserDetails customUserDetails;
 
+    @Value("${frontend.server.url}")
+    private String frontendDomain;
+
+    @Bean
+    CorsConfiguration corsConfigurationSource() {
+        var corsConfig = new CorsConfiguration();
+        corsConfig.setAllowedOrigins(List.of(frontendDomain));
+        corsConfig.setAllowCredentials(true);
+        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        corsConfig.addAllowedHeader("*");
+        corsConfig.addExposedHeader(HttpHeaders.ETAG);
+        return corsConfig;
+    }
+
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
@@ -32,6 +51,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests( authorizeRequests ->
                         authorizeRequests
                                 .anyRequest().permitAll())
+                .cors(cors -> cors.configurationSource(_ -> corsConfigurationSource()))
                 .sessionManagement(sessionManagement ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())

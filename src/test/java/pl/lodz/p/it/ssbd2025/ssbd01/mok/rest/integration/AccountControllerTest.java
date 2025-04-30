@@ -22,6 +22,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.test.context.TestPropertySource;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateAnyDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
@@ -91,6 +92,26 @@ class AccountControllerTest extends PostgresContainer {
 
         Assertions.assertNotNull(body);
         Assertions.assertFalse(body.as(List.class).isEmpty());
+    }
+
+    @Test
+    void shouldFindSelfTest(){
+        Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
+        ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
+
+        AccountOutputDTO response = RestAssured.given()
+                .cookie(String.valueOf(authCookie))
+                .get(BASE_URI+"/self")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .as(AccountOutputDTO.class);
+
+        Assertions.assertEquals(currentUser.getLogin(), response.getLogin());
+        Assertions.assertEquals(currentUser.getLastName(), response.getLastName());
+        Assertions.assertEquals(currentUser.isActive(), response.isActive());
+        Assertions.assertEquals(currentUser.isVerified(), response.isVerified());
+
     }
 
     @Test
