@@ -3,11 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.implementations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,8 +31,8 @@ public class AccountControllerImpl implements AccountController {
     private static final String ACCOUNT_CREATE_URL = "%s/api/accounts/%s";
 
     @Override
-    public ResponseEntity<Void> createCandidateAccount(String language, AccountCreateCandidateDTO accountCreateCandidateDTO) {
-        Account account = AccountMapper.INSTANCE.createCandidateToAccount(accountCreateCandidateDTO, language);
+    public ResponseEntity<Void> createBasicAccount(String language, AccountCreateBasicDTO accountCreateBasicDTO) {
+        Account account = AccountMapper.INSTANCE.AccountCreateBasicDTO_ToAccount(accountCreateBasicDTO, language);
         Account createdAccount = accountService.create(account, Set.of(RoleName.CANDIDATE));
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
@@ -52,9 +48,9 @@ public class AccountControllerImpl implements AccountController {
 
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
-    public ResponseEntity<Void> createAnyAccount(AccountCreateAnyDTO accountCreateAnyDTO) {
-        Account account = AccountMapper.INSTANCE.createAnyToAccount(accountCreateAnyDTO, "en");
-        Account createdAccount = accountService.create(account, accountCreateAnyDTO.getRoleNames());
+    public ResponseEntity<Void> createAccountWithRoles(AccountCreateWithRolesDTO accountCreateWithRolesDTO) {
+        Account account = AccountMapper.INSTANCE.AccountCreateWithRolesDTO_ToAccount(accountCreateWithRolesDTO, "en");
+        Account createdAccount = accountService.create(account, accountCreateWithRolesDTO.getRoleNames());
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }

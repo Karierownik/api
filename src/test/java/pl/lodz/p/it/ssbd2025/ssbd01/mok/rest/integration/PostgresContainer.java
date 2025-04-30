@@ -1,6 +1,5 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -38,8 +37,4 @@ class PostgresContainer {
         postgres.start();
     }
 
-    @AfterAll
-    static void tearDown() {
-        postgres.stop();
-    }
 }

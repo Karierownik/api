@@ -20,8 +20,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.test.context.TestPropertySource;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateAnyDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateBasicDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -115,24 +115,24 @@ class AccountControllerTest extends PostgresContainer {
     }
 
     @Test
-    void shouldCreateCandidateAccountTest() {
+    void shouldCreateBasicAccountTest() {
 
 
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
         ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
 
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO();
-        accountCreateCandidateDTO.setLogin(testLogin);
-        accountCreateCandidateDTO.setPassword(testPassword);
-        accountCreateCandidateDTO.setEmail(testEmail);
-        accountCreateCandidateDTO.setFirstName(testFirstName);
-        accountCreateCandidateDTO.setLastName(testLastName);
+        AccountCreateBasicDTO accountCreateBasicDTO = new AccountCreateBasicDTO();
+        accountCreateBasicDTO.setLogin(testLogin);
+        accountCreateBasicDTO.setPassword(testPassword);
+        accountCreateBasicDTO.setEmail(testEmail);
+        accountCreateBasicDTO.setFirstName(testFirstName);
+        accountCreateBasicDTO.setLastName(testLastName);
 
         String createdUserUrl = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(String.valueOf(authCookie))
                 .header("Accept-Language", "en")
-                .body(accountCreateCandidateDTO)
+                .body(accountCreateBasicDTO)
                 .post(BASE_URI + "/register")
                 .then()
                 .statusCode(HttpStatus.CREATED.value())
@@ -150,30 +150,30 @@ class AccountControllerTest extends PostgresContainer {
                 .body();
 
         Assertions.assertNotNull(body);
-        Assertions.assertEquals(accountCreateCandidateDTO.getLogin(), body.jsonPath().getString("login"));
+        Assertions.assertEquals(accountCreateBasicDTO.getLogin(), body.jsonPath().getString("login"));
     }
 
     @Test
-    void shouldCreateAnyAccountTest() {
+    void shouldCreateAccountWithRolesTest() {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
         ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
 
-        AccountCreateAnyDTO accountCreateAnyDTO = new AccountCreateAnyDTO();
-        accountCreateAnyDTO.setLogin(testLogin);
-        accountCreateAnyDTO.setPassword(testPassword);
-        accountCreateAnyDTO.setEmail(testEmail);
-        accountCreateAnyDTO.setFirstName(testFirstName);
-        accountCreateAnyDTO.setLastName(testLastName);
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO();
+        accountCreateWithRolesDTO.setLogin(testLogin);
+        accountCreateWithRolesDTO.setPassword(testPassword);
+        accountCreateWithRolesDTO.setEmail(testEmail);
+        accountCreateWithRolesDTO.setFirstName(testFirstName);
+        accountCreateWithRolesDTO.setLastName(testLastName);
 
         Set<RoleName> roles = new HashSet<>();
         roles.add(RoleName.MODERATOR);
         roles.add(RoleName.CANDIDATE);
-        accountCreateAnyDTO.setRoleNames(roles);
+        accountCreateWithRolesDTO.setRoleNames(roles);
 
         String createdUserUrl = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(String.valueOf(authCookie))
-                .body(accountCreateAnyDTO)
+                .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.CREATED.value())
@@ -191,8 +191,9 @@ class AccountControllerTest extends PostgresContainer {
                 .body();
 
         Assertions.assertNotNull(body);
-        Assertions.assertEquals(accountCreateAnyDTO.getLogin(), body.jsonPath().getString("login"));
+        Assertions.assertEquals(accountCreateWithRolesDTO.getLogin(), body.jsonPath().getString("login"));
     }
+
     @Test
     void shouldBlockAccountTest() throws MessagingException {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
@@ -244,18 +245,18 @@ class AccountControllerTest extends PostgresContainer {
         Account currentUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
         ResponseCookie authCookie = authProvider.createAuthCookie(currentUser);
 
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO();
-        accountCreateCandidateDTO.setLogin(testLogin);
-        accountCreateCandidateDTO.setPassword(testPassword);
-        accountCreateCandidateDTO.setEmail(testEmail);
-        accountCreateCandidateDTO.setFirstName(testFirstName);
-        accountCreateCandidateDTO.setLastName(testLastName);
+        AccountCreateBasicDTO accountCreateBasicDTO = new AccountCreateBasicDTO();
+        accountCreateBasicDTO.setLogin(testLogin);
+        accountCreateBasicDTO.setPassword(testPassword);
+        accountCreateBasicDTO.setEmail(testEmail);
+        accountCreateBasicDTO.setFirstName(testFirstName);
+        accountCreateBasicDTO.setLastName(testLastName);
 
         String createdUserUrl = RestAssured.given()
                 .cookie(String.valueOf(authCookie))
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
-                .body(accountCreateCandidateDTO)
+                .body(accountCreateBasicDTO)
                 .post(BASE_URI + "/register")
                 .then()
                 .statusCode(HttpStatus.CREATED.value())
@@ -273,7 +274,7 @@ class AccountControllerTest extends PostgresContainer {
                 .body();
 
         Assertions.assertNotNull(body);
-        Assertions.assertEquals(accountCreateCandidateDTO.getLogin(), body.jsonPath().getString("login"));
+        Assertions.assertEquals(accountCreateBasicDTO.getLogin(), body.jsonPath().getString("login"));
 
         AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO();
         updateInfoDTO.setId(UUID.fromString(body.jsonPath().getString("id")));
