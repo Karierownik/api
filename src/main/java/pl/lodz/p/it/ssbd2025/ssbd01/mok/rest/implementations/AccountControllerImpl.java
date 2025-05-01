@@ -14,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
 import java.net.URI;
@@ -29,6 +30,8 @@ public class AccountControllerImpl implements AccountController {
     private final AccountService accountService;
 
     private static final String ACCOUNT_CREATE_URL = "%s/api/accounts/%s";
+
+    private final UUIDencoder uuidEncoder;
 
     @Override
     public ResponseEntity<Void> createBasicAccount(String language, AccountCreateBasicDTO accountCreateBasicDTO) {
@@ -86,8 +89,9 @@ public class AccountControllerImpl implements AccountController {
 
     @Override
     public ResponseEntity<Void> resetPassword(AccountUpdatePasswordDTO accountUpdatePasswordDTO) {
+        UUID tokenId = uuidEncoder.decode(accountUpdatePasswordDTO.getToken());
         accountService.updatePasswordWithToken(
-                accountUpdatePasswordDTO.getToken(),
+                tokenId,
                 accountUpdatePasswordDTO.getPassword()
         );
         return ResponseEntity.ok().build();
@@ -98,6 +102,13 @@ public class AccountControllerImpl implements AccountController {
     public ResponseEntity<Void> blockAccount(String login) {
         accountService.blockAccount(login);
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> verifyEmail(String tokenId) {
+        UUID tokenUUID = uuidEncoder.decode(tokenId);
+        accountService.verifyEmail(tokenUUID);
+        return ResponseEntity.ok().build();
     }
 
     @PreAuthorize("hasAnyRole('ADMIN')")

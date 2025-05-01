@@ -22,7 +22,7 @@ public interface AccountService {
 
     void requestPasswordReset(String login);
 
-    void updatePasswordWithToken(String encodedToken, String password);
+    void updatePasswordWithToken(UUID tokenId, String password);
 
     void blockAccount(String login);
 
@@ -31,4 +31,6 @@ public interface AccountService {
     Account addRoleToAccount(UUID id, RoleName roleName);
 
     Account removeRoleFromAccount(UUID id, RoleName roleName);
+
+    void verifyEmail(UUID tokenUUID);
 }

@@ -10,5 +10,5 @@ public class ApplicationConsts {
 
     public static final int APPLICATION_LIMIT = 10;
 
-    public static final int PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES = 20;
+    public static final long PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES = 20;
 }
