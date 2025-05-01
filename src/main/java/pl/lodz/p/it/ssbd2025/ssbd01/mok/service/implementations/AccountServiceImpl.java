@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenAlreadyUsedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenWrongTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
@@ -25,7 +24,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.jws.JwsService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.UUIDencoder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -40,7 +39,7 @@ public class AccountServiceImpl implements AccountService {
     private final MailService mailService;
     private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    private final JwsService jwsService;
+    private final UUIDencoder uuidEncoder;
     private final TaskScheduler taskScheduler;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -111,7 +110,7 @@ public class AccountServiceImpl implements AccountService {
         tokenRepository.save(token);
 
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
-        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(), accountLang, jwsService.generateToken(token)));
+        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(), accountLang, uuidEncoder.encode(token.getId())));
 
         taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES / 2 * 60));
         taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES * 60));
@@ -120,20 +119,19 @@ public class AccountServiceImpl implements AccountService {
     private void resendTokenIfExists(UUID tokenId) {
         Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
         Locale accountLang = Locale.forLanguageTag(token.getAccount().getLanguage());
-        mailService.sendPasswordResetMail(token.getAccount().getEmail(), accountLang, jwsService.generateToken(token));
+        mailService.sendPasswordResetMail(token.getAccount().getEmail(), accountLang, uuidEncoder.encode(token.getId()));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void updatePasswordWithToken(String encodedToken, String password) {
-        if (!jwsService.validateToken(encodedToken)) {
+    public void updatePasswordWithToken(UUID tokenId, String password) {
+        Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new TokenExpiredException();
         }
-        if (!jwsService.extractTokenType(encodedToken).equals(TokenType.PASSWORD_RESET)) {
+        if (!token.getTokenType().equals(TokenType.PASSWORD_RESET)) {
             throw new TokenWrongTypeException();
         }
-
-        Token token = tokenRepository.findById(UUID.fromString(jwsService.extractId(encodedToken))).orElseThrow(TokenAlreadyUsedException::new);
 
         Account account = token.getAccount();
         validateAccount(account);

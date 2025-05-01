@@ -22,7 +22,7 @@ public interface AccountService {
 
     void requestPasswordReset(String login);
 
-    void updatePasswordWithToken(String encodedToken, String password);
+    void updatePasswordWithToken(UUID tokenId, String password);
 
     void blockAccount(String login);
 
