@@ -31,4 +31,6 @@ public interface AccountService {
     Account addRoleToAccount(UUID id, RoleName roleName);
 
     Account removeRoleFromAccount(UUID id, RoleName roleName);
+
+    void verifyEmail(UUID tokenUUID);
 }

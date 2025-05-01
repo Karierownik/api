@@ -27,7 +27,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @Override
     public String getPasswordResetHtml(Locale locale, String token) {
         Map<String, Object> templateModel = new HashMap<>();
-        templateModel.put("resetUrl", "https://team-1.proj-sum.it.p.lodz.pl/reset-password?token=" + token + "\">Reset Password</a>");
+        templateModel.put("resetUrl", "https://team-1.proj-sum.it.p.lodz.pl/reset-password?token=" + token);
         return getHtmlBodyFromTemplate(templateModel,"reset-password.html",locale);
     }
 

@@ -47,6 +47,9 @@ public interface AccountController {
     @PutMapping(path = "/{login}/block",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> blockAccount(@PathVariable String login);
 
+    @PostMapping(path = "/verify-email", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> verifyEmail(@RequestParam(value = "tokenId", required = true) String tokenId);
+
     /* delete methods */
     @DeleteMapping(path = "/{login}/block",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> unblockAccount(@PathVariable String login);

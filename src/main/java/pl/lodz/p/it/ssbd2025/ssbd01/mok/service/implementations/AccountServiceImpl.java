@@ -168,7 +168,7 @@ public class AccountServiceImpl implements AccountService {
         account.setActive(false);
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
-        Thread.ofVirtual().start(() -> mailService.sendAccountBlockedMail(account.getEmail(),accountLang,account));
+        Thread.ofVirtual().start(() -> mailService.sendAccountBlockedMail(account.getEmail(), accountLang, account));
     }
 
     @Override
@@ -177,7 +177,7 @@ public class AccountServiceImpl implements AccountService {
         account.setActive(true);
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
-        Thread.ofVirtual().start(() -> mailService.sendAccountUnblockedMail(account.getEmail(),accountLang,account));
+        Thread.ofVirtual().start(() -> mailService.sendAccountUnblockedMail(account.getEmail(), accountLang, account));
     }
 
 
@@ -217,5 +217,25 @@ public class AccountServiceImpl implements AccountService {
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         Thread.ofVirtual().start(() -> mailService.sendRoleRemoveFromAccountMail(account.getEmail(), accountLang, account.getLogin(), roleName.toString()));
         return account;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void verifyEmail(UUID tokenUUID) {
+        Token token = tokenRepository.findById(tokenUUID).orElseThrow(TokenNotFoundException::new);
+
+        if (!token.getTokenType().equals(TokenType.ACTIVATE_ACCOUNT)) {
+            throw new TokenWrongTypeException();
+        }
+        if (token.getAccount().isVerified()) {
+            throw new TokenAlreadyUsedException();
+        }
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new TokenExpiredException();
+        }
+        Account account = token.getAccount();
+        account.setVerified(true);
+        mokAccountRepository.saveAndFlush(account);
+        tokenRepository.delete(token);
     }
 }

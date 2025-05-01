@@ -104,6 +104,13 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.noContent().build();
     }
 
+    @Override
+    public ResponseEntity<Void> verifyEmail(String tokenId) {
+        UUID tokenUUID = uuidEncoder.decode(tokenId);
+        accountService.verifyEmail(tokenUUID);
+        return ResponseEntity.ok().build();
+    }
+
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> unblockAccount(String login) {
