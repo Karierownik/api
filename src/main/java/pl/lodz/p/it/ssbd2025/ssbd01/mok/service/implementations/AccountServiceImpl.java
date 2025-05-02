@@ -24,7 +24,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.UUIDencoder;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -40,7 +40,6 @@ public class AccountServiceImpl implements AccountService {
     private final MailService mailService;
     private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
-    private final UUIDencoder uuidEncoder;
     private final TaskScheduler taskScheduler;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -111,7 +110,7 @@ public class AccountServiceImpl implements AccountService {
         tokenRepository.save(token);
 
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
-        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(), accountLang, uuidEncoder.encode(token.getId())));
+        Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(account.getEmail(), accountLang, Base64UUIDencoder.encode(token.getId())));
 
         taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES / 2 * 60));
         taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES * 60));
@@ -120,7 +119,7 @@ public class AccountServiceImpl implements AccountService {
     private void resendTokenIfExists(UUID tokenId) {
         Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
         Locale accountLang = Locale.forLanguageTag(token.getAccount().getLanguage());
-        mailService.sendPasswordResetMail(token.getAccount().getEmail(), accountLang, uuidEncoder.encode(token.getId()));
+        mailService.sendPasswordResetMail(token.getAccount().getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")

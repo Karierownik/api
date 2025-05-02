@@ -1,25 +1,27 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders;
 
-import org.springframework.stereotype.Component;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.InvalidBase64UUIDStringException;
 
-import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.UUID;
 
-@Component
-public class Base64UUIDencoder implements UUIDencoder {
-    @Override
-    public String encode(UUID uuid) {
-        ByteBuffer bb = ByteBuffer.wrap(new byte[16]);
-        bb.putLong(uuid.getMostSignificantBits());
-        bb.putLong(uuid.getLeastSignificantBits());
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bb.array());
+public abstract class Base64UUIDencoder {
+    private Base64UUIDencoder() {
+        throw new IllegalStateException("Utility class");
     }
 
-    @Override
-    public UUID decode(String encoded) {
-        byte[] bytes = Base64.getUrlDecoder().decode(encoded);
-        ByteBuffer bb = ByteBuffer.wrap(bytes);
-        return new UUID(bb.getLong(), bb.getLong());
+    public static String encode(UUID uuid) {
+        return Base64.getUrlEncoder().encodeToString(uuid.toString().getBytes());
+    }
+
+    public static UUID decode(String encodedUUID) {
+        byte[] decodedToken = Base64.getUrlDecoder().decode(encodedUUID.getBytes(StandardCharsets.UTF_8));
+
+        try {
+            return UUID.fromString(new String(decodedToken));
+        } catch (IllegalArgumentException e) {
+            throw new InvalidBase64UUIDStringException();
+        }
     }
 }
