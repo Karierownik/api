@@ -159,7 +159,7 @@ public class AccountServiceImpl implements AccountService {
         if (!account.isVerified()) {
             throw new AccountNotVerifiedException();
         }
-        if (account.getBlockedTill() != null && account.getBlockedTill().isBefore(LocalDateTime.now())) {
+        if (account.getBlockedTill() != null && account.getBlockedTill().isAfter(LocalDateTime.now())) {
             throw new BlockedAccountException();
         }
     }
