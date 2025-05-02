@@ -34,7 +34,7 @@ public class Token extends AbstractEntity {
     private String content;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = DatabaseConsts.TOKEN_TYPE_ENUM, nullable = false, length = ValidationConsts.TOKEN_TOKEN_TYPE_MAX_LENGTH)
+    @Column(name = DatabaseConsts.TOKEN_TYPE, nullable = false, length = ValidationConsts.TOKEN_TOKEN_TYPE_MAX_LENGTH)
     private TokenType tokenType;
 
     @ManyToOne
