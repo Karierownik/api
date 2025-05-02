@@ -31,7 +31,7 @@ public class AccountScheduler {
     private int unverifiedDeletionDays;
 
     @Async
-    @Scheduled(fixedDelayString = "${accounts.verification.interval.hours}", timeUnit = TimeUnit.HOURS)
+    @Scheduled(fixedDelayString = "${accounts.verification.interval.hours}", initialDelayString = "${accounts.verification.initial.delay.hours}", timeUnit = TimeUnit.HOURS)
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     public void removeUnverifiedAccounts() {
         List<Account> unverifiedAccounts = mokAccountRepository.findAllByVerified(false);

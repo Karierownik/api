@@ -7,7 +7,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 
-class PostgresContainer {
+public class PostgresContainer {
 
     private static final String POSTGRESQL_IMAGE = "postgres:17-alpine";
     private static final String ADMIN_NAME = "admin";

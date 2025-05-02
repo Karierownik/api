@@ -19,4 +19,9 @@ public class AccountCreateWithRolesDTO extends AccountCreateBasicDTO {
     @NotEmpty
     @NotNull
     Set<RoleName> roleNames;
+
+    public AccountCreateWithRolesDTO(String login, String password, String email, String firstName, String lastName, Set<RoleName> roles) {
+        super(login, password, email, firstName, lastName);
+        this.roleNames = roles;
+    }
 }
