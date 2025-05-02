@@ -3,6 +3,9 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -182,6 +185,11 @@ public class AccountServiceImpl implements AccountService {
 
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public Account addRoleToAccount(UUID id, RoleName roleName) {
         Role role = roleRepository.findByRoleName(roleName)
