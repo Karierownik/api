@@ -13,6 +13,8 @@ public class I18n {
     public static final String ACCESS_DENIED_EXCEPTION = "access.denied.exception";
 
     /* general exceptions */
+    public static final String INVALID_BASE64UUID_STRING_EXCEPTION = "invalid.base64uuid.string.exception";
+
 
     /* mok exceptions*/
     public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
