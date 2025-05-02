@@ -45,4 +45,17 @@ public class AccountScheduler {
             }
         }
     }
+
+    @Async
+    @Scheduled(fixedDelayString = "${accounts.temporary.block.verification.interval.minutes}", timeUnit = TimeUnit.MINUTES)
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    public void removeExpiredTemporaryBlocks() {
+        List<Account> accounts = mokAccountRepository.findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime.now());
+        for (Account account : accounts) {
+            account.setBlockedTill(null);
+            mokAccountRepository.saveAndFlush(account);
+            Locale lang = Locale.forLanguageTag(account.getLanguage());
+            Thread.ofVirtual().start(() -> mailService.sendAccountTemporaryUnblockedMail(account.getEmail(), lang, account.getLogin()));
+        }
+    }
 }

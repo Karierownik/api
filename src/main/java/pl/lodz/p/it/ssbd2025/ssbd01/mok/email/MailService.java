@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Service
@@ -13,4 +14,6 @@ public interface MailService {
     void sendRoleAddToAccountMail(String to, Locale locale, String login, String roleName);
     void sendRoleRemoveFromAccountMail(String to, Locale locale, String login, String roleName);
     void sendAccountRemovedMail(String to, Locale locale, String login);
+    void sendAccountTemporaryBlockedMail(String to, Locale locale, String login, LocalDateTime blockedTill);
+    void sendAccountTemporaryUnblockedMail(String to,Locale locale,String login);
 }
