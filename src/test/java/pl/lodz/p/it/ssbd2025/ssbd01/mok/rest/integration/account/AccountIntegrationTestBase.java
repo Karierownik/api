@@ -58,6 +58,10 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
         RestAssured.port = port;
         mokAccountRepository.deleteAll();
         accountService.create(admin, Set.of(RoleName.ADMIN));
+        admin.setActive(true);
+        admin.setVerified(true);
+        admin.setBlockedTill(null);
+        mokAccountRepository.save(admin);
         adminAuthCookie = authProvider.createAuthCookie(admin);
     }
 }
