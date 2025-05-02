@@ -58,7 +58,7 @@ public class DatabaseConsts {
     public static final String TOKEN_ACCOUNT_ID_FK = "token_account_id_fk";
     public static final String TOKEN_CONTENT = "content";
     public static final String TOKEN_EXPIRES_AT = "expires_at";
-    public static final String TOKEN_TYPE_ENUM = "token_type_enum";
+    public static final String TOKEN_TYPE = "type";
 
     /* job offer */
     public static final String JOB_OFFER_TABLE = "job_offer";

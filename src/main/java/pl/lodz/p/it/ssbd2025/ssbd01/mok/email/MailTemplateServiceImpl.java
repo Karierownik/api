@@ -60,4 +60,11 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         templateModel.put("roleName", roleName);
         return getHtmlBodyFromTemplate(templateModel, "remove-role-from-account.html", locale);
     }
+
+    @Override
+    public String getAccountRemovedHtml(Locale locale, String login) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("login", login);
+        return getHtmlBodyFromTemplate(templateModel, "account-removed.html", locale);
+    }
 }

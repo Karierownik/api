@@ -4,13 +4,13 @@ import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.scheduling.TaskScheduler;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenAlreadyUsedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenWrongTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
@@ -34,11 +34,12 @@ import java.util.*;
 @RequiredArgsConstructor
 @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
 public class AccountServiceImpl implements AccountService {
+
     private final MOKAccountRepository mokAccountRepository;
     private final RoleRepository roleRepository;
     private final MailService mailService;
     private final TokenRepository tokenRepository;
-    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder;
     private final UUIDencoder uuidEncoder;
     private final TaskScheduler taskScheduler;
 

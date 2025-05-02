@@ -28,6 +28,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
@@ -64,7 +65,8 @@ class AccountControllerTest extends PostgresContainer {
     @Autowired
     private AuthProvider authProvider;
 
-
+    @Autowired
+    private TokenRepository tokenRepository;
 
     @RegisterExtension
     static GreenMailExtension greenMail = new GreenMailExtension(ServerSetupTest.SMTP);
@@ -73,6 +75,7 @@ class AccountControllerTest extends PostgresContainer {
     @BeforeEach
     void setup() {
         RestAssured.port = port;
+        tokenRepository.deleteAll();
         mokAccountRepository.deleteAll();
         Account admin = new Account("admin", "P@ssw0rd!", "admin@gmail.com", "Admin", "Admin", "PL");
         accountService.create(admin, Set.of(RoleName.ADMIN));
