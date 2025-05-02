@@ -1,27 +1,38 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.validation.constraints.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.util.Set;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-public class AccountCreateWithRolesDTO extends AccountCreateBasicDTO {
+public record AccountCreateWithRolesDTO (
+
+    @NotBlank(message = ValidationConsts.ACCOUNT_LOGIN_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_LOGIN_MIN_LENGTH, message = ValidationConsts.ACCOUNT_LOGIN_TOO_SHORT)
+    @Size(max = ValidationConsts.ACCOUNT_LOGIN_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LOGIN_TOO_LONG)
+    String login,
+
+    @NotBlank(message = ValidationConsts.ACCOUNT_PASSWORD_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_PASSWORD_MIN_LENGTH, message = ValidationConsts.ACCOUNT_PASSWORD_TOO_SHORT)
+    @Size(max = ValidationConsts.ACCOUNT_PASSWORD_MAX_LENGTH, message = ValidationConsts.ACCOUNT_PASSWORD_TOO_LONG)
+    String password,
+
+    @NotBlank(message = ValidationConsts.ACCOUNT_EMAIL_BLANK)
+    @Email(message = ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT)
+    String email,
+
+    @NotBlank(message = ValidationConsts.ACCOUNT_FIRST_NAME_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_FIRST_NAME_MIN_LENGTH, message = ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG)
+    String firstName,
+
+    @NotBlank(message = ValidationConsts.ACCOUNT_LAST_NAME_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_LAST_NAME_MIN_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG)
+    String lastName,
 
     @NotEmpty
     @NotNull
-    Set<RoleName> roleNames;
-
-    public AccountCreateWithRolesDTO(String login, String password, String email, String firstName, String lastName, Set<RoleName> roles) {
-        super(login, password, email, firstName, lastName);
-        this.roleNames = roles;
-    }
-}
+    Set<RoleName> roleNames
+){}
