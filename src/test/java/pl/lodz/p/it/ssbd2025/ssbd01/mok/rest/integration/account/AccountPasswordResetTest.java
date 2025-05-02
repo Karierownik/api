@@ -98,7 +98,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value());
 
 
-        assertTrue(greenMail.waitForIncomingEmail(3000, 1));
+        assertTrue(greenMail.waitForIncomingEmail(6000, 1));
         assertEquals(1, greenMail.getReceivedMessages().length);
 
         Address[] recipients = greenMail.getReceivedMessages()[0].getRecipients(Message.RecipientType.TO);

@@ -59,10 +59,10 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .extract()
                 .as(AccountOutputDTO.class);
 
-        Assertions.assertEquals(admin.getLogin(), response.getLogin());
-        Assertions.assertEquals(admin.getLastName(), response.getLastName());
-        Assertions.assertEquals(admin.isActive(), response.isActive());
-        Assertions.assertEquals(admin.isVerified(), response.isVerified());
+        Assertions.assertEquals(admin.getLogin(), response.login());
+        Assertions.assertEquals(admin.getLastName(), response.lastName());
+        Assertions.assertEquals(admin.isActive(), response.active());
+        Assertions.assertEquals(admin.isVerified(), response.verified());
     }
 
     @Test
@@ -91,7 +91,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
     @Test
     void shouldCreateAccountWithRolesTest() {
         Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
-        AccountCreateBasicDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, roles);
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, roles);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -115,9 +115,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
         Account createdUser = accountService.create(account, Set.of(RoleName.CANDIDATE));
 
-        AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO();
-        updateInfoDTO.setId(createdUser.getId());
-        updateInfoDTO.setLastName("updatedLastName");
+        AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO(createdUser.getId(), 0L,"test", "test");
 
         ResponseBodyExtractionOptions updatedUserBody = RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -129,7 +127,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .extract();
 
         Assertions.assertNotNull(updatedUserBody);
-        Assertions.assertEquals(updateInfoDTO.getLastName(), updatedUserBody.jsonPath().getString("lastName"));
+        Assertions.assertEquals(updateInfoDTO.lastName(), updatedUserBody.jsonPath().getString("lastName"));
     }
 
 

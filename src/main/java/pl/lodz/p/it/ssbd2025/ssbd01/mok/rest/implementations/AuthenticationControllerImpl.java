@@ -28,7 +28,7 @@ public class AuthenticationControllerImpl implements AuthenticationController {
 
     @Override
     public ResponseEntity<Void> login(LoginDTO loginDTO, HttpServletResponse response) {
-        Account account = authenticationService.login(loginDTO.getLogin(), loginDTO.getPassword());
+        Account account = authenticationService.login(loginDTO.login(), loginDTO.password());
         Cookie authCookie = authProvider.createAuthCookie(account);
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
         response.addCookie(authCookie);

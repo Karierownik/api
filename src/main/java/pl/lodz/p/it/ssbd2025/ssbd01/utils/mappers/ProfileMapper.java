@@ -34,16 +34,16 @@ public class ProfileMapper {
     public static Profile toProfile(ProfileUpdateDTO profileUpdateDTO) {
         return new Profile(
                 null,
-                profileUpdateDTO.getTechnologies() != null ?
-                        profileUpdateDTO.getTechnologies().stream()
+                profileUpdateDTO.technologies() != null ?
+                        profileUpdateDTO.technologies().stream()
                                 .map(technologyName -> new Technology(technologyName, null, 0))
                                 .collect(Collectors.toSet()) : null,
-                profileUpdateDTO.getPreferredWorkMode() != null ?
-                        WorkMode.valueOf(profileUpdateDTO.getPreferredWorkMode()) : null,
-                profileUpdateDTO.getEmploymentType() != null ?
-                        EmploymentType.valueOf(profileUpdateDTO.getEmploymentType()) : null,
-                profileUpdateDTO.getLocations() != null ?
-                        profileUpdateDTO.getLocations().stream()
+                profileUpdateDTO.preferredWorkMode() != null ?
+                        WorkMode.valueOf(profileUpdateDTO.preferredWorkMode()) : null,
+                profileUpdateDTO.employmentType() != null ?
+                        EmploymentType.valueOf(profileUpdateDTO.employmentType()) : null,
+                profileUpdateDTO.locations() != null ?
+                        profileUpdateDTO.locations().stream()
                                 .map(Location::new)
                                 .collect(Collectors.toSet()) : null,
                 0

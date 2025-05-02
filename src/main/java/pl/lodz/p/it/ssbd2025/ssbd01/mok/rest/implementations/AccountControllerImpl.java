@@ -51,7 +51,7 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<Void> createAccountWithRoles(AccountCreateWithRolesDTO accountCreateWithRolesDTO) {
         Account account = AccountMapper.INSTANCE.AccountCreateWithRolesDTO_ToAccount(accountCreateWithRolesDTO, "en");
-        Account createdAccount = accountService.create(account, accountCreateWithRolesDTO.getRoleNames());
+        Account createdAccount = accountService.create(account, accountCreateWithRolesDTO.roleNames());
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
@@ -75,7 +75,7 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<AccountOutputDTO> updateAnyAccountData(AccountUpdateInfoDTO accountUpdateInfoDTO) {
         Account account = AccountMapper.INSTANCE.toAccount(accountUpdateInfoDTO);
-        Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.getId(), account);
+        Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.id(), account);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(updatedAccount));
     }
 
@@ -87,10 +87,10 @@ public class AccountControllerImpl implements AccountController {
 
     @Override
     public ResponseEntity<Void> resetPassword(AccountUpdatePasswordDTO accountUpdatePasswordDTO) {
-        UUID tokenId = Base64UUIDencoder.decode(accountUpdatePasswordDTO.getToken());
+        UUID tokenId = Base64UUIDencoder.decode(accountUpdatePasswordDTO.token());
         accountService.updatePasswordWithToken(
                 tokenId,
-                accountUpdatePasswordDTO.getPassword()
+                accountUpdatePasswordDTO.password()
         );
         return ResponseEntity.ok().build();
     }
