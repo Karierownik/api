@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,4 +18,6 @@ public interface MOKAccountRepository extends JpaRepository<Account, UUID> {
     List<Account> findAllByRoles_RoleName(RoleName roleName);
     List<Account> findByEmailContainsAndRoles_RoleName(String email, RoleName roleName);
     List<Account> findAllByVerified(boolean verified);
+
+    List<Account> findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime now);
 }

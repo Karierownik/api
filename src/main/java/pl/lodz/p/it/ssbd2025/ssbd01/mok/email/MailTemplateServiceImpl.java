@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -59,6 +60,21 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         templateModel.put("login", login);
         templateModel.put("roleName", roleName);
         return getHtmlBodyFromTemplate(templateModel, "remove-role-from-account.html", locale);
+    }
+
+    @Override
+    public String getAccountTemporaryBlockedHtml(Locale locale, String username, LocalDateTime blockedTill) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("username", username);
+        templateModel.put("blockedTill", blockedTill.toString());
+        return getHtmlBodyFromTemplate(templateModel, "user-temporary-blocked.html", locale);
+    }
+
+    @Override
+    public String getAccountTemporaryUnblockedHtml(Locale locale, String username) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("username", username);
+        return getHtmlBodyFromTemplate(templateModel, "user-temporary-unblocked.html", locale);
     }
 
     @Override

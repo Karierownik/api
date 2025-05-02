@@ -11,6 +11,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.InvalidEmailOrPasswordException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 
+import java.time.LocalDateTime;
+
 @RequiredArgsConstructor
 @Service
 public class CustomUserDetails implements UserDetailsService {
@@ -25,7 +27,7 @@ public class CustomUserDetails implements UserDetailsService {
                 .username(foundAccount.getEmail())
                 .disabled(!foundAccount.isVerified())
                 .password(foundAccount.getPasswordHash())
-                .accountLocked(!foundAccount.isActive())
+                .accountLocked(!foundAccount.isActive()||(foundAccount.getBlockedTill()!=null&&foundAccount.getBlockedTill().isAfter(LocalDateTime.now())))
                 .roles()
                 .build();
     }

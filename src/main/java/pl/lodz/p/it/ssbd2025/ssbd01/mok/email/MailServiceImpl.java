@@ -9,6 +9,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 @AllArgsConstructor
@@ -92,6 +93,28 @@ public class MailServiceImpl implements MailService {
         String htmlBody = mailTemplateService.getAccountRemovedHtml(locale, login);
         try {
             sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendAccountTemporaryBlockedMail(String to, Locale locale, String login, LocalDateTime blockedTill) {
+        String subject = emailMessageSource.getMessage("account.temporary.block.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountTemporaryBlockedHtml(locale,login,blockedTill);
+        try {
+            sendHtmlMessage(to,subject,htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendAccountTemporaryUnblockedMail(String to, Locale locale, String login) {
+        String subject = emailMessageSource.getMessage("account.temporary.unblock.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountTemporaryUnblockedHtml(locale,login);
+        try {
+            sendHtmlMessage(to,subject,htmlBody);
         } catch (Exception e) {
             throw new RuntimeException("Failed to send email", e);
         }

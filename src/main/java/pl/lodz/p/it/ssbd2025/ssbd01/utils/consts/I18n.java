@@ -34,6 +34,7 @@ public class I18n {
     public static final String ROLE_ALREADY_ASSIGNED_EXCEPTION = "role.already.assigned.exception";
     public static final String ACCOUNT_ROLE_NOT_FOUND_EXCEPTION = "account.role.not.found.exception";
     public static final String LAST_ROLE_REMOVAL_EXCEPTION = "last.role.removal.exception";
+    public static final String ACCOUNT_TEMPORARILY_LOCKED_EXCEPTION = "account.temporarily.locked.exception";
 
     /* moop exceptions*/
     public static final String PROFILE_ACCOUNT_NOT_FOUND_EXCEPTION = "profile.account.not.found.exception";

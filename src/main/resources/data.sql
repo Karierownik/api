@@ -1,12 +1,12 @@
 
 -- mok account privileges
-GRANT SELECT,INSERT,UPDATE,DELETE ON public.account       TO mok;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.account TO mok;
 GRANT SELECT, INSERT, DELETE ON public.account_role TO mok;
-GRANT SELECT,INSERT               ON public.location      TO mok;
-GRANT SELECT,INSERT               ON public.login_attempt TO mok;
+GRANT SELECT, INSERT ON public.location TO mok;
+GRANT SELECT, INSERT, DELETE ON public.login_attempt TO mok;
 GRANT SELECT, INSERT, DELETE ON public.password_hash TO mok;
 GRANT SELECT, INSERT, DELETE ON public.token TO mok;
-GRANT SELECT                      ON public.role          TO mok;
+GRANT SELECT ON public.role TO mok;
 
 
 -- moop account privileges

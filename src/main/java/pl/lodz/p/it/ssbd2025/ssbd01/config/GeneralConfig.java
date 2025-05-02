@@ -8,7 +8,8 @@ import org.springframework.retry.annotation.EnableRetry;
 @PropertySource(value = {
         "classpath:key.properties",
         "classpath:scheduled.properties",
-        "classpath:retry.properties"
+        "classpath:retry.properties",
+        "classpath:login.properties"
 })
 @EnableRetry
 public class GeneralConfig {
