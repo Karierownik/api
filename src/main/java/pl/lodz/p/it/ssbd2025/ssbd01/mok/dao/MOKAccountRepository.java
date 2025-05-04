@@ -14,10 +14,11 @@ import java.util.UUID;
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "mokTransactionManager")
 public interface MOKAccountRepository extends JpaRepository<Account, UUID> {
     Optional<Account> findByLogin(String login);
+
+    Optional<Account> findByEmail(String email);
     List<Account> findAllByEmailContains(String email);
     List<Account> findAllByRoles_RoleName(RoleName roleName);
     List<Account> findByEmailContainsAndRoles_RoleName(String email, RoleName roleName);
     List<Account> findAllByVerified(boolean verified);
-
     List<Account> findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime now);
 }

@@ -78,6 +78,28 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(updatedAccount));
     }
 
+    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<Void> requestEmailUpdate(AccountRequestUpdateEmailDTO accountRequestUpdateEmailDTO) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        accountService.requestEmailUpdate(login, accountRequestUpdateEmailDTO.newEmail());
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> updateEmail(String tokenId) {
+        UUID tokenUUID = Base64UUIDencoder.decode(tokenId);
+        accountService.updateEmail(tokenUUID);
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> revokeEmailUpdate(String tokenId) {
+        UUID tokenUUID = Base64UUIDencoder.decode(tokenId);
+        accountService.revokeEmailUpdate(tokenUUID);
+        return ResponseEntity.ok().build();
+    }
+
     @Override
     public ResponseEntity<Void> requestPasswordReset(String login) {
         accountService.requestPasswordReset(login);

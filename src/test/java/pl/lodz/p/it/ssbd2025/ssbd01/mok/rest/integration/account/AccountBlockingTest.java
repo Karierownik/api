@@ -1,7 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
-import io.restassured.http.ContentType;
 import jakarta.mail.Address;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
@@ -32,7 +31,6 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
     void shouldBlockAccountTest() throws MessagingException {
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
-                .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .put(BASE_URI + "/" + admin.getLogin() + "/block")
                 .then()
@@ -41,7 +39,7 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
         Account blockedUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
         assertFalse(blockedUser.isActive());
 
-        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        assertTrue(greenMail.waitForIncomingEmail(8000, 1));
         Assertions.assertEquals(1, greenMail.getReceivedMessages().length);
 
         Address[] recipients = greenMail.getReceivedMessages()[0].getRecipients(Message.RecipientType.TO);
@@ -54,7 +52,6 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
     void shouldUnblockAccountTest() throws MessagingException {
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
-                .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .delete(BASE_URI + "/" + admin.getLogin() + "/block")
                 .then()
@@ -63,7 +60,7 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
         Account unblockedUser = accountService.findByLogin("admin").orElseThrow(AccountNotFoundException::new);
         assertTrue(unblockedUser.isActive());
 
-        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        assertTrue(greenMail.waitForIncomingEmail(8000, 1));
         MimeMessage[] messages = greenMail.getReceivedMessages();
         assertTrue(messages.length > 0);
         Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);

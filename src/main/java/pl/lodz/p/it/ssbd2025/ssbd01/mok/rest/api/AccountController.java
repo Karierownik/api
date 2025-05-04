@@ -41,10 +41,19 @@ public interface AccountController {
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> updateAnyAccountData(@RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
 
+    @PostMapping(path = "/request-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> requestEmailUpdate(@RequestBody @Valid AccountRequestUpdateEmailDTO accountRequestUpdateEmailDTO);
+
+    @PatchMapping(path = "/update-email", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> updateEmail(@RequestParam(value = "tokenId", required = true) String tokenId);
+
+    @PatchMapping(path = "/revoke-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> revokeEmailUpdate(@RequestParam(value = "tokenId", required = true) String tokenId);
+
     @PostMapping(path = "/{login}/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> requestPasswordReset(@PathVariable String login);
 
-    @PutMapping(path = "/{login}/block",produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(path = "/{login}/block", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> blockAccount(@PathVariable String login);
 
     @PostMapping(path = "/verify-email", produces = MediaType.APPLICATION_JSON_VALUE)
