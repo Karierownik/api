@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestPropertySource;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateBasicDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
@@ -66,22 +66,21 @@ class AccountCRUTest extends AccountIntegrationTestBase {
     }
 
     @Test
-    void shouldCreateBasicAccountTest() {
-        AccountCreateBasicDTO accountCreateBasicDTO = new AccountCreateBasicDTO(testLogin, testPassword, testEmail, testFirstName, testLastName);
+    void shouldCreateCandidateAccountTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, testLastName);
 
-        String createdUserUrl = RestAssured.given()
+        RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .header("Accept-Language", "en")
-                .body(accountCreateBasicDTO)
+                .body(accountCreateCandidateDTO)
                 .post(BASE_URI + "/register")
                 .then()
                 .statusCode(HttpStatus.CREATED.value())
                 .extract()
                 .header("location");
 
-        Assertions.assertNotNull(createdUserUrl);
-
+        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
         Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
@@ -103,6 +102,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .extract()
                 .header("location");
 
+        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
         Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
@@ -113,7 +113,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
     @Test
     void shouldUpdateAccountTest() {
         Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.create(account, Set.of(RoleName.CANDIDATE));
+        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
 
         AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO(createdUser.getId(), 0L,"test", "test");
 

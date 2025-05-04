@@ -47,7 +47,7 @@ public class AccountScheduler {
     }
 
     @Async
-    @Scheduled(fixedDelayString = "${accounts.temporary.block.verification.interval.minutes}", timeUnit = TimeUnit.MINUTES)
+    @Scheduled(fixedDelayString = "${accounts.temporary.block.verification.interval.minutes}", initialDelayString = "15", timeUnit = TimeUnit.MINUTES)
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     public void removeExpiredTemporaryBlocks() {
         List<Account> accounts = mokAccountRepository.findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime.now());

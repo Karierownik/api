@@ -47,15 +47,13 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public Account create(Account account, Set<RoleName> roleNames) {
-        for (RoleName roleName : roleNames) {
-            Role role = roleRepository.findByRoleName(roleName).orElseThrow(RoleNotFoundException::new);
-            account.getRoles().add(role);
-        }
+    public Account createCandidateAccount(Account account) {
+        Role role = roleRepository.findByRoleName(RoleName.CANDIDATE).orElseThrow(RoleNotFoundException::new);
+        account.getRoles().add(role);
         account.setPasswordHash(passwordEncoder.encode(account.getPasswordHash()));
-
+        Account createdAccount;
         try {
-            return mokAccountRepository.saveAndFlush(account);
+            createdAccount = mokAccountRepository.saveAndFlush(account);
         } catch (DataIntegrityViolationException e) {
             if (e.getCause() instanceof ConstraintViolationException eCause) {
                 String constraintName = eCause.getConstraintName();
@@ -67,6 +65,46 @@ public class AccountServiceImpl implements AccountService {
             }
             throw e;
         }
+        Token token = new Token(TokenType.ACTIVATE_ACCOUNT, createdAccount, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES));
+        tokenRepository.save(token);
+
+        Locale accountLang = Locale.forLanguageTag(createdAccount.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendAccountCreatedVerificationMail(createdAccount.getEmail(), accountLang, Base64UUIDencoder.encode(token.getId())));
+
+        taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES / 2 * 60 * 60));
+        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES * 60 * 60));
+
+        return createdAccount;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public Account createAccountWithRoles(Account account, Set<RoleName> roleNames) {
+        for (RoleName roleName : roleNames) {
+            Role role = roleRepository.findByRoleName(roleName).orElseThrow(RoleNotFoundException::new);
+            account.getRoles().add(role);
+        }
+        String savedPasswordForUser = account.getPasswordHash(); // raw password for email
+        account.setPasswordHash(passwordEncoder.encode(account.getPasswordHash()));
+        account.setVerified(true);
+        Account createdAccount;
+        try {
+            createdAccount = mokAccountRepository.saveAndFlush(account);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getCause() instanceof ConstraintViolationException eCause) {
+                String constraintName = eCause.getConstraintName();
+                if (constraintName != null && constraintName.contains("email")) {
+                    throw new EmailAlreadyExistsException();
+                } else if (constraintName != null && constraintName.contains("login")) {
+                    throw new LoginAlreadyExistsException();
+                }
+            }
+            throw e;
+        }
+        Locale accountLang = Locale.forLanguageTag(createdAccount.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendAccountCreatedInfoMail(createdAccount.getEmail(), accountLang, createdAccount.getLogin(), savedPasswordForUser, createdAccount.getFirstName(), createdAccount.getLastName()));
+
+        return createdAccount;
     }
 
     @Override

@@ -23,11 +23,13 @@ public class MailServiceImpl implements MailService {
 
     private void sendHtmlMessage(String to, String subject, String htmlBody) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
+
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
         helper.setTo(to);
         helper.setSubject(subject);
         helper.setFrom("noreply@team-1.proj-sum.it.p.lodz.pl");
         helper.setText(htmlBody, true);
+        //System.out.println("HTML BODY:\n" + htmlBody);
         mailSender.send(message);
     }
 
@@ -115,6 +117,28 @@ public class MailServiceImpl implements MailService {
         String htmlBody = mailTemplateService.getAccountTemporaryUnblockedHtml(locale,login);
         try {
             sendHtmlMessage(to,subject,htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendAccountCreatedVerificationMail(String to, Locale locale, String token) {
+        String subject = emailMessageSource.getMessage("account.created.verification.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountCreatedVerificationHtml(locale, token);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendAccountCreatedInfoMail(String to, Locale locale, String login, String password, String firstName, String lastName) {
+        String subject = emailMessageSource.getMessage("account.created.info.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountCreatedInfoHtml(locale, login, password, firstName, lastName);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
         } catch (Exception e) {
             throw new RuntimeException("Failed to send email", e);
         }

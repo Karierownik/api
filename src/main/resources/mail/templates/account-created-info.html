@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{base}" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="https://www.thymeleaf.org">
+<div layout:fragment="content">
+    <p>
+        <span th:text="#{account.created.info.greeting}"></span>
+        <span th:text="${firstName} + ' ' + ${lastName}"></span>,
+    </p>
+    <p th:text="#{account.created.info.info}"></p>
+    <p><strong th:text="#{account.created.info.login}"></strong> <span th:text="${login}"></span></p>
+    <p><strong th:text="#{account.created.info.password}"></strong> <span th:text="${password}"></span></p>
+</div>
+</html>

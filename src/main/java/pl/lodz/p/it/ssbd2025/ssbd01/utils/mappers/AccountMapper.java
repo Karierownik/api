@@ -5,7 +5,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateBasicDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
@@ -23,7 +23,7 @@ public interface AccountMapper {
 
     @Mapping(source = "password", target = "passwordHash")
     @Mapping(expression = "java(language.substring(0, 2))", target = "language")
-    Account AccountCreateBasicDTO_ToAccount(AccountCreateBasicDTO accountCreateBasicDTO, @Context String language);
+    Account AccountCreateBasicDTO_ToAccount(AccountCreateCandidateDTO accountCreateCandidateDTO, @Context String language);
 
 
     @Mapping(source = "password", target = "passwordHash")

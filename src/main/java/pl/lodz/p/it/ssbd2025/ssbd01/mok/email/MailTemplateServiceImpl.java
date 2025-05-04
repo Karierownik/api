@@ -16,6 +16,7 @@ import java.util.Map;
 public class MailTemplateServiceImpl implements MailTemplateService {
 
     private ResourceBundleMessageSource emailMessageSource;
+
     private SpringTemplateEngine thymeleafTemplateEngine;
 
     private String getHtmlBodyFromTemplate(Map<String, Object> model, String templateName, Locale locale) {
@@ -82,5 +83,22 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("login", login);
         return getHtmlBodyFromTemplate(templateModel, "account-removed.html", locale);
+    }
+
+    @Override
+    public String getAccountCreatedVerificationHtml(Locale locale, String token) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("verificationUrl", "https://team-1.proj-sum.it.p.lodz.pl/verify-email?tokenId=" + token);
+        return getHtmlBodyFromTemplate(templateModel, "account-created-verification.html", locale);
+    }
+
+    @Override
+    public String getAccountCreatedInfoHtml(Locale locale, String login, String password, String firstName, String lastName) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("firstName", firstName);
+        templateModel.put("lastName", lastName);
+        templateModel.put("login", login);
+        templateModel.put("password", password);
+        return getHtmlBodyFromTemplate(templateModel, "account-created-info.html", locale);
     }
 }
