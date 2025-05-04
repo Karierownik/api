@@ -19,7 +19,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -32,9 +31,9 @@ public class AccountControllerImpl implements AccountController {
     private static final String ACCOUNT_CREATE_URL = "%s/api/accounts/%s";
 
     @Override
-    public ResponseEntity<Void> createBasicAccount(String language, AccountCreateBasicDTO accountCreateBasicDTO) {
-        Account account = AccountMapper.INSTANCE.AccountCreateBasicDTO_ToAccount(accountCreateBasicDTO, language);
-        Account createdAccount = accountService.create(account, Set.of(RoleName.CANDIDATE));
+    public ResponseEntity<Void> createCandidateAccount(String language, AccountCreateCandidateDTO accountCreateCandidateDTO) {
+        Account account = AccountMapper.INSTANCE.AccountCreateBasicDTO_ToAccount(accountCreateCandidateDTO, language);
+        Account createdAccount = accountService.createCandidateAccount(account);
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
@@ -51,7 +50,7 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<Void> createAccountWithRoles(AccountCreateWithRolesDTO accountCreateWithRolesDTO) {
         Account account = AccountMapper.INSTANCE.AccountCreateWithRolesDTO_ToAccount(accountCreateWithRolesDTO, "en");
-        Account createdAccount = accountService.create(account, accountCreateWithRolesDTO.roleNames());
+        Account createdAccount = accountService.createAccountWithRoles(account, accountCreateWithRolesDTO.roleNames());
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }

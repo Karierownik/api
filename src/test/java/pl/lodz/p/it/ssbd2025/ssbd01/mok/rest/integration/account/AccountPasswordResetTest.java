@@ -45,7 +45,6 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.ACCOUNT_NOT_VERIFIED_EXCEPTION));
 
-
         assertFalse(greenMail.waitForIncomingEmail(3000, 1));
         assertEquals(0, greenMail.getReceivedMessages().length);
     }
@@ -63,7 +62,6 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.ACCOUNT_INACTIVE_EXCEPTION));
-
 
         assertFalse(greenMail.waitForIncomingEmail(3000, 1));
         assertEquals(0, greenMail.getReceivedMessages().length);
@@ -84,7 +82,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .body("message", containsString(I18n.ACCOUNT_BLOCKED_EXCEPTION));
 
 
-        assertFalse(greenMail.waitForIncomingEmail(3000, 1));
+        assertFalse(greenMail.waitForIncomingEmail(5000, 1));
         assertEquals(0, greenMail.getReceivedMessages().length);
     }
 
@@ -98,7 +96,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value());
 
 
-        assertTrue(greenMail.waitForIncomingEmail(6000, 1));
+        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
         assertEquals(1, greenMail.getReceivedMessages().length);
 
         Address[] recipients = greenMail.getReceivedMessages()[0].getRecipients(Message.RecipientType.TO);

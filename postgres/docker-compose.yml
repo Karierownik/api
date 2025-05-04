@@ -40,6 +40,7 @@ services:
       - password=ADMIN
       - username=ADMIN
 
+
 volumes:
   pgadmin-data:
   postgre-data:

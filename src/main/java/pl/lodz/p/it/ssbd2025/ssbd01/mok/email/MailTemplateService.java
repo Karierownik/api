@@ -16,4 +16,8 @@ public interface MailTemplateService {
     String getAccountTemporaryUnblockedHtml(Locale locale, String username);
     String getAccountRemovedHtml(Locale locale, String login);
 
+    String getAccountCreatedVerificationHtml(Locale locale, String token);
+
+    String getAccountCreatedInfoHtml(Locale locale, String login, String password, String firstName, String lastName);
+
 }

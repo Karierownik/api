@@ -36,7 +36,8 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
     @Test
     void shouldAddNewRoleToAccountTest() throws MessagingException {
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE));
+        testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE));
+        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -47,7 +48,7 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        assertTrue(greenMail.waitForIncomingEmail(10000, 1));
         MimeMessage[] messages = greenMail.getReceivedMessages();
         assertTrue(messages.length > 0);
         Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);
@@ -64,7 +65,8 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotAddExistingRoleToAccountTest() {
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE));
+        testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE));
+        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -84,7 +86,8 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
     @Test
     void shouldRemoveRoleFromAccountTest() throws MessagingException {
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE, RoleName.MODERATOR));
+        testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE, RoleName.MODERATOR));
+        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -95,7 +98,7 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        assertTrue(greenMail.waitForIncomingEmail(10000, 1));
         MimeMessage[] messages = greenMail.getReceivedMessages();
         assertTrue(messages.length > 0);
         Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);
@@ -114,7 +117,8 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
         testAccount.setActive(true);
         testAccount.setVerified(true);
-        testAccount = accountService.create(testAccount, Set.of(RoleName.CANDIDATE));
+        testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE));
+        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())

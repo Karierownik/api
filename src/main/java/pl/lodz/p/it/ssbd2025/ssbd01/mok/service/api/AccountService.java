@@ -12,7 +12,9 @@ public interface AccountService {
 
     List<Account> findAll(String email, RoleName roleName);
 
-    Account create(Account account, Set<RoleName> roleNames);
+    Account createCandidateAccount(Account account);
+
+    Account createAccountWithRoles(Account account, Set<RoleName> roleNames);
 
     Account findById(UUID id);
 

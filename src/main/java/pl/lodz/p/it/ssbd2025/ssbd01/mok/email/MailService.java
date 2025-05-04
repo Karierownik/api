@@ -16,4 +16,8 @@ public interface MailService {
     void sendAccountRemovedMail(String to, Locale locale, String login);
     void sendAccountTemporaryBlockedMail(String to, Locale locale, String login, LocalDateTime blockedTill);
     void sendAccountTemporaryUnblockedMail(String to,Locale locale,String login);
+
+    void sendAccountCreatedVerificationMail(String to, Locale locale, String token);
+
+    void sendAccountCreatedInfoMail(String to, Locale locale, String login, String password, String firstName, String lastName);
 }
