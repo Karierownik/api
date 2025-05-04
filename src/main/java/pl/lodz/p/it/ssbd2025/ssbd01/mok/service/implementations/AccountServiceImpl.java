@@ -65,14 +65,14 @@ public class AccountServiceImpl implements AccountService {
             }
             throw e;
         }
-        Token token = new Token(TokenType.ACTIVATE_ACCOUNT, createdAccount, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES));
+        Token token = new Token(TokenType.ACTIVATE_ACCOUNT, createdAccount, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS));
         tokenRepository.save(token);
 
         Locale accountLang = Locale.forLanguageTag(createdAccount.getLanguage());
         Thread.ofVirtual().start(() -> mailService.sendAccountCreatedVerificationMail(createdAccount.getEmail(), accountLang, Base64UUIDencoder.encode(token.getId())));
 
-        taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES / 2 * 60 * 60));
-        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES * 60 * 60));
+        taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS / 2 * 60 * 60));
+        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS * 60 * 60));
 
         return createdAccount;
     }
@@ -140,6 +140,79 @@ public class AccountServiceImpl implements AccountService {
             account.setLastName(updatedFields.getLastName());
         }
         return mokAccountRepository.saveAndFlush(account);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void requestEmailUpdate(String login, String newEmail) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        validateAccount(account); //check if account is active, verified and not blocked
+        if (mokAccountRepository.findByEmail(newEmail).isPresent()) {
+            throw new EmailAlreadyExistsException(); // do not allow to request change email
+        }
+        Token token = new Token(newEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusMinutes(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES));
+        tokenRepository.saveAndFlush(token);
+
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendEmailUpdateMail(newEmail, accountLang, Base64UUIDencoder.encode(token.getId())));
+        System.out.println("Account email request email" + token.getAccount().getEmail());
+        taskScheduler.schedule(() -> resendTokenIfExists(token.getId(), newEmail), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES / 2 * 60));
+        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES * 60));
+    }
+
+    private void resendTokenIfExists(UUID tokenId, String newEmail) {
+        Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
+        Locale accountLang = Locale.forLanguageTag(token.getAccount().getLanguage());
+        mailService.sendEmailUpdateMail(newEmail, accountLang, Base64UUIDencoder.encode(token.getId()));
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void updateEmail(UUID tokenId) {
+        Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new TokenExpiredException();
+        }
+        if (!token.getTokenType().equals(TokenType.CHANGE_EMAIL)) {
+            throw new TokenWrongTypeException();
+        }
+
+        Account account = token.getAccount();
+        validateAccount(account); // verify account again
+        if (mokAccountRepository.findByEmail(token.getContent()).isPresent()) {
+            throw new EmailAlreadyExistsException(); // in case someone else registered with this email in the meantime
+        }
+        System.out.println("Account email request email" + token.getAccount().getEmail());
+        String oldEmail = account.getEmail();
+        account.setEmail(token.getContent());
+        mokAccountRepository.save(account);
+        tokenRepository.delete(token);
+
+        // Send email to old email address
+        Token tokenOldEmail = new Token(oldEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusHours(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS));
+        tokenRepository.saveAndFlush(tokenOldEmail);
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        Thread.ofVirtual().start(() -> mailService.sendEmailRevokeMail(oldEmail, accountLang, Base64UUIDencoder.encode(tokenOldEmail.getId())));
+        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS * 60 * 60));
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void revokeEmailUpdate(UUID tokenId) {
+        Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new TokenExpiredException();
+        }
+        if (!token.getTokenType().equals(TokenType.CHANGE_EMAIL)) {
+            throw new TokenWrongTypeException();
+        }
+        if (mokAccountRepository.findByEmail(token.getContent()).isPresent()) {
+            throw new EmailAlreadyExistsException(); // in case someone else registered with this email in the meantime
+        }
+        Account account = token.getAccount();
+        account.setEmail(token.getContent());
+        mokAccountRepository.save(account);
+        tokenRepository.delete(token);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")

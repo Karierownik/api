@@ -11,5 +11,7 @@ public class ApplicationConsts {
     public static final int APPLICATION_LIMIT = 10;
 
     public static final long PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES = 20;
-    public static final long EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES = 24;
+    public static final long EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS = 24;
+    public static final long EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES = 20;
+    public static final long REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS = 24;
 }

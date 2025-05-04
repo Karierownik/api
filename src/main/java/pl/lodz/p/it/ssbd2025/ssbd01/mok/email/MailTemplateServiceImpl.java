@@ -101,4 +101,18 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         templateModel.put("password", password);
         return getHtmlBodyFromTemplate(templateModel, "account-created-info.html", locale);
     }
+
+    @Override
+    public String getEmailUpdateHtml(Locale locale, String token) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("emailUpdateUrl", "https://team-1.proj-sum.it.p.lodz.pl/update-email?tokenId=" + token);
+        return getHtmlBodyFromTemplate(templateModel, "email-update.html", locale);
+    }
+
+    @Override
+    public String getEmailRevokeHtml(Locale locale, String token) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("emailRevokeUrl", "https://team-1.proj-sum.it.p.lodz.pl/revoke-email-update?tokenId=" + token);
+        return getHtmlBodyFromTemplate(templateModel, "email-revoke.html", locale);
+    }
 }

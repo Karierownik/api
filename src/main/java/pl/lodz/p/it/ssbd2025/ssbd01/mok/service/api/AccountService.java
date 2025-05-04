@@ -22,6 +22,12 @@ public interface AccountService {
 
     Account updateAccountData(UUID id, Account updatedFields);
 
+    void requestEmailUpdate(String login, String newEmail);
+
+    void updateEmail(UUID tokenId);
+
+    void revokeEmailUpdate(UUID tokenId);
+
     void requestPasswordReset(String login);
 
     void updatePasswordWithToken(UUID tokenId, String password);

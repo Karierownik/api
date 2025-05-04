@@ -143,4 +143,26 @@ public class MailServiceImpl implements MailService {
             throw new RuntimeException("Failed to send email", e);
         }
     }
+
+    @Override
+    public void sendEmailUpdateMail(String to, Locale locale, String token) {
+        String subject = emailMessageSource.getMessage("email.update.subject", null, locale);
+        String htmlBody = mailTemplateService.getEmailUpdateHtml(locale, token);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
+    public void sendEmailRevokeMail(String to, Locale locale, String token) {
+        String subject = emailMessageSource.getMessage("email.revoke.subject", null, locale);
+        String htmlBody = mailTemplateService.getEmailRevokeHtml(locale, token);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
 }
