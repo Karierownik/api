@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -14,6 +15,7 @@ import java.util.Locale;
 
 @AllArgsConstructor
 @Service
+@Qualifier("mainMailService")
 public class MailServiceImpl implements MailService {
 
     private final JavaMailSender mailSender;
@@ -29,7 +31,6 @@ public class MailServiceImpl implements MailService {
         helper.setSubject(subject);
         helper.setFrom("noreply@team-1.proj-sum.it.p.lodz.pl");
         helper.setText(htmlBody, true);
-        //System.out.println("HTML BODY:\n" + htmlBody);
         mailSender.send(message);
     }
 

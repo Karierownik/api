@@ -1,0 +1,28 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api;
+
+import org.springframework.stereotype.Service;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
+
+import java.util.UUID;
+
+@Service
+public interface TokenService {
+
+    void createPasswordResetToken(Account account);
+
+    void createTwoFactorAuthToken(Account account);
+
+    void createOneTimePasswordToken(Account account);
+
+    void createChangeEmailToken(Account account, String newEmail);
+
+    void createRevokeEmailChangeToken(Account account, String newEmail);
+
+    void createActivationToken(Account account);
+
+    Token getValidTokenOfType(UUID id, TokenType type);
+
+    void delete(Token token);
+}
