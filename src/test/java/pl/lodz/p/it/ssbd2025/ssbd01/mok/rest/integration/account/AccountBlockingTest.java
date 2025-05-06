@@ -32,7 +32,7 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .header("Accept-Language", "en")
-                .put(BASE_URI + "/" + admin.getLogin() + "/block")
+                .put(BASE_URI + "/" + admin.getId() + "/block")
                 .then()
                 .statusCode(HttpStatus.NO_CONTENT.value());
 
@@ -53,7 +53,7 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .header("Accept-Language", "en")
-                .delete(BASE_URI + "/" + admin.getLogin() + "/block")
+                .delete(BASE_URI + "/" + admin.getId() + "/block")
                 .then()
                 .statusCode(HttpStatus.NO_CONTENT.value());
 

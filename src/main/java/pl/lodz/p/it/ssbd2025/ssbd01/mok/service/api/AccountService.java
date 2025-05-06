@@ -32,9 +32,9 @@ public interface AccountService {
 
     void updatePasswordWithToken(UUID tokenId, String password);
 
-    void blockAccount(String login);
+    void blockAccount(UUID id);
 
-    void unblockAccount(String login);
+    void unblockAccount(UUID id);
 
     Account addRoleToAccount(UUID id, RoleName roleName);
 
