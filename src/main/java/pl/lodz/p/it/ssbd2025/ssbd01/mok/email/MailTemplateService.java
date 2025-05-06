@@ -17,7 +17,7 @@ public interface MailTemplateService {
     String getAccountRemovedHtml(Locale locale, String login);
     String getAccountCreatedVerificationHtml(Locale locale, String token);
     String getAccountCreatedInfoHtml(Locale locale, String login, String password, String firstName, String lastName);
-
+    String getPasswordChangeHtml(Locale locale, String login, String password);
     String getEmailUpdateHtml(Locale locale, String token);
 
     String getEmailRevokeHtml(Locale locale, String token);

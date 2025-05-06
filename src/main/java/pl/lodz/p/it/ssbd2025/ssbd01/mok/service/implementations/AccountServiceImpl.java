@@ -208,6 +208,22 @@ public class AccountServiceImpl implements AccountService {
         tokenService.delete(token);
     }
 
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
+    @Override
+    public void changePassword(UUID id, String newPassword) {
+        Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        mokAccountRepository.saveAndFlush(account);
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        mailService.sendPasswordChangeMail(account.getEmail(), accountLang, account.getLogin(), newPassword);
+    }
+
     private void validateAccount(Account account) {
         if (!account.isActive()) {
             throw new AccountInactiveException();

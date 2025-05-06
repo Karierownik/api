@@ -34,6 +34,8 @@ public interface AccountService {
 
     void updatePasswordWithToken(UUID tokenId, String password);
 
+    void changePassword(UUID id, String newPassword);
+
     void blockAccount(UUID id);
 
     void unblockAccount(UUID id);

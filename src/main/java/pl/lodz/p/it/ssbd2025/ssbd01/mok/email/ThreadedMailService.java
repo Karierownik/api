@@ -70,6 +70,11 @@ public class ThreadedMailService implements MailService {
     }
 
     @Override
+    public void sendPasswordChangeMail(String to, Locale locale, String login, String password) {
+        Thread.ofVirtual().start(() -> mailService.sendPasswordChangeMail(to, locale, login, password));
+    }
+
+    @Override
     public void sendEmailUpdateMail(String to, Locale locale, String token) {
         Thread.ofVirtual().start(() -> mailService.sendEmailUpdateMail(to, locale, token));
     }
