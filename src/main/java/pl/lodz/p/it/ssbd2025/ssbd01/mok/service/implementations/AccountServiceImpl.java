@@ -200,8 +200,8 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void blockAccount(String login) {
-        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+    public void blockAccount(UUID id) {
+        Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
         account.setActive(false);
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
@@ -209,8 +209,8 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public void unblockAccount(String login) {
-        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+    public void unblockAccount(UUID id) {
+        Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
         account.setActive(true);
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());

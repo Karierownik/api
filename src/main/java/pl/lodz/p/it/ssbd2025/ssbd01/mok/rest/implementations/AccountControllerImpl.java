@@ -118,8 +118,8 @@ public class AccountControllerImpl implements AccountController {
 
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
-    public ResponseEntity<Void> blockAccount(String login) {
-        accountService.blockAccount(login);
+    public ResponseEntity<Void> blockAccount(UUID id) {
+        accountService.blockAccount(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -132,8 +132,8 @@ public class AccountControllerImpl implements AccountController {
 
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
-    public ResponseEntity<Void> unblockAccount(String login) {
-        accountService.unblockAccount(login);
+    public ResponseEntity<Void> unblockAccount(UUID id) {
+        accountService.unblockAccount(id);
         return ResponseEntity.noContent().build();
     }
 

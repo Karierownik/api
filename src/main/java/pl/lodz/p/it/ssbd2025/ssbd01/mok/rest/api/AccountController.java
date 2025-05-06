@@ -53,15 +53,15 @@ public interface AccountController {
     @PostMapping(path = "/{login}/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> requestPasswordReset(@PathVariable String login);
 
-    @PutMapping(path = "/{login}/block", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> blockAccount(@PathVariable String login);
+    @PutMapping(path = "/{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> blockAccount(@PathVariable UUID id);
 
     @PostMapping(path = "/verify-email", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> verifyEmail(@RequestParam(value = "tokenId", required = true) String tokenId);
 
     /* delete methods */
-    @DeleteMapping(path = "/{login}/block",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> unblockAccount(@PathVariable String login);
+    @DeleteMapping(path = "/{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> unblockAccount(@PathVariable UUID id);
 
     @PostMapping(path = "/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> resetPassword(@RequestBody @Valid AccountUpdatePasswordDTO accountUpdatePasswordDTO);
