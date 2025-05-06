@@ -14,7 +14,7 @@ public class I18n {
 
     /* general exceptions */
     public static final String INVALID_BASE64UUID_STRING_EXCEPTION = "invalid.base64uuid.string.exception";
-
+    public static final String PRECONDITION_FAILED_EXCEPTION = "exception.precondition.failed";
 
     /* mok exceptions*/
     public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";

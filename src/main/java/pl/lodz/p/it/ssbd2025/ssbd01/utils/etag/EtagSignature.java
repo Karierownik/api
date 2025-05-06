@@ -8,7 +8,7 @@ import java.util.Base64;
 /* ZZPJ */
 public interface EtagSignature {
 
-    default String getEtag() {
+    default String obtainEtag() {
         Class<?> clazz = this.getClass();
 
         if (!clazz.isRecord()) {

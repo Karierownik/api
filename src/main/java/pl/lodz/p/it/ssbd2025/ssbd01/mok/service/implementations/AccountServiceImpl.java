@@ -21,6 +21,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 
 import java.time.LocalDateTime;
@@ -102,6 +105,22 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
+    public Account updateAccountData(String login, Account updatedFields) {
+        Account account = mokAccountRepository.findByLogin(login)
+                .orElseThrow(AccountNotFoundException::new);
+
+        if (!account.equalsVersion(updatedFields)) {
+            /* TODO: throw new OptimisticLockException();
+                     or even better Kamil`s implementation of it */
+        }
+
+        AccountMapper.INSTANCE.updateAccount(updatedFields, account);
+
+        return mokAccountRepository.saveAndFlush(account);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
     public Account updateAccountData(UUID id, Account updatedFields) {
         Account account = mokAccountRepository.findById(id).orElseThrow(() -> new RuntimeException("Account not found"));
         if (updatedFields.getFirstName() != null) {
@@ -110,6 +129,9 @@ public class AccountServiceImpl implements AccountService {
         if (updatedFields.getLastName() != null) {
             account.setLastName(updatedFields.getLastName());
         }
+
+        // AccountMapper.INSTANCE.updateAccount(updatedFields, account);
+
         return mokAccountRepository.saveAndFlush(account);
     }
 

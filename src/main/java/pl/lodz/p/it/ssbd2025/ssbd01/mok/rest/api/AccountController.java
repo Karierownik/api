@@ -35,9 +35,13 @@ public interface AccountController {
     ResponseEntity<AccountOutputDTO> findById(@PathVariable UUID id);
 
     @GetMapping(path = "/self",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AccountOutputDTO> findSelf();
+    ResponseEntity<AccountOutputSelfDTO> findSelf();
 
     /* update methods */
+    @PatchMapping(path = "/self", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
+                                                           @RequestBody @Valid AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO);
+
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> updateAnyAccountData(@RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
 
