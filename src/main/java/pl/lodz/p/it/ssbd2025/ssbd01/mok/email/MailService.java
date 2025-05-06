@@ -18,7 +18,7 @@ public interface MailService {
     void sendAccountTemporaryUnblockedMail(String to,Locale locale,String login);
     void sendAccountCreatedVerificationMail(String to, Locale locale, String token);
     void sendAccountCreatedInfoMail(String to, Locale locale, String login, String password, String firstName, String lastName);
-
+    void sendPasswordChangeMail(String to, Locale locale, String login, String password);
     void sendEmailUpdateMail(String to, Locale locale, String token);
 
     void sendEmailRevokeMail(String to, Locale locale, String token);

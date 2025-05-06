@@ -120,6 +120,15 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    public ResponseEntity<Void> changePassword(UUID id, AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO) {
+        accountService.changePassword(
+                id,
+                accountChangePasswordByAdminDTO.password());
+        return ResponseEntity.ok().build();
+    }
+
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> blockAccount(UUID id) {

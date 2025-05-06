@@ -146,6 +146,17 @@ public class MailServiceImpl implements MailService {
     }
 
     @Override
+    public void sendPasswordChangeMail(String to, Locale locale, String login, String password) {
+        String subject = emailMessageSource.getMessage("password.change.subject", null, locale);
+        String htmlBody = mailTemplateService.getPasswordChangeHtml(locale, login, password);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    @Override
     public void sendEmailUpdateMail(String to, Locale locale, String token) {
         String subject = emailMessageSource.getMessage("email.update.subject", null, locale);
         String htmlBody = mailTemplateService.getEmailUpdateHtml(locale, token);
