@@ -7,13 +7,17 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -28,7 +32,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Account extends AbstractEntity {
+public class Account extends AbstractEntity implements UserDetails {
 
     @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false, length = ValidationConsts.ACCOUNT_LOGIN_MAX_LENGTH, updatable = false)
     private String login;
@@ -121,4 +125,28 @@ public class Account extends AbstractEntity {
         this.isPasswordChangeRequired = false;
     }
 
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of();
+    }
+
+    @Override
+    public String getPassword() {
+        return passwordHash;
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return active && (blockedTill == null || blockedTill.isAfter(LocalDateTime.now()));
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return verified;
+    }
 }

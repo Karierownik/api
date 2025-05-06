@@ -2,10 +2,12 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities;
 
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 
@@ -18,6 +20,7 @@ import java.util.UUID;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
 public abstract class AbstractEntity implements Serializable {
 
     @Id
@@ -29,16 +32,20 @@ public abstract class AbstractEntity implements Serializable {
     @Column(name = DatabaseConsts.ABSTRACT_ENTITY_VERSION, nullable = false)
     private Long version;
 
+    @CreatedBy
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY, referencedColumnName = DatabaseConsts.ID, updatable = false)
     private Account createdBy;
 
+    @CreatedDate
     @Column(name = DatabaseConsts.ABSTRACT_ENTITY_CREATED_AT, nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
 
+    @LastModifiedDate
     @Column(name = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_AT)
     private LocalDateTime modifiedAt;
 
+    @LastModifiedBy
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY, referencedColumnName = DatabaseConsts.ID)
     private Account modifiedBy;
