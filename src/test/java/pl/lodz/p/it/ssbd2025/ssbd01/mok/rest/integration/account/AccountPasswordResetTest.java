@@ -171,4 +171,54 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
         assertFalse(passwordEncoder.matches(newPassword, updatedAccount.getPasswordHash()));
     }
 
+    @Test
+    void shouldNotResetPasswordWhenPasswordHaveBeenUsedBeforeTest() {
+        String newPassword = "newPassword123";
+        Account testAdmin = new Account("Nowy", passwordEncoder.encode("P@ssword"), "Adam", "Adamski", "adam@gmail.com", "EN");
+        testAdmin.setActive(true);
+        testAdmin.setVerified(true);
+        testAdmin.getOldPasswordHashes().add(passwordEncoder.encode(newPassword));
+        mokAccountRepository.saveAndFlush(testAdmin);
+
+        Token token = new Token(TokenType.PASSWORD_RESET, testAdmin, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
+        tokenRepository.save(token);
+        String encodedTokenId = Base64UUIDencoder.encode(token.getId());
+        AccountUpdatePasswordDTO accountUpdatePasswordDTO = new AccountUpdatePasswordDTO(newPassword, encodedTokenId);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountUpdatePasswordDTO)
+                .post(BASE_URI + "/reset-password")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value())
+                .body("message", containsString(I18n.PASSWORD_HAVE_BEEN_USED_BEFORE_EXCEPTION));
+
+        Account updatedAccount = accountService.findByLogin(testAdmin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        assertFalse(passwordEncoder.matches(newPassword, updatedAccount.getPasswordHash()));
+        assertTrue(passwordEncoder.matches("P@ssword", updatedAccount.getPasswordHash()));
+    }
+
+    @Test
+    void shouldNotResetPasswordWhenPasswordIsCurrentlyUsedTest() {
+        admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
+        mokAccountRepository.saveAndFlush(admin);
+        Token token = new Token(TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
+        tokenRepository.save(token);
+        String encodedTokenId = Base64UUIDencoder.encode(token.getId());
+        AccountUpdatePasswordDTO accountUpdatePasswordDTO = new AccountUpdatePasswordDTO("P@ssw0rd!", encodedTokenId);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountUpdatePasswordDTO)
+                .post(BASE_URI + "/reset-password")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value())
+                .body("message", containsString(I18n.PASSWORD_HAVE_BEEN_USED_BEFORE_EXCEPTION));
+
+        Account updatedAccount = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        assertTrue(passwordEncoder.matches("P@ssw0rd!", updatedAccount.getPasswordHash()));
+    }
+
 }
