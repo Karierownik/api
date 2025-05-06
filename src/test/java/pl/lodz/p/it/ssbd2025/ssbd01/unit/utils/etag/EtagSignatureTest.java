@@ -45,7 +45,7 @@ public class EtagSignatureTest extends PostgresContainer {
 
         );
 
-        assertEquals(example.getEtag(), example2.getEtag());
+        assertEquals(example.obtainEtag(), example2.obtainEtag());
 
 
     }

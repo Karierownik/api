@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 @MappedSuperclass
@@ -49,4 +50,11 @@ public abstract class AbstractEntity implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY, referencedColumnName = DatabaseConsts.ID)
     private Account modifiedBy;
+
+    public boolean equalsVersion(AbstractEntity other) {
+        if (this == other) return true;
+        if (other == null || getClass() != other.getClass()) return false;
+        return Objects.equals(version, other.version);
+    }
+
 }

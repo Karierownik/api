@@ -12,6 +12,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
@@ -19,6 +20,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -32,7 +34,7 @@ public class AccountControllerImpl implements AccountController {
 
     @Override
     public ResponseEntity<Void> createCandidateAccount(String language, AccountCreateCandidateDTO accountCreateCandidateDTO) {
-        Account account = AccountMapper.INSTANCE.AccountCreateBasicDTO_ToAccount(accountCreateCandidateDTO, language);
+        Account account = AccountMapper.INSTANCE.toAccount(accountCreateCandidateDTO, language);
         Account createdAccount = accountService.createCandidateAccount(account);
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
@@ -46,10 +48,11 @@ public class AccountControllerImpl implements AccountController {
                 : ResponseEntity.ok(accounts.stream().map(AccountMapper.INSTANCE::toAccountOutputDTO).toList());
     }
 
+    // ulalla
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> createAccountWithRoles(AccountCreateWithRolesDTO accountCreateWithRolesDTO) {
-        Account account = AccountMapper.INSTANCE.AccountCreateWithRolesDTO_ToAccount(accountCreateWithRolesDTO, "en");
+        Account account = AccountMapper.INSTANCE.toAccount(accountCreateWithRolesDTO, "en");
         Account createdAccount = accountService.createAccountWithRoles(account, accountCreateWithRolesDTO.roleNames());
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
@@ -62,13 +65,14 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
     }
 
+    @PreAuthorize("isAuthenticated()")
     @Override
-    public ResponseEntity<AccountOutputDTO> findSelf(){
+    public ResponseEntity<AccountOutputSelfDTO> findSelf(){
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
         Account user = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
-        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(user));
+        AccountOutputSelfDTO accountOutputSelfDTO = AccountMapper.INSTANCE.toAccountOutputSelfDTO(user);
+        return ResponseEntity.ok().eTag(accountOutputSelfDTO.obtainEtag()).body(accountOutputSelfDTO);
     }
-
 
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
@@ -150,5 +154,22 @@ public class AccountControllerImpl implements AccountController {
     public ResponseEntity<AccountOutputDTO> removeRoleFromAccount(UUID id, RoleName roleName) {
         Account account = accountService.removeRoleFromAccount(id, roleName);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(String ifMatch, AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO) {
+        String etag = accountUpdateSelfInfoDTO.obtainEtag();
+
+        if (!etag.equals(ifMatch)) {
+            throw new PreconditionFailedException();
+        }
+
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        Account accountToUpdate = AccountMapper.INSTANCE.toAccount(accountUpdateSelfInfoDTO);
+        Account user = accountService.updateAccountData(login, accountToUpdate);
+
+        AccountOutputSelfDTO accountOutputSelfDTO = AccountMapper.INSTANCE.toAccountOutputSelfDTO(user);
+        return ResponseEntity.ok().eTag(accountOutputSelfDTO.obtainEtag()).body(accountOutputSelfDTO);
     }
 }
