@@ -32,7 +32,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Account extends AbstractEntity implements UserDetails {
+public class Account extends AbstractEntity {
 
     @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false, length = ValidationConsts.ACCOUNT_LOGIN_MAX_LENGTH, updatable = false)
     private String login;
@@ -123,30 +123,5 @@ public class Account extends AbstractEntity implements UserDetails {
         this.verified = false;
         this.active = true;
         this.isPasswordChangeRequired = false;
-    }
-
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
-    }
-
-    @Override
-    public String getPassword() {
-        return passwordHash;
-    }
-
-    @Override
-    public String getUsername() {
-        return email;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return active && (blockedTill == null || blockedTill.isAfter(LocalDateTime.now()));
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return verified;
     }
 }

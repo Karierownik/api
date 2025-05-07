@@ -39,7 +39,7 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value());
 
         Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
-        assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPassword()));
+        assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPasswordHash()));
     }
 
     @Test
