@@ -63,7 +63,7 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     void setup() {
         RestAssured.port = port;
         tokenRepository.deleteAll();
-        mokAccountRepository.deleteAll();
+        mokAccountRepository.deleteAllInBatch();
         admin.setActive(true);
         admin.setVerified(true);
         admin.setBlockedTill(null);

@@ -52,13 +52,6 @@ public interface AccountMapper {
     @Mapping(target = "modifiedAt", ignore = true)
     @Mapping(target = "modifiedBy", ignore = true)
     @Mapping(target = "roles", ignore = true)
-    @Mapping(target = "authorities", ignore = true)
-    @Mapping(target = "password", ignore = true)
-    @Mapping(target = "username", ignore = true)
-    @Mapping(target = "accountNonExpired", ignore = true)
-    @Mapping(target = "accountNonLocked", ignore = true)
-    @Mapping(target = "credentialsNonExpired", ignore = true)
-    @Mapping(target = "enabled", ignore = true)
     void updateAccount(Account source, @MappingTarget Account target);
 
 //    @AfterMapping
