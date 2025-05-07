@@ -22,4 +22,5 @@ public interface MailService {
     void sendEmailUpdateMail(String to, Locale locale, String token);
     void sendEmailRevokeMail(String to, Locale locale, String token);
     void sendAccountEmailUpdatedInfoMail(String toNewEmail, String toOldEmail, Locale locale);
+    void sendAdministratorLoginMail(String to, Locale locale, String ipAddress);
 }

@@ -21,4 +21,5 @@ public interface MailTemplateService {
     String getEmailUpdateHtml(Locale locale, String token);
     String getEmailRevokeHtml(Locale locale, String token);
     String getAccountEmailUpdatedInfoHtml(String newEmail, Locale locale);
+    String getAdministratorLoginHtml(Locale locale, String ipAddress);
 }

@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
@@ -16,7 +17,7 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 public interface AuthenticationController {
 
     @PostMapping(value = "login", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> login(@RequestBody @Valid LoginDTO loginDTO, HttpServletResponse response);
+    ResponseEntity<Void> login(@RequestBody @Valid LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response);
 
     @PostMapping(value = "refresh")
     ResponseEntity<Void> refresh(@CookieValue(name = AuthConsts.REFRESH_COOKIE_NAME, required = false) String refreshToken,

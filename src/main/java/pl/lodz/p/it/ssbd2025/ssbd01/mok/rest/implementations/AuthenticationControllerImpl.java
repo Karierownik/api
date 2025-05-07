@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.implementations;
 
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -9,12 +10,16 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.RefreshTokenNotFound;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AuthenticationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
+
+import java.util.Locale;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,11 +29,23 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     private final AuthenticationService authenticationService;
     private final AuthProvider authProvider;
     private final AccountService accountService;
+    private final MailService mailService;
 
 
     @Override
-    public ResponseEntity<Void> login(LoginDTO loginDTO, HttpServletResponse response) {
+    public ResponseEntity<Void> login(LoginDTO loginDTO, HttpServletRequest request,
+                                      HttpServletResponse response) {
         Account account = authenticationService.login(loginDTO.login(), loginDTO.password());
+        if (account.getRoles().stream().anyMatch(
+                role -> role.getRoleName()== RoleName.ADMIN)) {
+            String ip = request.getHeader("X-Forwarded-For");
+            if (ip == null || ip.isBlank()) {
+                ip = request.getRemoteAddr();
+            } else {
+                ip = ip.split(",")[0];
+            }
+            mailService.sendAdministratorLoginMail(account.getEmail(), Locale.forLanguageTag(account.getLanguage()), ip);
+        }
         Cookie authCookie = authProvider.createAuthCookie(account);
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
         response.addCookie(authCookie);
