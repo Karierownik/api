@@ -2,7 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
-import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,11 +16,14 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
 class AccountPasswordResetTest extends AccountIntegrationTestBase {
 
@@ -42,8 +44,12 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.ACCOUNT_NOT_VERIFIED_EXCEPTION));
 
-        //assertFalse(greenMail.waitForIncomingEmail(3000, 1));
-        //assertEquals(0, greenMail.getReceivedMessages().length);
+        verify(mailService, times(0)).sendPasswordResetMail(
+                any(),
+                any(),
+                any()
+        );
+        verifyNoInteractions(mailService);
     }
 
     @Test
@@ -60,8 +66,12 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.ACCOUNT_INACTIVE_EXCEPTION));
 
-        //assertFalse(greenMail.waitForIncomingEmail(3000, 1));
-        //assertEquals(0, greenMail.getReceivedMessages().length);
+        verify(mailService, times(0)).sendPasswordResetMail(
+                any(),
+                any(),
+                any()
+        );
+        verifyNoInteractions(mailService);
     }
 
     @Test
@@ -78,13 +88,17 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.BAD_REQUEST.value())
                 .body("message", containsString(I18n.ACCOUNT_BLOCKED_EXCEPTION));
 
-        //
-        //assertFalse(greenMail.waitForIncomingEmail(5000, 1));
-        //assertEquals(0, greenMail.getReceivedMessages().length);
+        verify(mailService, times(0)).sendPasswordResetMail(
+                any(),
+                any(),
+                any()
+        );
+        verifyNoInteractions(mailService);
     }
 
     @Test
-    void shouldSendPasswordResetMailTest() throws MessagingException {
+    void shouldSendPasswordResetMailTest() {
+
         RestAssured.given()
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
@@ -92,13 +106,11 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-
-        //assertTrue(greenMail.waitForIncomingEmail(5000, 1));
-        //assertEquals(1, greenMail.getReceivedMessages().length);
-        //
-        //Address[] recipients = greenMail.getReceivedMessages()[0].getRecipients(Message.RecipientType.TO);
-        //String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
-        //Assertions.assertEquals(admin.getEmail(), recipientEmail);
+        verify(mailService, times(1)).sendPasswordResetMail(
+                eq(admin.getEmail()),
+                eq(Locale.of(admin.getLanguage())),
+                any()
+        );
     }
 
     @Test
@@ -217,5 +229,4 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
         Account updatedAccount = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         assertTrue(passwordEncoder.matches("P@ssw0rd!", updatedAccount.getPasswordHash()));
     }
-
 }
