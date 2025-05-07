@@ -25,7 +25,7 @@ public class AccountUpdateSelfTest extends AccountIntegrationTestBase {
                 .response();
 
         String etag = getResponse.getHeader("ETag");
-        etag = etag.substring(1, etag.length() - 1);
+//        etag = etag.substring(1, etag.length() - 1);
         int version = getResponse.jsonPath().getInt("version");
 
         System.out.println("ETag: " + etag);
