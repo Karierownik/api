@@ -94,7 +94,7 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .queryParam("roleName", "MODERATOR")
-                .delete(BASE_URI + "/" + testAccount.getId() + "/remove-role")
+                .post(BASE_URI + "/" + testAccount.getId() + "/remove-role")
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
@@ -125,7 +125,7 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
                 .queryParam("roleName", "MODERATOR")
-                .delete(BASE_URI + "/" + testAccount.getId() + "/remove-role")
+                .post(BASE_URI + "/" + testAccount.getId() + "/remove-role")
                 .then()
                 .statusCode(HttpStatus.NOT_FOUND.value());
 
