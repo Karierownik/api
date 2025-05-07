@@ -169,7 +169,7 @@ public class AccountControllerImpl implements AccountController {
     public ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(String ifMatch, AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO) {
         String etag = accountUpdateSelfInfoDTO.obtainEtag();
 
-        if (!etag.equals(ifMatch)) {
+        if (!etag.equals(ifMatch.replace("\"", ""))) {
             throw new PreconditionFailedException();
         }
 
@@ -186,7 +186,7 @@ public class AccountControllerImpl implements AccountController {
     public ResponseEntity<AccountOutputDTO> updateAnyAccountData(String ifMatch, AccountUpdateInfoDTO accountUpdateInfoDTO) {
         String etag = accountUpdateInfoDTO.obtainEtag();
 
-        if (!etag.equals(ifMatch)) {
+        if (!etag.equals(ifMatch.replace("\"", ""))) {
             throw new PreconditionFailedException();
         }
 
