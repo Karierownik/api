@@ -43,7 +43,8 @@ public interface AccountController {
                                                            @RequestBody @Valid AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO);
 
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AccountOutputDTO> updateAnyAccountData(@RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
+    ResponseEntity<AccountOutputDTO> updateAnyAccountData(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
+                                                          @RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
 
     @PostMapping(path = "/request-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> requestEmailUpdate(@RequestBody @Valid AccountRequestUpdateEmailDTO accountRequestUpdateEmailDTO);
