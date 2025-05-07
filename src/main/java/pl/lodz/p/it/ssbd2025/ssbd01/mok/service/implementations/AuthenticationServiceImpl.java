@@ -6,15 +6,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.InvalidEmailOrPasswordException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.NotVerifiedAccountException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor

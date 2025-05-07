@@ -189,4 +189,15 @@ public class MailServiceImpl implements MailService {
             throw new RuntimeException("Failed to send email", e);
         }
     }
+
+    @Override
+    public void sendAdministratorLoginMail(String to, Locale locale, String ipAddress) {
+        String subject = emailMessageSource.getMessage("administrator.login.subject", null, locale);
+        String htmlBody = mailTemplateService.getAdministratorLoginHtml(locale, ipAddress);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
 }

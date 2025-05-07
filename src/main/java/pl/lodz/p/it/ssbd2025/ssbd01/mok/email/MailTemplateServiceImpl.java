@@ -131,4 +131,11 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         templateModel.put("loginUrl", "https://team-1.proj-sum.it.p.lodz.pl/login");
         return getHtmlBodyFromTemplate(templateModel, "password-change.html", locale);
     }
+
+    @Override
+    public String getAdministratorLoginHtml(Locale locale, String ipAddress) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("ip", ipAddress);
+        return getHtmlBodyFromTemplate(templateModel, "administrator-login.html", locale);
+    }
 }
