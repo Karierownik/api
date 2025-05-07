@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.TestPropertySource;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
@@ -17,22 +16,15 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestPropertySource(properties = {
-        "spring.mail.host=localhost",
-        "spring.mail.port=3025",
-        "spring.mail.protocol=smtp",
-        "spring.mail.username=",  // clear auth
-        "spring.mail.password="
-})
 class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
@@ -68,7 +60,6 @@ class AccountCRUTest extends AccountIntegrationTestBase {
     @Test
     void shouldCreateCandidateAccountTest() {
         AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, testLastName);
-
         RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -80,7 +71,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .extract()
                 .header("location");
 
-        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        verify(mailService).sendAccountCreatedVerificationMail(eq(testEmail), any(Locale.class), any(String.class));
         Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
@@ -102,7 +93,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .extract()
                 .header("location");
 
-        assertTrue(greenMail.waitForIncomingEmail(5000, 1));
+        verify(mailService).sendAccountCreatedInfoMail(eq(testEmail), any(Locale.class), any(String.class), any(String.class), any(String.class), any(String.class));
         Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 

@@ -2,7 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
-import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateEmailDTO;
@@ -14,14 +13,18 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundExcep
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
 class AccountEmailUpdateTest extends AccountIntegrationTestBase {
 
     @Test
-    void shouldSendEmailWithLinkForEmailUpdate() throws MessagingException {
+    void shouldSendEmailWithLinkForEmailUpdate() {
         String newEmail = "new.email@example.com";
         AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO(newEmail);
         RestAssured.given()
@@ -32,11 +35,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-//        assertTrue(greenMail.waitForIncomingEmail(10000, 1));
-//        Message message = greenMail.getReceivedMessages()[0];
-//        Address[] recipients = message.getRecipients(Message.RecipientType.TO);
-//        String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
-//        Assertions.assertEquals(newEmail, recipientEmail);
+        verify(mailService).sendEmailUpdateMail(eq(newEmail), any(Locale.class), any(String.class));
     }
 
     @Test
@@ -66,14 +65,9 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
+        verify(mailService).sendEmailRevokeMail(eq(oldEmail), any(Locale.class), any(String.class));
         Account updated = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         assertEquals(newEmail, updated.getEmail());
-
-//        assertTrue(greenMail.waitForIncomingEmail(10000, 1));
-//        Message message = greenMail.getReceivedMessages()[0];
-//        Address[] recipients = message.getRecipients(Message.RecipientType.TO);
-//        String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
-//        Assertions.assertEquals(oldEmail, recipientEmail);
     }
 
     @Test
@@ -188,10 +182,10 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
+        verify(mailService).sendAccountEmailUpdatedInfoMail(eq(newEmail), eq(testEmail), any(Locale.class));
         Account updated = accountService.findByLogin(createdUser.getLogin()).orElseThrow(AccountNotFoundException::new);
         assertEquals(newEmail, updated.getEmail());
 
-//        assertTrue(greenMail.waitForIncomingEmail(15000, 2));
     }
 
     @Test

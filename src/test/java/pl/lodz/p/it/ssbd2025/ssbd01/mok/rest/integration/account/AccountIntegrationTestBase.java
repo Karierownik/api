@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -20,6 +21,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.PostgresContainer;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
@@ -56,6 +58,9 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     MOKAccountRepository mokAccountRepository;
     @Autowired
     private RoleRepository roleRepository;
+
+    @MockitoBean
+    protected MailService mailService;
 
 
     @Transactional(transactionManager = "adminTransactionManager", propagation = Propagation.REQUIRES_NEW)
