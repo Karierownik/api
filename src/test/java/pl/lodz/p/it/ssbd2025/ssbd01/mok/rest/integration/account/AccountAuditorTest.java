@@ -59,6 +59,7 @@ public class AccountAuditorTest extends AccountIntegrationTestBase {
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .contentType(ContentType.JSON)
+                .header("If-Match", updateInfoDTO.obtainEtag())
                 .body(updateInfoDTO)
                 .patch(BASE_URI)
                 .then()
