@@ -1,9 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
-import com.icegreen.greenmail.store.FolderException;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
@@ -17,12 +15,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class AccountBlockingTest extends AccountIntegrationTestBase {
 
     @Test
-    void shouldBlockAccountTest() throws FolderException {
-        greenMail.purgeEmailFromAllMailboxes();
+    void shouldBlockAccountTest() {
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())

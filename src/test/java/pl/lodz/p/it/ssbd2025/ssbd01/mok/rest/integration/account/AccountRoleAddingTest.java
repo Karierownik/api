@@ -2,37 +2,29 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
-import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.TestPropertySource;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestPropertySource(properties = {
-        "spring.mail.host=localhost",
-        "spring.mail.port=3025",
-        "spring.mail.protocol=smtp",
-        "spring.mail.username=",  // clear auth
-        "spring.mail.password="
-})
 class AccountRoleAddingTest extends AccountIntegrationTestBase {
 
     @Test
-    void shouldAddNewRoleToAccountTest() throws MessagingException {
+    void shouldAddNewRoleToAccountTest() {
+
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
         testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE));
-        //assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -43,25 +35,34 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        //assertTrue(greenMail.waitForIncomingEmail(10000, 1));
-        //MimeMessage[] messages = greenMail.getReceivedMessages();
-        //assertTrue(messages.length > 0);
-        //Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);
-        //String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
-        //Assertions.assertEquals(testAccount.getEmail(), recipientEmail);
-
         testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
         assertTrue(roleNames.contains(RoleName.CANDIDATE));
         assertTrue(roleNames.contains(RoleName.MODERATOR));
+
+        verify(mailService, times(1)).sendAccountCreatedInfoMail(
+                eq(testAccount.getEmail()),
+                eq(Locale.of(testAccount.getLanguage())),
+                eq(testAccount.getLogin()),
+                any(),
+                eq(testAccount.getFirstName()),
+                eq(testAccount.getLastName())
+        );
+
+        verify(mailService, times(1)).sendRoleAddToAccountMail(
+                eq(testAccount.getEmail()),
+                eq(Locale.of(testAccount.getLanguage())),
+                eq(testAccount.getLogin()),
+                eq(RoleName.MODERATOR.toString())
+        );
     }
 
     @Test
     void shouldNotAddExistingRoleToAccountTest() {
+
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
         testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE));
-        //assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -76,13 +77,22 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
         assertTrue(roleNames.contains(RoleName.CANDIDATE));
+
+        verify(mailService, times(1)).sendAccountCreatedInfoMail(
+                eq(testAccount.getEmail()),
+                eq(Locale.of(testAccount.getLanguage())),
+                eq(testAccount.getLogin()),
+                any(),
+                eq(testAccount.getFirstName()),
+                eq(testAccount.getLastName())
+        );
     }
 
     @Test
-    void shouldRemoveRoleFromAccountTest() throws MessagingException {
+    void shouldRemoveRoleFromAccountTest() {
+
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
         testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE, RoleName.MODERATOR));
-        //assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -93,27 +103,35 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        //assertTrue(greenMail.waitForIncomingEmail(10000, 1));
-        //MimeMessage[] messages = greenMail.getReceivedMessages();
-        //assertTrue(messages.length > 0);
-        //Address[] recipients = messages[0].getRecipients(Message.RecipientType.TO);
-        //String recipientEmail = ((InternetAddress) recipients[0]).getAddress();
-        //Assertions.assertEquals(testAccount.getEmail(), recipientEmail);
 
         testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
         assertFalse(roleNames.contains(RoleName.MODERATOR));
         assertTrue(roleNames.contains(RoleName.CANDIDATE));
+
+        verify(mailService, times(1)).sendAccountCreatedInfoMail(
+                eq(testAccount.getEmail()),
+                eq(Locale.of(testAccount.getLanguage())),
+                eq(testAccount.getLogin()),
+                any(),
+                eq(testAccount.getFirstName()),
+                eq(testAccount.getLastName())
+        );
+
+        verify(mailService, times(1)).sendRoleRemoveFromAccountMail(
+                eq(testAccount.getEmail()),
+                eq(Locale.of(testAccount.getLanguage())),
+                eq(testAccount.getLogin()),
+                eq(RoleName.MODERATOR.toString())
+        );
     }
 
     @Test
     void shouldNotRemoveNonExistingRoleFromAccountTest() {
+
         Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        testAccount.setActive(true);
-        testAccount.setVerified(true);
         testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE));
-        //assertTrue(greenMail.waitForIncomingEmail(5000, 1));
 
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -127,6 +145,43 @@ class AccountRoleAddingTest extends AccountIntegrationTestBase {
         testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
         assertTrue(roleNames.contains(RoleName.CANDIDATE));
+
+        verify(mailService, times(1)).sendAccountCreatedInfoMail(
+                eq(testAccount.getEmail()),
+                eq(Locale.of(testAccount.getLanguage())),
+                eq(testAccount.getLogin()),
+                any(),
+                eq(testAccount.getFirstName()),
+                eq(testAccount.getLastName())
+        );
     }
 
+    @Test
+    void shouldNotRemoveLastRoleTest() {
+
+        Account testAccount = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
+        testAccount = accountService.createAccountWithRoles(testAccount, Set.of(RoleName.CANDIDATE));
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .queryParam("roleName", "CANDIDATE")
+                .post(BASE_URI + "/" + testAccount.getId() + "/remove-role")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
+
+        testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
+        List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
+        assertTrue(roleNames.contains(RoleName.CANDIDATE));
+
+        verify(mailService, times(1)).sendAccountCreatedInfoMail(
+                eq(testAccount.getEmail()),
+                eq(Locale.of(testAccount.getLanguage())),
+                eq(testAccount.getLogin()),
+                any(),
+                eq(testAccount.getFirstName()),
+                eq(testAccount.getLastName())
+        );
+    }
 }
