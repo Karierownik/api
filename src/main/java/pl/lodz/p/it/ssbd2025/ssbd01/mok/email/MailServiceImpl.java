@@ -177,4 +177,16 @@ public class MailServiceImpl implements MailService {
             throw new RuntimeException("Failed to send email", e);
         }
     }
+
+    @Override
+    public void sendAccountEmailUpdatedInfoMail(String toNewEmail, String toOldEmail, Locale locale) {
+        String subject = emailMessageSource.getMessage("email.updated.info.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountEmailUpdatedInfoHtml(toNewEmail, locale);
+        try {
+            sendHtmlMessage(toNewEmail, subject, htmlBody);
+            sendHtmlMessage(toOldEmail, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
 }

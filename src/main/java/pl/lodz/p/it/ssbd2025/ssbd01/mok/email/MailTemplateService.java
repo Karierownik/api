@@ -19,6 +19,6 @@ public interface MailTemplateService {
     String getAccountCreatedInfoHtml(Locale locale, String login, String password, String firstName, String lastName);
     String getPasswordChangeHtml(Locale locale, String login, String password);
     String getEmailUpdateHtml(Locale locale, String token);
-
     String getEmailRevokeHtml(Locale locale, String token);
+    String getAccountEmailUpdatedInfoHtml(String newEmail, Locale locale);
 }

@@ -76,9 +76,9 @@ public class AccountControllerImpl implements AccountController {
 
     @PreAuthorize("isAuthenticated()")
     @Override
-    public ResponseEntity<Void> requestEmailUpdate(AccountRequestUpdateEmailDTO accountRequestUpdateEmailDTO) {
+    public ResponseEntity<Void> requestEmailUpdate(AccountUpdateEmailDTO accountUpdateEmailDTO) {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
-        accountService.requestEmailUpdate(login, accountRequestUpdateEmailDTO.newEmail());
+        accountService.requestEmailUpdate(login, accountUpdateEmailDTO.newEmail());
         return ResponseEntity.ok().build();
     }
 
@@ -93,6 +93,13 @@ public class AccountControllerImpl implements AccountController {
     public ResponseEntity<Void> revokeEmailUpdate(String tokenId) {
         UUID tokenUUID = Base64UUIDencoder.decode(tokenId);
         accountService.revokeEmailUpdate(tokenUUID);
+        return ResponseEntity.ok().build();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @Override
+    public ResponseEntity<Void> updateEmailByAdmin(UUID id, AccountUpdateEmailDTO accountUpdateEmailDTO) {
+        accountService.updateEmailByAdmin(id, accountUpdateEmailDTO.newEmail());
         return ResponseEntity.ok().build();
     }
 
@@ -143,14 +150,14 @@ public class AccountControllerImpl implements AccountController {
     }
 
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> addRoleToAccount(UUID id, RoleName roleName) {
         Account account = accountService.addRoleToAccount(id, roleName);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> removeRoleFromAccount(UUID id, RoleName roleName) {
         Account account = accountService.removeRoleFromAccount(id, roleName);

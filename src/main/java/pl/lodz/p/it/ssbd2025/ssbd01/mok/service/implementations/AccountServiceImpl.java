@@ -180,6 +180,20 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
+    public void updateEmailByAdmin(UUID id, String newEmail) {
+        Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
+        String oldEmail = account.getEmail();
+        if (mokAccountRepository.findByEmail(newEmail).isPresent()) {
+            throw new EmailAlreadyExistsException();
+        }
+        account.setEmail(newEmail);
+        mokAccountRepository.saveAndFlush(account);
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        mailService.sendAccountEmailUpdatedInfoMail(newEmail, oldEmail, accountLang);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
     public void requestPasswordReset(String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         validateAccount(account);

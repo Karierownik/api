@@ -117,6 +117,13 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     }
 
     @Override
+    public String getAccountEmailUpdatedInfoHtml(String newEmail, Locale locale) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("newEmail", newEmail);
+        return getHtmlBodyFromTemplate(templateModel, "account-email-updated-info.html", locale);
+    }
+
+    @Override
     public String getPasswordChangeHtml(Locale locale, String login, String password) {
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("login", login);
