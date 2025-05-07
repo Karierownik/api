@@ -260,6 +260,7 @@ public class AccountServiceImpl implements AccountService {
         mailService.sendAccountBlockedMail(account.getEmail(), accountLang, account);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void unblockAccount(UUID id) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);

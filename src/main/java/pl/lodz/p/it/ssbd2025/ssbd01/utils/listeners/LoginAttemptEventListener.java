@@ -87,7 +87,7 @@ public class LoginAttemptEventListener {
             account.setBlockedTill(LocalDateTime.now().plusHours(loginAttemptBlockHours));
             mokAccountRepository.saveAndFlush(account);
             Locale accountLang = Locale.forLanguageTag(account.getLanguage());
-            Thread.ofVirtual().start(() -> mailService.sendAccountTemporaryBlockedMail(account.getEmail(), accountLang, account.getLogin(), account.getBlockedTill()));
+            mailService.sendAccountTemporaryBlockedMail(account.getEmail(), accountLang, account.getLogin(), account.getBlockedTill());
         }
 
 

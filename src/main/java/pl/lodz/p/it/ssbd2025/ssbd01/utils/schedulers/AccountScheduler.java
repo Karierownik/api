@@ -55,7 +55,7 @@ public class AccountScheduler {
             account.setBlockedTill(null);
             mokAccountRepository.saveAndFlush(account);
             Locale lang = Locale.forLanguageTag(account.getLanguage());
-            Thread.ofVirtual().start(() -> mailService.sendAccountTemporaryUnblockedMail(account.getEmail(), lang, account.getLogin()));
+            mailService.sendAccountTemporaryUnblockedMail(account.getEmail(), lang, account.getLogin());
         }
     }
 }
