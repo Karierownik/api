@@ -20,7 +20,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -62,7 +61,8 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<AccountOutputDTO> findById(UUID id) {
         Account account = accountService.findById(id);
-        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
+        AccountOutputDTO accountOutputDTO = AccountMapper.INSTANCE.toAccountOutputDTO(account);
+        return ResponseEntity.ok().eTag(accountOutputDTO.obtainEtag()).body(accountOutputDTO);
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -72,14 +72,6 @@ public class AccountControllerImpl implements AccountController {
         Account user = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         AccountOutputSelfDTO accountOutputSelfDTO = AccountMapper.INSTANCE.toAccountOutputSelfDTO(user);
         return ResponseEntity.ok().eTag(accountOutputSelfDTO.obtainEtag()).body(accountOutputSelfDTO);
-    }
-
-    @PreAuthorize("hasAnyRole('ADMIN')")
-    @Override
-    public ResponseEntity<AccountOutputDTO> updateAnyAccountData(AccountUpdateInfoDTO accountUpdateInfoDTO) {
-        Account account = AccountMapper.INSTANCE.toAccount(accountUpdateInfoDTO);
-        Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.id(), account);
-        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(updatedAccount));
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -180,5 +172,20 @@ public class AccountControllerImpl implements AccountController {
 
         AccountOutputSelfDTO accountOutputSelfDTO = AccountMapper.INSTANCE.toAccountOutputSelfDTO(user);
         return ResponseEntity.ok().eTag(accountOutputSelfDTO.obtainEtag()).body(accountOutputSelfDTO);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @Override
+    public ResponseEntity<AccountOutputDTO> updateAnyAccountData(String ifMatch, AccountUpdateInfoDTO accountUpdateInfoDTO) {
+        String etag = accountUpdateInfoDTO.obtainEtag();
+
+        if (!etag.equals(ifMatch)) {
+            throw new PreconditionFailedException();
+        }
+
+        Account account = AccountMapper.INSTANCE.toAccount(accountUpdateInfoDTO);
+        Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.id(), account);
+
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(updatedAccount));
     }
 }

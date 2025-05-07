@@ -120,6 +120,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         ResponseBodyExtractionOptions updatedUserBody = RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .contentType(ContentType.JSON)
+                .header("If-Match", updateInfoDTO.obtainEtag())
                 .body(updateInfoDTO)
                 .patch(BASE_URI)
                 .then()
