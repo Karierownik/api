@@ -83,4 +83,9 @@ public class ThreadedMailService implements MailService {
     public void sendEmailRevokeMail(String to, Locale locale, String token) {
         Thread.ofVirtual().start(() -> mailService.sendEmailRevokeMail(to, locale, token));
     }
+
+    @Override
+    public void sendAccountEmailUpdatedInfoMail(String toNewEmail, String toOldEmail, Locale locale) {
+        Thread.ofVirtual().start(() -> mailService.sendAccountEmailUpdatedInfoMail(toNewEmail, toOldEmail, locale));
+    }
 }

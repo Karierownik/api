@@ -47,13 +47,16 @@ public interface AccountController {
                                                           @RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
 
     @PostMapping(path = "/request-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> requestEmailUpdate(@RequestBody @Valid AccountRequestUpdateEmailDTO accountRequestUpdateEmailDTO);
+    ResponseEntity<Void> requestEmailUpdate(@RequestBody @Valid AccountUpdateEmailDTO accountUpdateEmailDTO);
 
     @PatchMapping(path = "/update-email", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> updateEmail(@RequestParam(value = "tokenId", required = true) String tokenId);
 
     @PatchMapping(path = "/revoke-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> revokeEmailUpdate(@RequestParam(value = "tokenId", required = true) String tokenId);
+
+    @PatchMapping(path = "/{id}/update-email", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> updateEmailByAdmin(@PathVariable UUID id, @RequestBody @Valid AccountUpdateEmailDTO accountUpdateEmailDTO);
 
     @PostMapping(path = "/{login}/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> requestPasswordReset(@PathVariable String login);

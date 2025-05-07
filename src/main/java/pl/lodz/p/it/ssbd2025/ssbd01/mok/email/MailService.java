@@ -20,6 +20,6 @@ public interface MailService {
     void sendAccountCreatedInfoMail(String to, Locale locale, String login, String password, String firstName, String lastName);
     void sendPasswordChangeMail(String to, Locale locale, String login, String password);
     void sendEmailUpdateMail(String to, Locale locale, String token);
-
     void sendEmailRevokeMail(String to, Locale locale, String token);
+    void sendAccountEmailUpdatedInfoMail(String toNewEmail, String toOldEmail, Locale locale);
 }

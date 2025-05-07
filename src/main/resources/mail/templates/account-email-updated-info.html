@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{base}" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="https://www.thymeleaf.org">
+<div layout:fragment="content">
+    <p th:text="#{account.info.greeting} + ','"></p>
+    <p th:text="#{account.email.updated.info}"></p>
+    <p><strong th:text="#{account.email.updated.new.email}"></strong> <span th:text="${newEmail}"></span></p>
+    <p th:text="#{account.email.updated.warning}"></p>
+</div>
+</html>

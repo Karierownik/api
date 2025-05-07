@@ -30,6 +30,8 @@ public interface AccountService {
 
     void revokeEmailUpdate(UUID tokenId);
 
+    void updateEmailByAdmin(UUID id, String newEmail);
+
     void requestPasswordReset(String login);
 
     void updatePasswordWithToken(UUID tokenId, String password);
