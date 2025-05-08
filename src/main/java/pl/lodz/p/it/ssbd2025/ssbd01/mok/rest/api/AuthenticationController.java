@@ -27,4 +27,7 @@ public interface AuthenticationController {
     ResponseEntity<Void> logout(@CookieValue(name = AuthConsts.AUTH_COOKIE_NAME, required = false) String authToken,
                                 @CookieValue(name = AuthConsts.AUTH_COOKIE_NAME, required = false) String refreshToken,
                                 HttpServletResponse response);
+
+    @PostMapping(value = "two-factor", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> authenticateTwoFactor();
 }

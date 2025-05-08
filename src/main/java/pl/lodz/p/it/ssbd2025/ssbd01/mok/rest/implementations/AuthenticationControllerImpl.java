@@ -4,6 +4,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,5 +78,10 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         Cookie authCookie = authProvider.createAuthCookie(account);
         response.addCookie(authCookie);
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> authenticateTwoFactor() {
+        return ResponseEntity.status(HttpStatus.I_AM_A_TEAPOT).build();
     }
 }
