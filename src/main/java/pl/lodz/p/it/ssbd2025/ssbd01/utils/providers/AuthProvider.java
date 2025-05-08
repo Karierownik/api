@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -112,5 +113,16 @@ public class AuthProvider {
     //    }
     //    return builder.sign(Algorithm.HMAC256(getSecret()));
     //}
+
+    public String getRandomNumber(int length) {
+        int[] digitsArray = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            int randomIndex = random.nextInt(digitsArray.length);
+            sb.append(digitsArray[randomIndex]);
+        }
+        return sb.toString();
+    }
 
 }
