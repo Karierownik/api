@@ -89,7 +89,13 @@ public class ThreadedMailService implements MailService {
         Thread.ofVirtual().start(() -> mailService.sendAccountEmailUpdatedInfoMail(toNewEmail, toOldEmail, locale));
     }
 
+    @Override
     public void sendAdministratorLoginMail(String to, Locale locale, String ipAddress) {
         Thread.ofVirtual().start(() -> mailService.sendAdministratorLoginMail(to, locale, ipAddress));
+    }
+
+    @Override
+    public void send2FAuthenticationCodeMail(String to, Locale locale, String code) {
+        Thread.ofVirtual().start(() -> mailService.send2FAuthenticationCodeMail(to, locale, code));
     }
 }

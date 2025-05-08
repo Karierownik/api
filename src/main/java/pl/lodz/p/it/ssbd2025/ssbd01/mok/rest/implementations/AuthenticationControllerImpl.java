@@ -20,6 +20,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AuthenticationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
 import java.util.Locale;
@@ -33,6 +34,7 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     private final AuthProvider authProvider;
     private final AccountService accountService;
     private final MailService mailService;
+    private final TokenService tokenService;
 
 
     @Override
@@ -43,6 +45,7 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         if (account.isTwoFactorEnabled()) {
             Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(account);
             response.addCookie(twoFactorCookie);
+            tokenService.createTwoFactorAuthToken(account, authProvider.getRandomNumber(8));
             return ResponseEntity.status(HttpStatus.ACCEPTED).build();
         }
 
@@ -98,8 +101,10 @@ public class AuthenticationControllerImpl implements AuthenticationController {
 
         Cookie authCookie = authProvider.createAuthCookie(account);
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
-        response.addCookie(authProvider.expireCookie(authCookie));
-        response.addCookie(authProvider.expireCookie(refreshCookie));
+        Cookie twoFactorAuthCookie = authProvider.expireCookie(authProvider.createTwoFactorAuthCookie(account));
+        response.addCookie(authCookie);
+        response.addCookie(refreshCookie);
+        response.addCookie(twoFactorAuthCookie);
         return ResponseEntity.ok().build();
     }
 }
