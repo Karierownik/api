@@ -10,9 +10,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.RefreshTokenNotFound;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenInvalidException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AuthenticationController;
@@ -37,6 +39,13 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     public ResponseEntity<Void> login(LoginDTO loginDTO, HttpServletRequest request,
                                       HttpServletResponse response) {
         Account account = authenticationService.login(loginDTO.login(), loginDTO.password());
+
+        if (account.isTwoFactorEnabled()) {
+            Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(account);
+            response.addCookie(twoFactorCookie);
+            return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+        }
+
         if (account.getRoles().stream().anyMatch(
                 role -> role.getRoleName()== RoleName.ADMIN)) {
             String ip = request.getHeader("X-Forwarded-For");
@@ -81,7 +90,16 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     }
 
     @Override
-    public ResponseEntity<Void> authenticateTwoFactor() {
-        return ResponseEntity.status(HttpStatus.I_AM_A_TEAPOT).build();
+    public ResponseEntity<Void> authenticateTwoFactor(String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
+        if (!authProvider.validateToken(loginCookie)) throw new TokenInvalidException();
+        String login = authProvider.extractLogin(loginCookie);
+
+        Account account = authenticationService.verifyTwoFactorAuth(twoFactorCode.code(), login);
+
+        Cookie authCookie = authProvider.createAuthCookie(account);
+        Cookie refreshCookie = authProvider.createRefreshCookie(account);
+        response.addCookie(authProvider.expireCookie(authCookie));
+        response.addCookie(authProvider.expireCookie(refreshCookie));
+        return ResponseEntity.ok().build();
     }
 }
