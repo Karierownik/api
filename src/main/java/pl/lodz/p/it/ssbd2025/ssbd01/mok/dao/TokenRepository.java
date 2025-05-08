@@ -14,4 +14,6 @@ public interface TokenRepository extends JpaRepository<Token, UUID> {
 
     Optional<Token> findByIdAndTokenType(UUID id, TokenType tokenType);
 
+    Optional<Token> findByAccount_IdAndTokenType(UUID accountId, TokenType tokenType);
+
 }
