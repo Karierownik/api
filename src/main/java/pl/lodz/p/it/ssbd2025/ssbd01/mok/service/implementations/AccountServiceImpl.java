@@ -21,8 +21,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 
@@ -232,11 +230,13 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public void changePassword(UUID id, String newPassword) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
-
         if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
             throw new PasswordHaveBeenUsedBeforeException();
         }
-
+        if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(newPassword, oldPasswordHash))) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+        account.getOldPasswordHashes().add(account.getPasswordHash());
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
