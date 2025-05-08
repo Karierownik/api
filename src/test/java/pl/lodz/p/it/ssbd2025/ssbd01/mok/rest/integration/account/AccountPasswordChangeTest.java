@@ -73,6 +73,34 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
     }
 
     @Test
+    void shouldNotChangePassword_NewPasswordExistsInHistoryTest() {
+        String password = "ufocoreufocore";
+        String password2 = "ufocoreufocore2";
+        accountService.changePassword(admin.getId(), password);
+        accountService.changePassword(admin.getId(), password2);
+
+        AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO = new AccountChangePasswordByAdminDTO(password);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(accountChangePasswordByAdminDTO)
+                .post(BASE_URI + "/" + admin.getId() + "/change-password")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
+
+        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        assertTrue(passwordEncoder.matches(password2, updatedUser.getPasswordHash()));
+
+        verify(mailService, times(2)).sendPasswordChangeMail(
+                eq(admin.getEmail()),
+                eq(Locale.of(admin.getLanguage())),
+                eq(admin.getLogin()),
+                any()
+        );
+    }
+
+    @Test
     void shouldNotFindAccountTest() {
         String newPassword = "TestPassword";
         AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO = new AccountChangePasswordByAdminDTO(newPassword);
