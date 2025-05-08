@@ -1,7 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,20 +19,24 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
 public class TokenServiceImpl implements TokenService {
 
     private final TokenRepository tokenRepository;
     private final TaskScheduler taskScheduler;
     private final MailService mailService;
+
+    private final PasswordEncoder passwordEncoder;
+
+    @Value("${two.factor.auth.token.expiration.minutes}")
+    private int twoFactorAuthTokenExpirationMinutes;
 
     @Override
     public void createPasswordResetToken(Account account) {
@@ -92,8 +98,14 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Override
-    public void createTwoFactorAuthToken(Account account) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public void createTwoFactorAuthToken(Account account, String authCode) {
+        Token token = new Token(
+                TokenType.TWO_FACTOR_AUTH,
+                account,
+                LocalDateTime.now().plusMinutes(twoFactorAuthTokenExpirationMinutes)
+        );
+        token.setContent(passwordEncoder.encode(authCode));
+        tokenRepository.save(token);
     }
 
     @Override

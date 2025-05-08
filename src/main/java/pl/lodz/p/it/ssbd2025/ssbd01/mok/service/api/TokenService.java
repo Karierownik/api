@@ -12,7 +12,7 @@ public interface TokenService {
 
     void createPasswordResetToken(Account account);
 
-    void createTwoFactorAuthToken(Account account);
+    void createTwoFactorAuthToken(Account account, String authCode);
 
     void createOneTimePasswordToken(Account account);
 

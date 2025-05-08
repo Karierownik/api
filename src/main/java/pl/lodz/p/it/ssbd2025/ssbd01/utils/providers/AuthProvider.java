@@ -8,7 +8,6 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import jakarta.servlet.http.Cookie;
 import org.apache.tomcat.util.http.SameSiteCookies;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
@@ -104,15 +103,6 @@ public class AuthProvider {
         cookie.setMaxAge(0);
         return cookie;
     }
-
-    //public String generateSignature(SignedDTO signedDTO) {
-    //    JWTCreator.Builder builder = JWT.create();
-    //    Map<String, String> claims = signedDTO.signedFields();
-    //    for (Map.Entry<String, String> claim : claims.entrySet()) {
-    //        builder.withClaim(claim.getKey(), claim.getValue());
-    //    }
-    //    return builder.sign(Algorithm.HMAC256(getSecret()));
-    //}
 
     public String getRandomNumber(int length) {
         int[] digitsArray = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
