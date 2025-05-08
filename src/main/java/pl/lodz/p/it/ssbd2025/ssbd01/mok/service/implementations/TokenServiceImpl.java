@@ -17,6 +17,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Locale;
