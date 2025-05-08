@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 
 import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
@@ -29,5 +30,7 @@ public interface AuthenticationController {
                                 HttpServletResponse response);
 
     @PostMapping(value = "two-factor", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> authenticateTwoFactor();
+    ResponseEntity<Void> authenticateTwoFactor(@CookieValue(name = AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME) String loginCookie,
+                                               @RequestBody @Valid TwoFactorCodeDTO twoFactorCode,
+                                               HttpServletResponse response);
 }

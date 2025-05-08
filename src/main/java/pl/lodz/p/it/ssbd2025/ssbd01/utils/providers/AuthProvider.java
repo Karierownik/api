@@ -6,6 +6,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import jakarta.servlet.http.Cookie;
+import lombok.RequiredArgsConstructor;
 import org.apache.tomcat.util.http.SameSiteCookies;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class AuthProvider {
 
     @Value("${secret.key}")
@@ -29,6 +31,9 @@ public class AuthProvider {
 
     private long authTokenTTL = 10;
     private long refreshTokenTTL = 15;
+
+    @Value("${two.factor.auth.token.expiration.minutes}")
+    private long twoFactorAuthTokenTTL;
 
     // when user signs in using email and one-time code - use this method, and set shorter expiration time
     public String createAuthToken(Account account, Instant expiration) {
@@ -42,7 +47,8 @@ public class AuthProvider {
                 .sign(Algorithm.HMAC256(secret));
     }
 
-    public String createRefreshToken(Account account, Instant expiration) {
+    // account token - token with login only to identify current user
+    public String createAccountToken(Account account, Instant expiration) {
         //no roles needed in refresh token
         return JWT.create()
                 .withSubject(account.getLogin())
@@ -66,7 +72,7 @@ public class AuthProvider {
 
     public Cookie createRefreshCookie(Account account) {
         Instant expiration = Instant.now().plus(refreshTokenTTL, ChronoUnit.MINUTES);
-        String authToken = createRefreshToken(account, expiration);
+        String authToken = createAccountToken(account, expiration);
         Cookie refreshCookie = new Cookie(AuthConsts.REFRESH_COOKIE_NAME, authToken);
         refreshCookie.setHttpOnly(true);
         refreshCookie.setSecure(true);
@@ -74,6 +80,18 @@ public class AuthProvider {
         refreshCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
         refreshCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
         return refreshCookie;
+    }
+
+    public Cookie createTwoFactorAuthCookie(Account account) {
+        Instant expiration = Instant.now().plus(twoFactorAuthTokenTTL, ChronoUnit.MINUTES);
+        String authToken = createAccountToken(account, expiration);
+        Cookie twoFactorAuthCookie = new Cookie(AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME, authToken);
+        twoFactorAuthCookie.setHttpOnly(true);
+        twoFactorAuthCookie.setSecure(true);
+        twoFactorAuthCookie.setPath("/");
+        twoFactorAuthCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        twoFactorAuthCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return twoFactorAuthCookie;
     }
 
     public String extractLogin(String token) {
