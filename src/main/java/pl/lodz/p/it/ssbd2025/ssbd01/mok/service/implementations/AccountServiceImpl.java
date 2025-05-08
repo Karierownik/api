@@ -232,6 +232,11 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public void changePassword(UUID id, String newPassword) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
+
+        if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
