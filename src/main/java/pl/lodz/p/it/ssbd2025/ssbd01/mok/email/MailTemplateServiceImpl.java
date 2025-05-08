@@ -138,4 +138,11 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         templateModel.put("ip", ipAddress);
         return getHtmlBodyFromTemplate(templateModel, "administrator-login.html", locale);
     }
+
+    @Override
+    public String get2FAuthenticationCodeHtml(Locale locale, String code) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("code", code);
+        return getHtmlBodyFromTemplate(templateModel, "2fa-code.html", locale);
+    }
 }

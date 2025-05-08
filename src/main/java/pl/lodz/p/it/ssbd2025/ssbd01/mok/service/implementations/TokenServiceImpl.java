@@ -26,7 +26,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
+@Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
 public class TokenServiceImpl implements TokenService {
 
     private final TokenRepository tokenRepository;
@@ -97,6 +97,7 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS * 60 * 60));
     }
 
+
     @Override
     public void createTwoFactorAuthToken(Account account, String authCode) {
         Token token = new Token(
@@ -106,6 +107,11 @@ public class TokenServiceImpl implements TokenService {
         );
         token.setContent(passwordEncoder.encode(authCode));
         tokenRepository.save(token);
+        mailService.send2FAuthenticationCodeMail(
+                account.getEmail(),
+                Locale.forLanguageTag(account.getLanguage()),
+                authCode
+        );
     }
 
     @Override

@@ -200,4 +200,15 @@ public class MailServiceImpl implements MailService {
             throw new RuntimeException("Failed to send email", e);
         }
     }
+
+    @Override
+    public void send2FAuthenticationCodeMail(String to, Locale locale, String code) {
+        String subject = emailMessageSource.getMessage("2fa.code.subject", null, locale);
+        String htmlBody = mailTemplateService.get2FAuthenticationCodeHtml(locale, code);
+        try {
+            sendHtmlMessage(to, subject, htmlBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
 }

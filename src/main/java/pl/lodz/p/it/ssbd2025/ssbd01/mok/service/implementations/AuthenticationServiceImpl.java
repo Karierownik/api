@@ -59,7 +59,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (!passwordEncoder.matches(authCode, token.getContent())) {
             throw new Invalid2faCodeException();
         }
-        tokenRepository.delete(token);
+        tokenRepository.delete(token); // token is used, so we delete it
         return account;
     }
 
