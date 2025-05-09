@@ -11,6 +11,7 @@ import org.apache.tomcat.util.http.SameSiteCookies;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 
 import java.security.SecureRandom;
@@ -31,9 +32,6 @@ public class AuthProvider {
 
     private long authTokenTTL = 10;
     private long refreshTokenTTL = 15;
-
-    @Value("${two.factor.auth.token.expiration.minutes}")
-    private long twoFactorAuthTokenTTL;
 
     // when user signs in using email and one-time code - use this method, and set shorter expiration time
     public String createAuthToken(Account account, Instant expiration) {
@@ -83,7 +81,7 @@ public class AuthProvider {
     }
 
     public Cookie createTwoFactorAuthCookie(Account account) {
-        Instant expiration = Instant.now().plus(twoFactorAuthTokenTTL, ChronoUnit.MINUTES);
+        Instant expiration = Instant.now().plus(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES, ChronoUnit.MINUTES);
         String authToken = createAccountToken(account, expiration);
         Cookie twoFactorAuthCookie = new Cookie(AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME, authToken);
         twoFactorAuthCookie.setHttpOnly(true);
