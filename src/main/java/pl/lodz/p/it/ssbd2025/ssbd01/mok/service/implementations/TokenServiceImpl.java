@@ -1,7 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,9 +32,6 @@ public class TokenServiceImpl implements TokenService {
     private final MailService mailService;
 
     private final PasswordEncoder passwordEncoder;
-
-    @Value("${two.factor.auth.token.expiration.minutes}")
-    private int twoFactorAuthTokenExpirationMinutes;
 
     @Override
     public void createPasswordResetToken(Account account) {
@@ -102,9 +98,8 @@ public class TokenServiceImpl implements TokenService {
         Token token = new Token(
                 TokenType.TWO_FACTOR_AUTH,
                 account,
-                LocalDateTime.now().plusMinutes(twoFactorAuthTokenExpirationMinutes)
-        );
-        token.setContent(passwordEncoder.encode(authCode));
+                LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES)
+        );        token.setContent(passwordEncoder.encode(authCode));
         tokenRepository.save(token);
         mailService.send2FAuthenticationCodeMail(
                 account.getEmail(),
