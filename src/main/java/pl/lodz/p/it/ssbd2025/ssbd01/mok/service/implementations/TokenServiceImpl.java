@@ -11,7 +11,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenWrongTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
@@ -122,10 +121,7 @@ public class TokenServiceImpl implements TokenService {
     @Override
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
     public Token getValidTokenOfType(UUID id, TokenType type) {
-        Token token = tokenRepository.findById(id).orElseThrow(TokenNotFoundException::new);
-        if (token.getTokenType() != type) {
-            throw new TokenWrongTypeException();
-        }
+        Token token = tokenRepository.findByIdAndTokenType(id, type).orElseThrow(TokenNotFoundException::new);
         if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new TokenExpiredException();
         }
