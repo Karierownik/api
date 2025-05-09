@@ -82,8 +82,9 @@ public class TokenServiceImpl implements TokenService {
 
     @Override
     public void createActivationToken(Account account) {
-        Token token = new Token(TokenType.ACTIVATE_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS));
-        tokenRepository.save(token);
+        Token token = tokenRepository.save(
+                new Token(TokenType.ACTIVATE_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS))
+        );
 
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendAccountCreatedVerificationMail(account.getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
