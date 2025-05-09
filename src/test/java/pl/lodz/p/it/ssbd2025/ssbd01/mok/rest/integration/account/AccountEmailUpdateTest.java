@@ -83,7 +83,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
     }
 
     @Test
-    void shouldNotUpdateEmail_TokenWrongTypeException() {
+    void shouldNotUpdateEmail_TokenNotFoundException() {
         Token wrongType = new Token("X@X.com", TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(10));
         tokenRepository.save(wrongType);
 
@@ -91,7 +91,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .patch(BASE_URI + "/update-email?tokenId=" + Base64UUIDencoder.encode(wrongType.getId()))
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value()); // TokenWrongTypeException -> 400
+                .statusCode(HttpStatus.NOT_FOUND.value()); // TokenNotFoundException -> 404
     }
 
     @Test
@@ -139,7 +139,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
     }
 
     @Test
-    void shouldRevokeEmailUpdate_TokenWrongTypeException() {
+    void shouldRevokeEmailUpdate_TokenNotFoundException() {
         Token wrongType = new Token("x@example.com", TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(10));
         tokenRepository.save(wrongType);
 
@@ -147,7 +147,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .patch(BASE_URI + "/revoke-email-update?tokenId=" + Base64UUIDencoder.encode(wrongType.getId()))
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.NOT_FOUND.value());
     }
 
     @Test
