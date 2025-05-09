@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.InvalidPasswordException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenAlreadyUsedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
@@ -21,8 +22,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -241,6 +242,25 @@ public class AccountServiceImpl implements AccountService {
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendPasswordChangeMail(account.getEmail(), accountLang, account.getLogin(), newPassword);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    // TODO: RETRIABLE W TYM MIEJSCU TO KWESTIA SPORNA
+    @Override
+    public void changePassword(String login, String oldPassword, String newPassword) {
+        Account account = mokAccountRepository.findByLogin(login)
+                .orElseThrow(AccountNotFoundException::new);
+
+        // Check if old password matches current password
+        if (!passwordEncoder.matches(oldPassword, account.getPasswordHash())) {
+            throw new InvalidPasswordException();
+        }
+
+        // TODO: unikalnosc implementacja rozszerzenia
+
+        // Update password
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        mokAccountRepository.saveAndFlush(account);
     }
 
     private void validateAccount(Account account) {

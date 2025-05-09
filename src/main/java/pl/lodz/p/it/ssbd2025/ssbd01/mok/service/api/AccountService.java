@@ -38,6 +38,8 @@ public interface AccountService {
 
     void changePassword(UUID id, String newPassword);
 
+    void changePassword(String login, String oldPassword, String newPassword);
+
     void blockAccount(UUID id);
 
     void unblockAccount(UUID id);
