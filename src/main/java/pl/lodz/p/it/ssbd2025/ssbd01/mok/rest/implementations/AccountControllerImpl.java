@@ -128,6 +128,19 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
+    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<Void> changeSelfPassword(AccountChangeSelfPasswordDTO accountChangeSelfPasswordDTO) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        accountService.changePassword(
+                login,
+                accountChangeSelfPasswordDTO.oldPassword(),
+                accountChangeSelfPasswordDTO.newPassword());
+
+        return ResponseEntity.ok().build();
+    }
+
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> blockAccount(UUID id) {

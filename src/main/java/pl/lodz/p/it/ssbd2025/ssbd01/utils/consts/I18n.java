@@ -18,6 +18,7 @@ public class I18n {
 
     /* mok exceptions*/
     public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
+    public static final String INVALID_PASSWORD = "invalid.password";
     public static final String ACCOUNT_BLOCKED_EXCEPTION = "account.blocked.exception";
     public static final String ACCOUNT_NOT_FOUND_EXCEPTION = "account.not.found.exception";
     public static final String ACCOUNT_INACTIVE_EXCEPTION = "account.inactive.exception";
