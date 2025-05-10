@@ -255,6 +255,9 @@ public class AccountServiceImpl implements AccountService {
         if (!passwordEncoder.matches(oldPassword, account.getPasswordHash())) {
             throw new InvalidPasswordException();
         }
+        if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(newPassword, oldPasswordHash))) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
 
         // TODO: unikalnosc implementacja rozszerzenia
 
