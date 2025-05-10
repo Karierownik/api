@@ -68,4 +68,29 @@ public class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         assertTrue(passwordEncoder.matches(oldPassword, updated.getPasswordHash()));
     }
 
+    @Test
+    void shouldNotChangeOwnPassword_NewPasswordExistsInHistoryTest() {
+        String password = "ufocoreufocore";
+        String password2 = "ufocoreufocore2";
+
+        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordHash(passwordEncoder.encode(password));
+        mokAccountRepository.save(account);
+
+        accountService.changePassword(admin.getId(), password2);
+
+        AccountChangeSelfPasswordDTO accountChangePasswordByAdminDTO = new AccountChangeSelfPasswordDTO(password2, password);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(accountChangePasswordByAdminDTO)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
+
+        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        assertTrue(passwordEncoder.matches(password2, updatedUser.getPasswordHash()));
+    }
+
 }
