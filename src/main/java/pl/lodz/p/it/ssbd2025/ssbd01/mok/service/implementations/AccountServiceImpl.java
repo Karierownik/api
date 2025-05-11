@@ -255,13 +255,19 @@ public class AccountServiceImpl implements AccountService {
         if (!passwordEncoder.matches(oldPassword, account.getPasswordHash())) {
             throw new InvalidPasswordException();
         }
+
+        // Check if new password is the same as current password
+        if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        // Check if new password was used before
         if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(newPassword, oldPasswordHash))) {
             throw new PasswordHaveBeenUsedBeforeException();
         }
 
-        // TODO: unikalnosc implementacja rozszerzenia
-
         // Update password
+        account.getOldPasswordHashes().add(account.getPasswordHash());
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         mokAccountRepository.saveAndFlush(account);
     }
