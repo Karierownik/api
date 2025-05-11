@@ -364,5 +364,6 @@ public class AccountServiceImpl implements AccountService {
         account.setVerified(true);
         mokAccountRepository.saveAndFlush(account);
         tokenService.delete(token);
+        mailService.sendAccountActivatedMail(account.getEmail(), Locale.forLanguageTag(account.getLanguage()));
     }
 }

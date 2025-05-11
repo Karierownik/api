@@ -20,8 +20,8 @@ public interface MailTemplateService {
     String getPasswordChangeHtml(Locale locale, String login, String password);
     String getEmailUpdateHtml(Locale locale, String token);
     String getEmailRevokeHtml(Locale locale, String token);
+    String getAccountActivatedHtml(Locale locale);
     String getAccountEmailUpdatedInfoHtml(String newEmail, Locale locale);
     String getAdministratorLoginHtml(Locale locale, String ipAddress);
-
     String get2FAuthenticationCodeHtml(Locale locale, String code);
 }

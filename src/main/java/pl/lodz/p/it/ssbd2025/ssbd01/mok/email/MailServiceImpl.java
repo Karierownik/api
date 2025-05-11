@@ -23,126 +23,91 @@ public class MailServiceImpl implements MailService {
     private MailTemplateService mailTemplateService;
 
 
-    private void sendHtmlMessage(String to, String subject, String htmlBody) throws MessagingException {
+    private void sendHtmlMessage(String to, String subject, String htmlBody) {
         MimeMessage message = mailSender.createMimeMessage();
 
-        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-        helper.setTo(to);
-        helper.setSubject(subject);
-        helper.setFrom("noreply@team-1.proj-sum.it.p.lodz.pl");
-        helper.setText(htmlBody, true);
+        try {
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setFrom("noreply@team-1.proj-sum.it.p.lodz.pl");
+            helper.setText(htmlBody, true);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to create email message", e);
+        }
+
         mailSender.send(message);
     }
 
 
     @Override
-    public void sendPasswordResetMail(String to,Locale locale, String token) {
+    public void sendPasswordResetMail(String to, Locale locale, String token) {
         String subject = emailMessageSource.getMessage("reset.password.subject", null, locale);
         String htmlBody = mailTemplateService.getPasswordResetHtml(locale, token);
-        try {
-            sendHtmlMessage(to,subject,htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
-    public void sendAccountBlockedMail(String to,Locale locale, Account account) {
+    public void sendAccountBlockedMail(String to, Locale locale, Account account) {
         String subject = emailMessageSource.getMessage("account.blocked.subject", null, locale);
-        String htmlBody = mailTemplateService.getAccountBlockedHtml(locale,account.getLogin());
-        try {
-            sendHtmlMessage(to,subject,htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        String htmlBody = mailTemplateService.getAccountBlockedHtml(locale, account.getLogin());
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendAccountUnblockedMail(String to, Locale locale, Account account) {
         String subject = emailMessageSource.getMessage("account.unblocked.subject", null, locale);
-        String htmlBody = mailTemplateService.getAccountUnblockedHtml(locale,account.getLogin());
-        try {
-            sendHtmlMessage(to,subject,htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        String htmlBody = mailTemplateService.getAccountUnblockedHtml(locale, account.getLogin());
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendRoleAddToAccountMail(String to, Locale locale, String login, String roleName) {
         String subject = emailMessageSource.getMessage("role.added.subject", null, locale);
         String htmlBody = mailTemplateService.getRoleAddToAccountHtml(locale, login, roleName);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendRoleRemoveFromAccountMail(String to, Locale locale, String login, String roleName) {
         String subject = emailMessageSource.getMessage("role.removed.subject", null, locale);
         String htmlBody = mailTemplateService.getRoleRemoveFromAccountHtml(locale, login, roleName);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendAccountRemovedMail(String to, Locale locale, String login) {
         String subject = emailMessageSource.getMessage("account.removed.subject", null, locale);
         String htmlBody = mailTemplateService.getAccountRemovedHtml(locale, login);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendAccountTemporaryBlockedMail(String to, Locale locale, String login, LocalDateTime blockedTill) {
         String subject = emailMessageSource.getMessage("account.temporary.block.subject", null, locale);
-        String htmlBody = mailTemplateService.getAccountTemporaryBlockedHtml(locale,login,blockedTill);
-        try {
-            sendHtmlMessage(to,subject,htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        String htmlBody = mailTemplateService.getAccountTemporaryBlockedHtml(locale, login, blockedTill);
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendAccountTemporaryUnblockedMail(String to, Locale locale, String login) {
         String subject = emailMessageSource.getMessage("account.temporary.unblock.subject", null, locale);
-        String htmlBody = mailTemplateService.getAccountTemporaryUnblockedHtml(locale,login);
-        try {
-            sendHtmlMessage(to,subject,htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        String htmlBody = mailTemplateService.getAccountTemporaryUnblockedHtml(locale, login);
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendAccountCreatedVerificationMail(String to, Locale locale, String token) {
         String subject = emailMessageSource.getMessage("account.created.verification.subject", null, locale);
         String htmlBody = mailTemplateService.getAccountCreatedVerificationHtml(locale, token);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendAccountCreatedInfoMail(String to, Locale locale, String login, String password, String firstName, String lastName) {
         String subject = emailMessageSource.getMessage("account.created.info.subject", null, locale);
         String htmlBody = mailTemplateService.getAccountCreatedInfoHtml(locale, login, password, firstName, lastName);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
@@ -160,22 +125,21 @@ public class MailServiceImpl implements MailService {
     public void sendEmailUpdateMail(String to, Locale locale, String token) {
         String subject = emailMessageSource.getMessage("email.update.subject", null, locale);
         String htmlBody = mailTemplateService.getEmailUpdateHtml(locale, token);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void sendEmailRevokeMail(String to, Locale locale, String token) {
         String subject = emailMessageSource.getMessage("email.revoke.subject", null, locale);
         String htmlBody = mailTemplateService.getEmailRevokeHtml(locale, token);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
+    }
+
+    @Override
+    public void sendAccountActivatedMail(String to, Locale locale) {
+        String subject = emailMessageSource.getMessage("account.activated.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountActivatedHtml(locale);
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override

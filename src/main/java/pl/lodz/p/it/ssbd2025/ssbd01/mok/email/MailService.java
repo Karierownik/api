@@ -21,8 +21,8 @@ public interface MailService {
     void sendPasswordChangeMail(String to, Locale locale, String login, String password);
     void sendEmailUpdateMail(String to, Locale locale, String token);
     void sendEmailRevokeMail(String to, Locale locale, String token);
+    void sendAccountActivatedMail(String to, Locale locale);
     void sendAccountEmailUpdatedInfoMail(String toNewEmail, String toOldEmail, Locale locale);
     void sendAdministratorLoginMail(String to, Locale locale, String ipAddress);
-
     void send2FAuthenticationCodeMail(String to, Locale locale, String code);
 }
