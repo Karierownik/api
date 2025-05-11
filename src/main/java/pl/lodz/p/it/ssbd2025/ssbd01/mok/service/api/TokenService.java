@@ -5,6 +5,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -25,4 +26,8 @@ public interface TokenService {
     Token getValidTokenOfType(UUID id, TokenType type);
 
     void delete(Token token);
+
+    List<Token> findAllByAccountId(UUID accountId);
+
+    void deleteAll(List<Token> tokens);
 }

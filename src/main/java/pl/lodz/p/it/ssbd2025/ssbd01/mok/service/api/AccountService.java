@@ -49,4 +49,8 @@ public interface AccountService {
     Account removeRoleFromAccount(UUID id, RoleName roleName);
 
     void verifyEmail(UUID tokenUUID);
+
+    void removeUnverifiedAccounts(int unverifiedDeletionDays);
+
+    void removeExpiredTemporaryBlocks();
 }

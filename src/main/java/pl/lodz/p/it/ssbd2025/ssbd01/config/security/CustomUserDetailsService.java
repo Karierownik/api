@@ -24,7 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
         Account foundAccount = accountRepository.findByLogin(login).orElseThrow(InvalidEmailOrPasswordException::new);
         return org.springframework.security.core.userdetails.User.builder()
-                .username(foundAccount.getEmail())
+                .username(foundAccount.getLogin())
                 .disabled(!foundAccount.isVerified())
                 .password(foundAccount.getPasswordHash())
                 .accountLocked(!foundAccount.isActive())

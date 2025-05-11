@@ -7,17 +7,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +32,9 @@ import java.time.LocalDateTime;
 public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
-    private final MOKAccountRepository accountRepository;
+    private final MailService mailService;
+    private final MOKAccountRepository mokAccountRepository;
+    private final MOKLoginAttemptRepository mokLoginAttemptRepository;
     private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -43,7 +51,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         } catch (AccountNotFoundException | BadCredentialsException e) {
             throw new InvalidEmailOrPasswordException();
         }
-        return accountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -52,7 +60,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (authCode == null || authCode.isBlank()) {
             throw new Invalid2faCodeException();
         }
-        Account account = accountRepository.findByLogin(username).orElseThrow(AccountNotFoundException::new);
+        Account account = mokAccountRepository.findByLogin(username).orElseThrow(AccountNotFoundException::new);
         Token token = tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH)
                 .orElseThrow(TokenNotFoundException::new);
         if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
@@ -65,5 +73,44 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         return account;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void saveSuccessfulLoginAttempt(String login, int loginAttemptLimit, String clientIP) {
+        Optional<Account> optionalAccount = mokAccountRepository.findByLogin(login);
+        optionalAccount.ifPresent(
+                account -> saveNewLoginAttempt(
+                        account,
+                        true,
+                        loginAttemptLimit,
+                        clientIP
+                ));
+    }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void saveFailedLoginAttempt(String login, int loginAttemptLimit, int loginAttemptBlockHours, String clientIP) {
+        Optional<Account> optionalAccount = mokAccountRepository.findByLogin(login);
+        if (optionalAccount.isEmpty()) {
+            return;
+        }
+        Account account = optionalAccount.get();
+        saveNewLoginAttempt(account, false, loginAttemptLimit, clientIP);
+        long failedLoginAttempts = mokLoginAttemptRepository.findLoginAttemptsByAccount_Login(
+                account.getLogin()).stream().filter(Predicate.not(LoginAttempt::isSuccess)).count();
+        if(failedLoginAttempts >= loginAttemptLimit) {
+            account.setBlockedTill(LocalDateTime.now().plusHours(loginAttemptBlockHours));
+            mokAccountRepository.saveAndFlush(account);
+            Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+            mailService.sendAccountTemporaryBlockedMail(account.getEmail(), accountLang, account.getLogin(), account.getBlockedTill());
+        }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
+    public void saveNewLoginAttempt(Account account, Boolean isSuccess, int loginAttemptLimit, String clientIP) {
+        int attemptsCount = mokLoginAttemptRepository.countAllByAccount_Login(account.getLogin());
+        if (attemptsCount >= loginAttemptLimit) {
+            mokLoginAttemptRepository.deleteAll();
+        }
+        mokLoginAttemptRepository.saveAndFlush(new LoginAttempt(account, LocalDateTime.now(), clientIP, isSuccess));
+    }
 }
