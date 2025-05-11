@@ -22,6 +22,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPLocationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.ProfileService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
 import java.util.Set;
 import java.util.UUID;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@OptimisticLockHandling
 @Transactional(propagation = Propagation.REQUIRED, transactionManager = "moopTransactionManager")
 public class ProfileServiceImpl implements ProfileService {
 

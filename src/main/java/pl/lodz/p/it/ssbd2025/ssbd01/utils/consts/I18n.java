@@ -7,7 +7,6 @@ public class I18n {
     }
 
     /* auth exceptions*/
-
     public static final String AUTH_TOKEN_EXPIRED_EXCEPTION = "auth.token.expired.exception";
     public static final String REFRESH_TOKEN_NOT_FOUND = "refresh.token.not.found";
     public static final String ACCESS_DENIED_EXCEPTION = "access.denied.exception";
@@ -15,6 +14,7 @@ public class I18n {
     /* general exceptions */
     public static final String INVALID_BASE64UUID_STRING_EXCEPTION = "invalid.base64uuid.string.exception";
     public static final String PRECONDITION_FAILED_EXCEPTION = "exception.precondition.failed";
+    public static final String OPTIMISTIC_LOCK_EXCEPTION = "optimistic.lock.exception";
 
     /* mok exceptions*/
     public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
