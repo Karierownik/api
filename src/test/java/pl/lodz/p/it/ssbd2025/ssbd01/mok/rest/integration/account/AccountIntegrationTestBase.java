@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
@@ -43,16 +44,18 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     MOKAccountRepository mokAccountRepository;
     @Autowired
     private RoleRepository roleRepository;
+    @Autowired
+    private MOKLoginAttemptRepository mokLoginAttemptRepository;
 
     @MockitoBean
     protected MailService mailService;
-
 
     @Transactional(transactionManager = "adminTransactionManager", propagation = Propagation.REQUIRES_NEW)
     @BeforeEach
     void setup() {
         RestAssured.port = port;
         tokenRepository.deleteAll();
+        mokLoginAttemptRepository.deleteAllInBatch();
         mokAccountRepository.deleteAllInBatch();
         admin.setActive(true);
         admin.setVerified(true);

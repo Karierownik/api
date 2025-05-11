@@ -27,6 +27,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -362,5 +363,30 @@ public class AccountServiceImpl implements AccountService {
         mokAccountRepository.saveAndFlush(account);
         tokenService.delete(token);
         mailService.sendAccountActivatedMail(account.getEmail(), Locale.forLanguageTag(account.getLanguage()));
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    public void removeUnverifiedAccounts(int unverifiedDeletionDays) {
+        List<Account> unverifiedAccounts = mokAccountRepository.findAllByVerified(false);
+        for (Account account : unverifiedAccounts) {
+            if (Duration.between(account.getCreatedAt(), LocalDateTime.now()).toHours() >= unverifiedDeletionDays) {
+                Locale lang = Locale.forLanguageTag(account.getLanguage());
+                mailService.sendAccountRemovedMail(account.getEmail(), lang, account.getLogin());
+                List<Token> tokens = tokenService.findAllByAccountId(account.getId());
+                tokenService.deleteAll(tokens);
+                mokAccountRepository.delete(account);
+            }
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    public void removeExpiredTemporaryBlocks() {
+        List<Account> accounts = mokAccountRepository.findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime.now());
+        for (Account account : accounts) {
+            account.setBlockedTill(null);
+            mokAccountRepository.saveAndFlush(account);
+            Locale lang = Locale.forLanguageTag(account.getLanguage());
+            mailService.sendAccountTemporaryUnblockedMail(account.getEmail(), lang, account.getLogin());
+        }
     }
 }

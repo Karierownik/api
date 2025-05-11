@@ -20,6 +20,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -131,5 +132,15 @@ public class TokenServiceImpl implements TokenService {
         tokenRepository.delete(token);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
+    @Override
+    public List<Token> findAllByAccountId(UUID accountId) {
+        return tokenRepository.findAllByAccount_Id(accountId);
+    }
 
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
+    @Override
+    public void deleteAll(List<Token> tokens) {
+        tokenRepository.deleteAll(tokens);
+    }
 }
