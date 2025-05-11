@@ -14,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.InvalidPasswordException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenAlreadyUsedException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountRoleNotFoundException;
@@ -111,28 +112,22 @@ public class AccountServiceImpl implements AccountService {
                 .orElseThrow(AccountNotFoundException::new);
 
         if (!account.equalsVersion(updatedFields)) {
-            /* TODO: throw new OptimisticLockException();
-                     or even better Kamil`s implementation of it */
+            throw new AppOptimisticLockException();
         }
-
         AccountMapper.INSTANCE.updateAccount(updatedFields, account);
-
         return mokAccountRepository.saveAndFlush(account);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public Account updateAccountData(UUID id, Account updatedFields) {
-        Account account = mokAccountRepository.findById(id).orElseThrow(() -> new RuntimeException("Account not found"));
-        if (updatedFields.getFirstName() != null) {
-            account.setFirstName(updatedFields.getFirstName());
-        }
-        if (updatedFields.getLastName() != null) {
-            account.setLastName(updatedFields.getLastName());
-        }
+        Account account = mokAccountRepository.findById(id)
+                .orElseThrow(AccountNotFoundException::new);
 
-        // AccountMapper.INSTANCE.updateAccount(updatedFields, account);
-
+        if (!account.equalsVersion(updatedFields)) {
+            throw new AppOptimisticLockException();
+        }
+        AccountMapper.INSTANCE.updateAccount(updatedFields, account);
         return mokAccountRepository.saveAndFlush(account);
     }
 
