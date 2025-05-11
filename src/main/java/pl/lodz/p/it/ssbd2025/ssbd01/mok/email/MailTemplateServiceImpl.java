@@ -118,7 +118,8 @@ public class MailTemplateServiceImpl implements MailTemplateService {
 
     @Override
     public String getAccountActivatedHtml(Locale locale) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        Map<String, Object> templateModel = new HashMap<>();
+        return getHtmlBodyFromTemplate(templateModel, "account-activated.html", locale);
     }
     
     @Override
