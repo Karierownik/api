@@ -18,6 +18,7 @@ import java.util.UUID;
 
 @MappedSuperclass
 @Getter
+@Setter
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
@@ -26,6 +27,7 @@ public abstract class AbstractEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Setter(AccessLevel.NONE)
     @Column(name = DatabaseConsts.ID, updatable = false)
     private UUID id;
 

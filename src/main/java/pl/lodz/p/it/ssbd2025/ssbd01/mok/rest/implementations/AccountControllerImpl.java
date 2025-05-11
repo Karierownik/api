@@ -185,13 +185,11 @@ public class AccountControllerImpl implements AccountController {
         if (!etag.equals(ifMatch.replace("\"", ""))) {
             throw new PreconditionFailedException();
         }
-
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
-        Account accountToUpdate = AccountMapper.INSTANCE.toAccount(accountUpdateSelfInfoDTO);
-        Account user = accountService.updateAccountData(login, accountToUpdate);
+        Account account = AccountMapper.INSTANCE.toAccount(accountUpdateSelfInfoDTO);
+        Account updatedAccount = accountService.updateAccountData(login, account);
 
-        AccountOutputSelfDTO accountOutputSelfDTO = AccountMapper.INSTANCE.toAccountOutputSelfDTO(user);
-        return ResponseEntity.ok().eTag(accountOutputSelfDTO.obtainEtag()).body(accountOutputSelfDTO);
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputSelfDTO(updatedAccount));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN')")
@@ -202,7 +200,6 @@ public class AccountControllerImpl implements AccountController {
         if (!etag.equals(ifMatch.replace("\"", ""))) {
             throw new PreconditionFailedException();
         }
-
         Account account = AccountMapper.INSTANCE.toAccount(accountUpdateInfoDTO);
         Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.id(), account);
 
