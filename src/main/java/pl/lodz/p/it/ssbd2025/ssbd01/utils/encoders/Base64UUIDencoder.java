@@ -16,9 +16,8 @@ public abstract class Base64UUIDencoder {
     }
 
     public static UUID decode(String encodedUUID) {
-        byte[] decodedToken = Base64.getUrlDecoder().decode(encodedUUID.getBytes(StandardCharsets.UTF_8));
-
         try {
+            byte[] decodedToken = Base64.getUrlDecoder().decode(encodedUUID.getBytes(StandardCharsets.UTF_8));
             return UUID.fromString(new String(decodedToken));
         } catch (IllegalArgumentException e) {
             throw new InvalidBase64UUIDStringException();
