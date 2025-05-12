@@ -9,14 +9,11 @@ import org.springframework.security.authentication.event.AbstractAuthenticationF
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 
 @Component
-@Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "mokTransactionManager")
 @RequiredArgsConstructor
 public class LoginAttemptEventListener {
     private final AuthenticationService authenticationService;
