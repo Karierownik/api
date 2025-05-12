@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api;
 
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 
 import java.util.List;
@@ -53,4 +54,6 @@ public interface AccountService {
     void removeUnverifiedAccounts(int unverifiedDeletionDays);
 
     void removeExpiredTemporaryBlocks();
+
+    List<LoginAttempt> getLoginAttemptsByAccountId(UUID id);
 }

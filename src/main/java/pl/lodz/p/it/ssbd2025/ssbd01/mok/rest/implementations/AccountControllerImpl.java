@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
@@ -17,6 +18,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LoginAttemptMapper;
 
 import java.net.URI;
 import java.util.List;
@@ -72,6 +74,21 @@ public class AccountControllerImpl implements AccountController {
         Account user = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         AccountOutputSelfDTO accountOutputSelfDTO = AccountMapper.INSTANCE.toAccountOutputSelfDTO(user);
         return ResponseEntity.ok().eTag(accountOutputSelfDTO.obtainEtag()).body(accountOutputSelfDTO);
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<List<LoginAttemptDTO>> findSelfLoginAttempts() {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        Account user = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        List<LoginAttempt> loginAttempts = accountService.getLoginAttemptsByAccountId(user.getId());
+        return ResponseEntity.ok(LoginAttemptMapper.INSTANCE.mapToDTO(loginAttempts));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @Override
+    public ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(UUID id) {
+        return ResponseEntity.ok(LoginAttemptMapper.INSTANCE.mapToDTO(accountService.getLoginAttemptsByAccountId(id)));
     }
 
     @PreAuthorize("isAuthenticated()")
