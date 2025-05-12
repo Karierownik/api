@@ -37,6 +37,12 @@ public interface AccountController {
     @GetMapping(path = "/self",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputSelfDTO> findSelf();
 
+    @GetMapping(path = "/self/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<LoginAttemptDTO>> findSelfLoginAttempts();
+
+    @GetMapping(path = "/{id}/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(@PathVariable UUID id);
+
     /* update methods */
     @PatchMapping(path = "/self", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,

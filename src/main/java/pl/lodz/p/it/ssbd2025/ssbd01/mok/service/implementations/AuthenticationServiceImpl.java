@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -76,14 +78,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void saveSuccessfulLoginAttempt(String login, int loginAttemptLimit, String clientIP) {
-        Optional<Account> optionalAccount = mokAccountRepository.findByLogin(login);
-        optionalAccount.ifPresent(
-                account -> saveNewLoginAttempt(
-                        account,
-                        true,
-                        loginAttemptLimit,
-                        clientIP
-                ));
+        mokAccountRepository.findByLogin(login).ifPresent(account -> saveNewLoginAttempt(account, true, clientIP));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -94,11 +89,16 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             return;
         }
         Account account = optionalAccount.get();
-        saveNewLoginAttempt(account, false, loginAttemptLimit, clientIP);
-        long failedLoginAttempts = mokLoginAttemptRepository.findLoginAttemptsByAccount_Login(
-                account.getLogin()).stream().filter(Predicate.not(LoginAttempt::isSuccess)).count();
-        if(failedLoginAttempts >= loginAttemptLimit) {
+        saveNewLoginAttempt(account, false, clientIP);
+        List<LoginAttempt> lastLoginAttempts;
+        if (account.getLastBlocked() != null) {
+            lastLoginAttempts = mokLoginAttemptRepository.findLoginAttemptsByAccount_LoginAndTimeAfterOrderByTimeDesc(account.getLogin(), account.getLastBlocked(), Limit.of(loginAttemptLimit));
+        } else {
+            lastLoginAttempts = mokLoginAttemptRepository.findLoginAttemptsByAccount_LoginOrderByTimeDesc(account.getLogin(), Limit.of(loginAttemptLimit));
+        }
+        if (lastLoginAttempts.stream().filter(Predicate.not(LoginAttempt::isSuccess)).count() == loginAttemptLimit) {
             account.setBlockedTill(LocalDateTime.now().plusHours(loginAttemptBlockHours));
+            account.setLastBlocked(LocalDateTime.now());
             mokAccountRepository.saveAndFlush(account);
             Locale accountLang = Locale.forLanguageTag(account.getLanguage());
             mailService.sendAccountTemporaryBlockedMail(account.getEmail(), accountLang, account.getLogin(), account.getBlockedTill());
@@ -106,11 +106,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
-    public void saveNewLoginAttempt(Account account, Boolean isSuccess, int loginAttemptLimit, String clientIP) {
-        int attemptsCount = mokLoginAttemptRepository.countAllByAccount_Login(account.getLogin());
-        if (attemptsCount >= loginAttemptLimit) {
-            mokLoginAttemptRepository.deleteAll();
-        }
+    public void saveNewLoginAttempt(Account account, Boolean isSuccess, String clientIP) {
         mokLoginAttemptRepository.saveAndFlush(new LoginAttempt(account, LocalDateTime.now(), clientIP, isSuccess));
     }
 }
