@@ -36,6 +36,7 @@ public class EmailConfig {
     public ResourceBundleMessageSource emailMessageSource() {
         ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
         messageSource.setBasename("mail.internationalization.messages");
+        messageSource.setDefaultEncoding("UTF-8");
         return messageSource;
     }
 }
