@@ -179,6 +179,21 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<Void> enable2fa() {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        accountService.updateTwoFactorAuthentication(login, true);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<Void> disable2fa() {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        accountService.updateTwoFactorAuthentication(login, false);
+        return ResponseEntity.noContent().build();
+    }
 
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override

@@ -73,6 +73,12 @@ public interface AccountController {
     @PostMapping(path = "/verify-email", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> verifyEmail(@RequestParam(value = "tokenId", required = true) String tokenId);
 
+    @PostMapping(path = "self/enable-2fa", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> enable2fa();
+
+    @PostMapping(path = "self/disable-2fa", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> disable2fa();
+
     /* delete methods */
     @DeleteMapping(path = "/{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> unblockAccount(@PathVariable UUID id);

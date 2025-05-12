@@ -305,6 +305,14 @@ public class AccountServiceImpl implements AccountService {
         mailService.sendAccountUnblockedMail(account.getEmail(), accountLang, account);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void updateTwoFactorAuthentication(String login, boolean twoFactorAuthentication) {
+        Account account = mokAccountRepository.findByLogin(login)
+                .orElseThrow(AccountNotFoundException::new);
+        account.setTwoFactorEnabled(twoFactorAuthentication);
+        mokAccountRepository.saveAndFlush(account);
+    }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
