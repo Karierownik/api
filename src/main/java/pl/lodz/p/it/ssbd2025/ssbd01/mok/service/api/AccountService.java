@@ -44,6 +44,8 @@ public interface AccountService {
 
     void unblockAccount(UUID id);
 
+    void updateTwoFactorAuthentication(String login, boolean twoFactorAuthentication);
+
     Account addRoleToAccount(UUID id, RoleName roleName);
 
     Account removeRoleFromAccount(UUID id, RoleName roleName);
