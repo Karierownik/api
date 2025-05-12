@@ -30,7 +30,7 @@ public class MailServiceImpl implements MailService {
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setFrom("noreply@team-1.proj-sum.it.p.lodz.pl");
+            helper.setFrom("karierownik01@gmail.com");
             helper.setText(htmlBody, true);
         } catch (MessagingException e) {
             throw new RuntimeException("Failed to create email message", e);
