@@ -17,7 +17,7 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 public interface AccountController {
 
     /* create methods */
-    @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> createCandidateAccount(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language, // nagłówek dołączany domyślnie przez przeglądarkę
                                                 @RequestBody @Valid AccountCreateCandidateDTO accountCreateCandidateDTO);
 
@@ -31,10 +31,10 @@ public interface AccountController {
                                                    @RequestParam(value = "role", required = false) RoleName roleName);
 
 
-    @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> findById(@PathVariable UUID id);
 
-    @GetMapping(path = "/self",produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "self", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputSelfDTO> findSelf();
 
     @GetMapping(path = "/self/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -44,7 +44,7 @@ public interface AccountController {
     ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(@PathVariable UUID id);
 
     /* update methods */
-    @PatchMapping(path = "/self", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(path = "self", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
                                                            @RequestBody @Valid AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO);
 
@@ -52,43 +52,43 @@ public interface AccountController {
     ResponseEntity<AccountOutputDTO> updateAnyAccountData(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
                                                           @RequestBody @Valid AccountUpdateInfoDTO accountUpdateInfoDTO);
 
-    @PostMapping(path = "/request-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "self/request-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> requestEmailUpdate(@RequestBody @Valid AccountUpdateEmailDTO accountUpdateEmailDTO);
 
-    @PatchMapping(path = "/update-email", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(path = "update-email", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> updateEmail(@RequestParam(value = "tokenId", required = true) String tokenId);
 
-    @PatchMapping(path = "/revoke-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(path = "revoke-email-update", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> revokeEmailUpdate(@RequestParam(value = "tokenId", required = true) String tokenId);
 
-    @PatchMapping(path = "/{id}/update-email", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(path = "{id}/update-email", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> updateEmailByAdmin(@PathVariable UUID id, @RequestBody @Valid AccountUpdateEmailDTO accountUpdateEmailDTO);
 
-    @PostMapping(path = "/{login}/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "{login}/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> requestPasswordReset(@PathVariable String login);
 
-    @PutMapping(path = "/{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(path = "{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> blockAccount(@PathVariable UUID id);
 
-    @PostMapping(path = "/verify-email", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "verify-email", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> verifyEmail(@RequestParam(value = "tokenId", required = true) String tokenId);
 
     /* delete methods */
-    @DeleteMapping(path = "/{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(path = "{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> unblockAccount(@PathVariable UUID id);
 
-    @PostMapping(path = "/reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> resetPassword(@RequestBody @Valid AccountUpdatePasswordDTO accountUpdatePasswordDTO);
 
-    @PostMapping(path = "/{id}/change-password", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "{id}/change-password", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> changePassword(@PathVariable UUID id, @RequestBody @Valid AccountChangePasswordByAdminDTO accountUpdatePasswordDTO);
 
-    @PostMapping(path = "/self/change-password", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "self/change-password", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> changeSelfPassword(@RequestBody @Valid AccountChangeSelfPasswordDTO accountChangeSelfPasswordDTO);
 
-    @PostMapping(path = "/{id}/add-role", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "{id}/add-role", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> addRoleToAccount(@PathVariable UUID id, @RequestParam RoleName roleName);
 
-    @PostMapping(path = "/{id}/remove-role", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "{id}/remove-role", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> removeRoleFromAccount(@PathVariable UUID id, @RequestParam RoleName roleName);
 }

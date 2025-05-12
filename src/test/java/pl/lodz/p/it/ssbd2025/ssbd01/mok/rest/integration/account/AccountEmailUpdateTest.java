@@ -31,7 +31,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .contentType(ContentType.JSON)
                 .body(accountUpdateEmailDTO)
-                .post(BASE_URI + "/request-email-update")
+                .post(BASE_URI + "/self/request-email-update")
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
@@ -46,7 +46,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .contentType(ContentType.JSON)
                 .body(accountUpdateEmailDTO)
-                .post(BASE_URI + "/request-email-update")
+                .post(BASE_URI + "/self/request-email-update")
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value()); // EmailAlreadyExistsException -> 409
     }
