@@ -1,11 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.config.database;
 
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateProperties;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateSettings;
 import org.springframework.boot.autoconfigure.orm.jpa.JpaProperties;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,18 +24,6 @@ import java.util.Objects;
 )
 public class MOOPDBConfig {
 
-    @Bean
-    @ConfigurationProperties("spring.datasource.moop")
-    public DataSourceProperties moopDataSourceProperties() {
-        return new DataSourceProperties();
-    }
-
-    @Bean(name = "moopDataSource")
-    public DataSource moopDataSource() {
-        return moopDataSourceProperties()
-                .initializeDataSourceBuilder()
-                .build();
-    }
 
     @Bean(name="moopEntityManagerFactory")
     public LocalContainerEntityManagerFactoryBean moopEntityManagerFactory(

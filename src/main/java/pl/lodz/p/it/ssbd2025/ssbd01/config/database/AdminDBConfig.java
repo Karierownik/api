@@ -2,11 +2,9 @@ package pl.lodz.p.it.ssbd2025.ssbd01.config.database;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateProperties;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateSettings;
 import org.springframework.boot.autoconfigure.orm.jpa.JpaProperties;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,20 +27,6 @@ public class AdminDBConfig {
 
     @Value("${spring.jpa.hibernate.admin.ddl-auto}")
     private String hibernateDdlAuto;
-
-    @Bean
-    @ConfigurationProperties("spring.datasource.admin")
-    public DataSourceProperties dataSourceProperties() {
-        return new DataSourceProperties();
-    }
-
-    @Bean
-    @Primary
-    public DataSource adminDataSource() {
-        return dataSourceProperties()
-                .initializeDataSourceBuilder()
-                .build();
-    }
 
     @Bean(name = "adminEntityManagerFactory")
     @Primary
