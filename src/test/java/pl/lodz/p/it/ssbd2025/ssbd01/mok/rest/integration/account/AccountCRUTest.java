@@ -60,7 +60,6 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, testLastName);
         RestAssured.given()
                 .contentType(ContentType.JSON)
-                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .header("Accept-Language", "en")
                 .body(accountCreateCandidateDTO)
                 .post(BASE_URI + "/register")
@@ -74,6 +73,56 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
         assertTrue(roleNames.contains(RoleName.CANDIDATE));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccountWithExistingEmailTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(
+                testLogin, testPassword, testEmail, testFirstName, testLastName
+        );
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.CREATED.value());
+
+        AccountCreateCandidateDTO duplicateEmailDTO = new AccountCreateCandidateDTO(
+                "anotherLogin", "anotherPassword", testEmail, "AnotherFirstName", "AnotherLastName"
+        );
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(duplicateEmailDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccountWithExistingLoginTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(
+                testLogin, testPassword, testEmail, testFirstName, testLastName
+        );
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.CREATED.value());
+
+        AccountCreateCandidateDTO duplicateLoginDTO = new AccountCreateCandidateDTO(
+                testLogin, "anotherPassword", "anotherEmail@example.com", "AnotherFirstName", "AnotherLastName"
+        );
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(duplicateLoginDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
     }
 
     @Test
