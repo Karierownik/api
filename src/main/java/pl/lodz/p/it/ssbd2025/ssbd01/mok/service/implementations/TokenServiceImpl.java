@@ -99,6 +99,9 @@ public class TokenServiceImpl implements TokenService {
 
     @Override
     public void createTwoFactorAuthToken(Account account, String authCode) {
+        tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH)
+                .ifPresent(tokenRepository::delete);
+
         Token token = new Token(
                 TokenType.TWO_FACTOR_AUTH,
                 account,
