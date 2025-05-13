@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.LoginTokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.RefreshTokenNotFound;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenInvalidException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
@@ -94,6 +95,10 @@ public class AuthenticationControllerImpl implements AuthenticationController {
 
     @Override
     public ResponseEntity<Void> authenticateTwoFactor(String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
+        if (loginCookie==null) {
+            throw new LoginTokenNotFoundException();
+        }
+
         if (!authProvider.validateToken(loginCookie)) throw new TokenInvalidException();
         String login = authProvider.extractLogin(loginCookie);
 

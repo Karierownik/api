@@ -30,7 +30,7 @@ public interface AuthenticationController {
                                 HttpServletResponse response);
 
     @PostMapping(value = "two-factor", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> authenticateTwoFactor(@CookieValue(name = AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME) String loginCookie,
+    ResponseEntity<Void> authenticateTwoFactor(@CookieValue(name = AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME, required = false) String loginCookie,
                                                @RequestBody @Valid TwoFactorCodeDTO twoFactorCode,
                                                HttpServletResponse response);
 }

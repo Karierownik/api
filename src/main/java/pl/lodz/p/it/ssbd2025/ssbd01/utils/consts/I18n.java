@@ -10,6 +10,7 @@ public class I18n {
     public static final String AUTH_TOKEN_EXPIRED_EXCEPTION = "auth.token.expired.exception";
     public static final String REFRESH_TOKEN_NOT_FOUND = "refresh.token.not.found";
     public static final String ACCESS_DENIED_EXCEPTION = "access.denied.exception";
+    public static final String LOGIN_TOKEN_NOT_FOUND_EXCEPTION = "login.token.not.found.exception";
 
     /* general exceptions */
     public static final String INVALID_BASE64UUID_STRING_EXCEPTION = "invalid.base64uuid.string.exception";
