@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
@@ -11,13 +13,22 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-@AllArgsConstructor
+
 @Service
 public class MailTemplateServiceImpl implements MailTemplateService {
 
-    private ResourceBundleMessageSource emailMessageSource;
+    @Value("${frontend.server.url}")
+    public void setFrontendUrl(String frontendUrl) {
+        this.frontendUrl = frontendUrl;
+    }
+    private String frontendUrl;
 
-    private SpringTemplateEngine thymeleafTemplateEngine;
+    private final SpringTemplateEngine thymeleafTemplateEngine;
+
+    @Autowired
+    public MailTemplateServiceImpl(SpringTemplateEngine thymeleafTemplateEngine) {
+        this.thymeleafTemplateEngine = thymeleafTemplateEngine;
+    }
 
     private String getHtmlBodyFromTemplate(Map<String, Object> model, String templateName, Locale locale) {
         Context thymeleafContext = new Context();
@@ -29,7 +40,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @Override
     public String getPasswordResetHtml(Locale locale, String token) {
         Map<String, Object> templateModel = new HashMap<>();
-        templateModel.put("resetUrl", "https://team-1.proj-sum.it.p.lodz.pl/reset-password?token=" + token);
+        templateModel.put("resetUrl", frontendUrl+"/password/update?tokenId=" + token);
         return getHtmlBodyFromTemplate(templateModel,"reset-password.html",locale);
     }
 
@@ -88,7 +99,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @Override
     public String getAccountCreatedVerificationHtml(Locale locale, String token) {
         Map<String, Object> templateModel = new HashMap<>();
-        templateModel.put("verificationUrl", "https://team-1.proj-sum.it.p.lodz.pl/verify-email?tokenId=" + token);
+        templateModel.put("verificationUrl", frontendUrl+"/account/verify?tokenId=" + token);
         return getHtmlBodyFromTemplate(templateModel, "account-created-verification.html", locale);
     }
 
@@ -105,14 +116,14 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @Override
     public String getEmailUpdateHtml(Locale locale, String token) {
         Map<String, Object> templateModel = new HashMap<>();
-        templateModel.put("emailUpdateUrl", "https://team-1.proj-sum.it.p.lodz.pl/update-email?tokenId=" + token);
+        templateModel.put("emailUpdateUrl", frontendUrl+"/email/confirm?tokenId=" + token);
         return getHtmlBodyFromTemplate(templateModel, "email-update.html", locale);
     }
 
     @Override
     public String getEmailRevokeHtml(Locale locale, String token) {
         Map<String, Object> templateModel = new HashMap<>();
-        templateModel.put("emailRevokeUrl", "https://team-1.proj-sum.it.p.lodz.pl/revoke-email-update?tokenId=" + token);
+        templateModel.put("emailRevokeUrl", frontendUrl+"/email/revoke?tokenId=" + token);
         return getHtmlBodyFromTemplate(templateModel, "email-revoke.html", locale);
     }
 
@@ -134,7 +145,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("login", login);
         templateModel.put("password", password);
-        templateModel.put("loginUrl", "https://team-1.proj-sum.it.p.lodz.pl/login");
+        templateModel.put("loginUrl", frontendUrl+"/login");
         return getHtmlBodyFromTemplate(templateModel, "password-change.html", locale);
     }
 
