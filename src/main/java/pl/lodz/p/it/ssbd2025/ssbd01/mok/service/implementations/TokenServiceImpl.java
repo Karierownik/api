@@ -99,20 +99,12 @@ public class TokenServiceImpl implements TokenService {
 
     @Override
     public void createTwoFactorAuthToken(Account account, String authCode) {
-        tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH)
-                .ifPresent(tokenRepository::delete);
+        tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH).ifPresent(tokenRepository::delete);
 
-        Token token = new Token(
-                TokenType.TWO_FACTOR_AUTH,
-                account,
-                LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES)
-        );        token.setContent(passwordEncoder.encode(authCode));
+        Token token = new Token(TokenType.TWO_FACTOR_AUTH, account, LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(authCode));
         tokenRepository.save(token);
-        mailService.send2FAuthenticationCodeMail(
-                account.getEmail(),
-                Locale.forLanguageTag(account.getLanguage()),
-                authCode
-        );
+        mailService.send2FAuthenticationCodeMail(account.getEmail(), Locale.forLanguageTag(account.getLanguage()), authCode);
     }
 
     @Override

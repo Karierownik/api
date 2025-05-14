@@ -13,7 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundExcep
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
+class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
 
     @Autowired
     PasswordEncoder passwordEncoder;
@@ -25,7 +25,7 @@ public class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
 
         Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
-        mokAccountRepository.save(account);
+        testService.saveAndFlush(account);
 
 
         AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
@@ -50,7 +50,7 @@ public class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
 
         Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
-        mokAccountRepository.save(account);
+        testService.saveAndFlush(account);
 
         AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(wrongOldPassword, newPassword);
 
@@ -75,7 +75,7 @@ public class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
 
         Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         account.setPasswordHash(passwordEncoder.encode(password));
-        mokAccountRepository.save(account);
+        testService.saveAndFlush(account);
 
         accountService.changePassword(admin.getId(), password2);
 

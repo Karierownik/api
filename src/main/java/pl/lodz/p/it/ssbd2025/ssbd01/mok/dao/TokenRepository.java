@@ -1,6 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.dao;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.Repository;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 
@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface TokenRepository extends JpaRepository<Token, UUID> {
+public interface TokenRepository extends Repository<Token, UUID> {
 
     List<Token> findAllByAccount_Id(UUID accountId);
 
@@ -16,4 +16,17 @@ public interface TokenRepository extends JpaRepository<Token, UUID> {
 
     Optional<Token> findByAccount_IdAndTokenType(UUID accountId, TokenType tokenType);
 
+    void delete(Token token);
+
+    void deleteAllInBatch();
+
+    Token saveAndFlush(Token token);
+
+    Token save(Token token);
+
+    void deleteById(UUID id);
+
+    Optional<Token> findById(UUID tokenId);
+
+    void deleteAll(Iterable<Token> tokens);
 }

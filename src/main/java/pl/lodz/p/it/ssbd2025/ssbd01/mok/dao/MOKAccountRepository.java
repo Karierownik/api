@@ -1,6 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.dao;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "mokTransactionManager")
-public interface MOKAccountRepository extends JpaRepository<Account, UUID> {
+public interface MOKAccountRepository extends Repository<Account, UUID> {
     Optional<Account> findByLogin(String login);
 
     Optional<Account> findByEmail(String email);
@@ -26,4 +26,16 @@ public interface MOKAccountRepository extends JpaRepository<Account, UUID> {
     List<Account> findAllByVerified(boolean verified);
 
     List<Account> findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime now);
+
+    Account saveAndFlush(Account account);
+
+    List<Account> findAll();
+
+    Optional<Account> findById(UUID id);
+
+    void save(Account account);
+
+    void delete(Account account);
+
+    void deleteAllInBatch();
 }

@@ -6,22 +6,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.PostgresContainer;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations.TestServiceImpl;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 abstract class AccountIntegrationTestBase extends PostgresContainer {
 
     protected static final String BASE_URI = "/api/accounts";
@@ -39,32 +36,23 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     @Autowired
     protected AccountService accountService;
     @Autowired
-    protected TokenRepository tokenRepository;
-    @Autowired
-    MOKAccountRepository mokAccountRepository;
-    @Autowired
-    private RoleRepository roleRepository;
-    @Autowired
-    private MOKLoginAttemptRepository mokLoginAttemptRepository;
+    protected TestServiceImpl testService;
+
 
     @MockitoBean
     protected MailService mailService;
 
-    @Transactional(transactionManager = "adminTransactionManager", propagation = Propagation.REQUIRES_NEW)
     @BeforeEach
     void setup() {
         RestAssured.port = port;
-        tokenRepository.deleteAll();
-        mokLoginAttemptRepository.deleteAllInBatch();
-        mokAccountRepository.deleteAllInBatch();
+        testService.deleteAllInBatch();
         admin.setActive(true);
         admin.setVerified(true);
         admin.setBlockedTill(null);
-        admin = mokAccountRepository.saveAndFlush(admin);
-        Role role = roleRepository.findByRoleName(RoleName.ADMIN)
-                .orElseGet(() -> roleRepository.saveAndFlush(new Role(RoleName.ADMIN)));
+        admin = testService.saveAndFlush(admin);
+        Role role = testService.findByRoleName(RoleName.ADMIN);
         admin.getRoles().add(role);
-        admin = mokAccountRepository.saveAndFlush(admin);
+        admin = testService.saveAndFlush(admin);
         adminAuthCookie = authProvider.createAuthCookie(admin);
     }
 }

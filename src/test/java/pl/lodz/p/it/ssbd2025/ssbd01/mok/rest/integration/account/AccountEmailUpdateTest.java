@@ -57,7 +57,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
         String newEmail = "another.email@example.com";
 
         Token token = new Token(newEmail, TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusMinutes(10));
-        Token createdToken = tokenRepository.saveAndFlush(token);
+        Token createdToken = testService.saveAndFlush(token);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -72,24 +72,24 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotUpdateEmail_TokenExpiredException() {
-        Token expired = new Token("(*)@(*).com", TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().minusMinutes(1));
-        tokenRepository.save(expired);
+        Token expiredToken = new Token("(*)@(*).com", TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().minusMinutes(1));
+        testService.saveAndFlush(expiredToken);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
-                .patch(BASE_URI + "/update-email?tokenId=" + Base64UUIDencoder.encode(expired.getId()))
+                .patch(BASE_URI + "/update-email?tokenId=" + Base64UUIDencoder.encode(expiredToken.getId()))
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value()); // TokenExpiredException -> 400
     }
 
     @Test
     void shouldNotUpdateEmail_TokenNotFoundException() {
-        Token wrongType = new Token("X@X.com", TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(10));
-        tokenRepository.save(wrongType);
+        Token tokenOfWrongType = new Token("X@X.com", TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(10));
+        testService.saveAndFlush(tokenOfWrongType);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
-                .patch(BASE_URI + "/update-email?tokenId=" + Base64UUIDencoder.encode(wrongType.getId()))
+                .patch(BASE_URI + "/update-email?tokenId=" + Base64UUIDencoder.encode(tokenOfWrongType.getId()))
                 .then()
                 .statusCode(HttpStatus.NOT_FOUND.value()); // TokenNotFoundException -> 404
     }
@@ -98,7 +98,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
     void shouldNotUpdateEmail_EmailAlreadyExistsException() {
         accountService.createAccountWithRoles(new Account("intruz", "P@ssw0rd!", "existing@example.com", "Polak", "Maly", "PL"), Set.of(RoleName.MODERATOR));
         Token token = new Token("existing@example.com", TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusMinutes(10));
-        tokenRepository.save(token);
+        testService.saveAndFlush(token);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -111,10 +111,10 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
     void shouldRevokeEmailUpdate() {
         String oldEmail = admin.getEmail();
         admin.setEmail("temp@example.com");
-        mokAccountRepository.saveAndFlush(admin);
+        testService.saveAndFlush(admin);
 
         Token revokeToken = new Token(oldEmail, TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusHours(2));
-        tokenRepository.save(revokeToken);
+        testService.saveAndFlush(revokeToken);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -129,7 +129,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotRevokeEmailUpdate_TokenExpiredException() {
         Token expired = new Token("old@example.com", TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().minusMinutes(5));
-        tokenRepository.save(expired);
+        testService.saveAndFlush(expired);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -141,7 +141,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
     @Test
     void shouldRevokeEmailUpdate_TokenNotFoundException() {
         Token wrongType = new Token("x@example.com", TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(10));
-        tokenRepository.save(wrongType);
+        testService.saveAndFlush(wrongType);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -156,7 +156,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
         accountService.createAccountWithRoles(new Account("intruz", "P@ssw0rd!", conflictingEmail, "Polak", "Maly", "PL"), Set.of(RoleName.MODERATOR));
 
         Token token = new Token(conflictingEmail, TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusMinutes(10));
-        tokenRepository.save(token);
+        testService.saveAndFlush(token);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
