@@ -23,7 +23,7 @@ public class ValidationExceptionResolver {
                 .stream()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .toList();
-        Map<String, List<String>> errorResponse = Map.of("validation.errors", errors);
+        Map<String, List<String>> errorResponse = Map.of("message", errors);
         return ResponseEntity.badRequest().body(errorResponse);
     }
 }
