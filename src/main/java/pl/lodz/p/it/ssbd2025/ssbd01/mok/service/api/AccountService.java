@@ -60,4 +60,6 @@ public interface AccountService {
     List<LoginAttempt> getLoginAttemptsByAccountId(UUID id);
 
     Account updateLang(String lang, Account account);
+
+    Account updateLang(String lang, String login);
 }
