@@ -2,8 +2,9 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -13,14 +14,17 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import java.time.LocalDateTime;
 import java.util.Locale;
 
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Service
 @Qualifier("mainMailService")
 public class MailServiceImpl implements MailService {
 
+    @Value("${spring.mail.from}")
+    private String from;
+
     private final JavaMailSender mailSender;
-    private ResourceBundleMessageSource emailMessageSource;
-    private MailTemplateService mailTemplateService;
+    private final ResourceBundleMessageSource emailMessageSource;
+    private final MailTemplateService mailTemplateService;
 
 
     private void sendHtmlMessage(String to, String subject, String htmlBody) {
@@ -30,7 +34,7 @@ public class MailServiceImpl implements MailService {
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setFrom("karierownik01@gmail.com");
+            helper.setFrom(from);
             helper.setText(htmlBody, true);
         } catch (MessagingException e) {
             throw new RuntimeException("Failed to create email message", e);
