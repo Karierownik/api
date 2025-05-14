@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.support.ResourceBundleMessageSource;
@@ -13,10 +14,12 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.logging.Level;
 
 @RequiredArgsConstructor
 @Service
 @Qualifier("mainMailService")
+@Log
 public class MailServiceImpl implements MailService {
 
     @Value("${spring.mail.from}")
@@ -37,9 +40,8 @@ public class MailServiceImpl implements MailService {
             helper.setFrom(from);
             helper.setText(htmlBody, true);
         } catch (MessagingException e) {
-            throw new RuntimeException("Failed to create email message", e);
+            log.log(Level.WARNING, "Failed to send email", e);
         }
-
         mailSender.send(message);
     }
 
@@ -118,11 +120,7 @@ public class MailServiceImpl implements MailService {
     public void sendPasswordChangeMail(String to, Locale locale, String login, String password) {
         String subject = emailMessageSource.getMessage("password.change.subject", null, locale);
         String htmlBody = mailTemplateService.getPasswordChangeHtml(locale, login, password);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
@@ -150,33 +148,20 @@ public class MailServiceImpl implements MailService {
     public void sendAccountEmailUpdatedInfoMail(String toNewEmail, String toOldEmail, Locale locale) {
         String subject = emailMessageSource.getMessage("email.updated.info.subject", null, locale);
         String htmlBody = mailTemplateService.getAccountEmailUpdatedInfoHtml(toNewEmail, locale);
-        try {
-            sendHtmlMessage(toNewEmail, subject, htmlBody);
-            sendHtmlMessage(toOldEmail, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(toNewEmail, subject, htmlBody);
     }
 
     @Override
     public void sendAdministratorLoginMail(String to, Locale locale, String ipAddress) {
         String subject = emailMessageSource.getMessage("administrator.login.subject", null, locale);
         String htmlBody = mailTemplateService.getAdministratorLoginHtml(locale, ipAddress);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 
     @Override
     public void send2FAuthenticationCodeMail(String to, Locale locale, String code) {
         String subject = emailMessageSource.getMessage("2fa.code.subject", null, locale);
         String htmlBody = mailTemplateService.get2FAuthenticationCodeHtml(locale, code);
-        try {
-            sendHtmlMessage(to, subject, htmlBody);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
+        sendHtmlMessage(to, subject, htmlBody);
     }
 }
