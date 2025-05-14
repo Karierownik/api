@@ -14,6 +14,7 @@ public record AccountOutputSelfDTO(
         boolean active,
         boolean verified,
         List<String> roles,
-        String language
+        String language,
+        boolean is2faEnabled
 ) implements EtagSignature {
 }

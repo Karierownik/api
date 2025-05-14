@@ -28,6 +28,7 @@ public interface AccountMapper {
     @Mapping(source = "roles", target = "roles", qualifiedByName = "mapRoles")
     AccountOutputDTO toAccountOutputDTO(Account account);
 
+    @Mapping(source = "twoFactorEnabled", target = "is2faEnabled")
     @Mapping(source = "roles", target = "roles", qualifiedByName = "mapRoles")
     AccountOutputSelfDTO toAccountOutputSelfDTO(Account account);
 
