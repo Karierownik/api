@@ -3,12 +3,10 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
@@ -18,7 +16,8 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 public interface AuthenticationController {
 
     @PostMapping(value = "login", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> login(@RequestBody @Valid LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response);
+    ResponseEntity<Void> login(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
+                               @RequestBody @Valid LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response);
 
     @PostMapping(value = "refresh")
     ResponseEntity<Void> refresh(@CookieValue(name = AuthConsts.REFRESH_COOKIE_NAME, required = false) String refreshToken,
@@ -30,7 +29,8 @@ public interface AuthenticationController {
                                 HttpServletResponse response);
 
     @PostMapping(value = "two-factor", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> authenticateTwoFactor(@CookieValue(name = AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME, required = false) String loginCookie,
+    ResponseEntity<Void> authenticateTwoFactor(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
+                                               @CookieValue(name = AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME, required = false) String loginCookie,
                                                @RequestBody @Valid TwoFactorCodeDTO twoFactorCode,
                                                HttpServletResponse response);
 }

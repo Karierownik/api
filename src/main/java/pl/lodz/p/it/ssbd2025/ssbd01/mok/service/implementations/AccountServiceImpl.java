@@ -406,4 +406,12 @@ public class AccountServiceImpl implements AccountService {
         return mOKLoginAttemptRepository.getLoginAttemptByAccount_Id(id, Limit.of(10));
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public Account updateLang(String lang, Account account) {
+        String newLang = lang.substring(0, 2);
+        account.setLanguage(newLang);
+
+        return mokAccountRepository.saveAndFlush(account);
+    }
 }

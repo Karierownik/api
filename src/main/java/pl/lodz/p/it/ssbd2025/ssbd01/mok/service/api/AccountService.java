@@ -58,4 +58,6 @@ public interface AccountService {
     void removeExpiredTemporaryBlocks();
 
     List<LoginAttempt> getLoginAttemptsByAccountId(UUID id);
+
+    Account updateLang(String lang, Account account);
 }
