@@ -39,16 +39,19 @@ public class AuthenticationControllerImpl implements AuthenticationController {
 
 
     @Override
-    public ResponseEntity<Void> login(LoginDTO loginDTO, HttpServletRequest request,
+    public ResponseEntity<Void> login(String language ,LoginDTO loginDTO, HttpServletRequest request,
                                       HttpServletResponse response) {
-        Account account = authenticationService.login(loginDTO.login(), loginDTO.password());
+        Account accountByLogin = authenticationService.login(loginDTO.login(), loginDTO.password());
 
-        if (account.isTwoFactorEnabled()) {
-            Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(account);
+
+        if (accountByLogin.isTwoFactorEnabled()) {
+            Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(accountByLogin);
             response.addCookie(twoFactorCookie);
-            tokenService.createTwoFactorAuthToken(account, authProvider.getRandomNumber(8));
+            tokenService.createTwoFactorAuthToken(accountByLogin, authProvider.getRandomNumber(8));
             return ResponseEntity.status(HttpStatus.ACCEPTED).build();
         }
+
+        Account account = accountService.updateLang(language, accountByLogin);
 
         if (account.getRoles().stream().anyMatch(
                 role -> role.getRoleName()== RoleName.ADMIN)) {
@@ -94,7 +97,7 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     }
 
     @Override
-    public ResponseEntity<Void> authenticateTwoFactor(String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
+    public ResponseEntity<Void> authenticateTwoFactor(String language ,String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
         if (loginCookie==null) {
             throw new LoginTokenNotFoundException();
         }
@@ -102,7 +105,8 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         if (!authProvider.validateToken(loginCookie)) throw new TokenInvalidException();
         String login = authProvider.extractLogin(loginCookie);
 
-        Account account = authenticationService.verifyTwoFactorAuth(twoFactorCode.code(), login);
+        Account accountByLogin = authenticationService.verifyTwoFactorAuth(twoFactorCode.code(), login);
+        Account account = accountService.updateLang(language, accountByLogin);
 
         Cookie authCookie = authProvider.createAuthCookie(account);
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
