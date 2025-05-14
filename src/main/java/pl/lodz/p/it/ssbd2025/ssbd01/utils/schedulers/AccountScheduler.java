@@ -15,13 +15,13 @@ public class AccountScheduler {
 
     private final AccountService accountService;
 
-    @Value("${accounts.unverified.deletion.days}")
-    private int unverifiedDeletionDays;
+    @Value("${accounts.unverified.deletion.hours}")
+    private int unverifiedDeletionHours;
 
     @Async
     @Scheduled(fixedDelayString = "${accounts.verification.interval.hours}", initialDelayString = "${accounts.verification.initial.delay.hours}", timeUnit = TimeUnit.HOURS)
     public void removeUnverifiedAccounts() {
-        accountService.removeUnverifiedAccounts(unverifiedDeletionDays);
+        accountService.removeUnverifiedAccounts(unverifiedDeletionHours);
     }
 
     @Async

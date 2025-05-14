@@ -377,10 +377,10 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
-    public void removeUnverifiedAccounts(int unverifiedDeletionDays) {
+    public void removeUnverifiedAccounts(int unverifiedDeletionHours) {
         List<Account> unverifiedAccounts = mokAccountRepository.findAllByVerified(false);
         for (Account account : unverifiedAccounts) {
-            if (Duration.between(account.getCreatedAt(), LocalDateTime.now()).toHours() >= unverifiedDeletionDays) {
+            if (Duration.between(account.getCreatedAt(), LocalDateTime.now()).toHours() >= unverifiedDeletionHours) {
                 Locale lang = Locale.forLanguageTag(account.getLanguage());
                 mailService.sendAccountRemovedMail(account.getEmail(), lang, account.getLogin());
                 List<Token> tokens = tokenService.findAllByAccountId(account.getId());
