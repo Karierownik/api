@@ -39,7 +39,7 @@ class Account2FATest extends AccountIntegrationTestBase{
     void shouldSendMail_LoginWith2FA() {
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
         admin.setTwoFactorEnabled(true);
-        mokAccountRepository.saveAndFlush(admin);
+        testService.saveAndFlush(admin);
 
         LoginDTO loginDTO = new LoginDTO(admin.getLogin(), "P@ssw0rd!");
 
@@ -67,7 +67,7 @@ class Account2FATest extends AccountIntegrationTestBase{
     @Test
     void shouldSendMail_LoginWithout2FA() {
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
-        mokAccountRepository.saveAndFlush(admin);
+        testService.saveAndFlush(admin);
 
         LoginDTO loginDTO = new LoginDTO(admin.getLogin(), "P@ssw0rd!");
 
@@ -95,7 +95,7 @@ class Account2FATest extends AccountIntegrationTestBase{
     void shouldAuthenticate2FA() {
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
         admin.setTwoFactorEnabled(true);
-        mokAccountRepository.saveAndFlush(admin);
+        testService.saveAndFlush(admin);
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
@@ -123,7 +123,7 @@ class Account2FATest extends AccountIntegrationTestBase{
     void shouldNotAuthenticate2FA_invalidCode() {
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
         admin.setTwoFactorEnabled(true);
-        mokAccountRepository.saveAndFlush(admin);
+        testService.saveAndFlush(admin);
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
@@ -145,13 +145,13 @@ class Account2FATest extends AccountIntegrationTestBase{
     void shouldNotAuthenticate2FA_expiredToken(){
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
         admin.setTwoFactorEnabled(true);
-        mokAccountRepository.saveAndFlush(admin);
+        testService.saveAndFlush(admin);
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
         Token token = new Token(TokenType.TWO_FACTOR_AUTH, admin,LocalDateTime.now().minusMinutes(1));
         token.setContent(passwordEncoder.encode(twoFactorCode));
-        tokenRepository.saveAndFlush(token);
+        testService.saveAndFlush(token);
 
 
         TwoFactorCodeDTO twoFactorCodeDTO = new TwoFactorCodeDTO(twoFactorCode);

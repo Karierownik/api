@@ -19,7 +19,6 @@ public class PostgresContainer {
             .withDatabaseName("ssbd01")
             .withInitScript("init_db.sql");
 
-    // DynamicPropertySource, by wstrzykiwać właściwości do Springa
     @DynamicPropertySource
     static void postgresProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.moop.url", postgres::getJdbcUrl);
@@ -31,7 +30,6 @@ public class PostgresContainer {
         registry.add("spring.datasource.admin.name", () -> "adminDS");
     }
 
-//     Tworzymy kontener na potrzeby każdego testu
     @BeforeAll
     static void setUp() {
         postgres.start();

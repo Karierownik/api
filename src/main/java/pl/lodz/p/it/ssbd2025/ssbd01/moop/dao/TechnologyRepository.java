@@ -1,11 +1,16 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 
 import java.util.Optional;
 import java.util.UUID;
 
-public interface TechnologyRepository extends JpaRepository<Technology, UUID> {
+@Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
+public interface TechnologyRepository extends Repository<Technology, UUID> {
     Optional<Technology> findByName(String name);
+
+    Optional<Technology> findById(UUID technologyUuid);
 }

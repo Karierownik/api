@@ -20,7 +20,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -34,7 +35,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
     void shouldNotSendPasswordResetMailWhenAccountNotVerifiedTest() {
         Account testAdmin = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         testAdmin.setVerified(false);
-        mokAccountRepository.save(testAdmin);
+        testService.saveAndFlush(testAdmin);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -56,7 +57,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
     void shouldNotSendPasswordResetMailWhenAccountInactiveTest() {
         Account testAdmin = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         testAdmin.setActive(false);
-        mokAccountRepository.save(testAdmin);
+        testService.saveAndFlush(testAdmin);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -78,7 +79,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
     void shouldNotSendPasswordResetMailWhenAccountBlockedTest() {
         Account testAdmin = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         testAdmin.setBlockedTill(LocalDateTime.now().plusDays(1));
-        mokAccountRepository.save(testAdmin);
+        testService.saveAndFlush(testAdmin);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -117,7 +118,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
     void shouldResetPasswordTest() {
 
         Token token = new Token(TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
-        tokenRepository.save(token);
+        testService.saveAndFlush(token);
         String encodedTokenId = Base64UUIDencoder.encode(token.getId());
 
         String newPassword = "newPassword123";
@@ -140,7 +141,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
     void shouldNotResetPasswordWhenTokenExpiredTest() {
 
         Token token = new Token(TokenType.PASSWORD_RESET, admin, LocalDateTime.now().minusMinutes(1));
-        tokenRepository.save(token);
+        testService.saveAndFlush(token);
         String encodedTokenId = Base64UUIDencoder.encode(token.getId());
 
         String newPassword = "newPassword123";
@@ -187,10 +188,10 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
         testAdmin.setActive(true);
         testAdmin.setVerified(true);
         testAdmin.getOldPasswordHashes().add(passwordEncoder.encode(newPassword));
-        mokAccountRepository.saveAndFlush(testAdmin);
+        testService.saveAndFlush(testAdmin);
 
         Token token = new Token(TokenType.PASSWORD_RESET, testAdmin, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
-        tokenRepository.save(token);
+        testService.saveAndFlush(token);
         String encodedTokenId = Base64UUIDencoder.encode(token.getId());
         AccountUpdatePasswordDTO accountUpdatePasswordDTO = new AccountUpdatePasswordDTO(newPassword, encodedTokenId);
 
@@ -211,9 +212,9 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotResetPasswordWhenPasswordIsCurrentlyUsedTest() {
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
-        mokAccountRepository.saveAndFlush(admin);
+        testService.saveAndFlush(admin);
         Token token = new Token(TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
-        tokenRepository.save(token);
+        testService.saveAndFlush(token);
         String encodedTokenId = Base64UUIDencoder.encode(token.getId());
         AccountUpdatePasswordDTO accountUpdatePasswordDTO = new AccountUpdatePasswordDTO("P@ssw0rd!", encodedTokenId);
 
