@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputSelfDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
@@ -41,13 +41,13 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldFindSelfTest() {
-        AccountOutputDTO response = RestAssured.given()
+        AccountOutputSelfDTO response = RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .get(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
-                .as(AccountOutputDTO.class);
+                .as(AccountOutputSelfDTO.class);
 
         Assertions.assertEquals(admin.getLogin(), response.login());
         Assertions.assertEquals(admin.getLastName(), response.lastName());
