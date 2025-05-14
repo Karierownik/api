@@ -414,4 +414,11 @@ public class AccountServiceImpl implements AccountService {
 
         return mokAccountRepository.saveAndFlush(account);
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public Account updateLang(String lang, String login) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        return updateLang(lang, account);
+    }
 }

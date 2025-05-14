@@ -224,6 +224,14 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputSelfDTO(updatedAccount));
     }
 
+    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<AccountOutputSelfDTO> changeLanguage(AccountUpdateLanguageDTO accountUpdateLanguageDTO) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        Account updatedAccount = accountService.updateLang(accountUpdateLanguageDTO.language(), login);
+        return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputSelfDTO(updatedAccount));
+    }
+
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> updateAnyAccountData(String ifMatch, AccountUpdateInfoDTO accountUpdateInfoDTO) {

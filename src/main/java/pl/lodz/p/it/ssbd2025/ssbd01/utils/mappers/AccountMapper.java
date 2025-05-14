@@ -45,14 +45,11 @@ public interface AccountMapper {
 
     // entity to entity
 
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "login", ignore = true)
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "version", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
-    @Mapping(target = "modifiedAt", ignore = true)
-    @Mapping(target = "modifiedBy", ignore = true)
-    @Mapping(target = "roles", ignore = true)
+    @BeanMapping(ignoreByDefault = true, nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mappings({
+            @Mapping(target = "firstName"),
+            @Mapping(target = "lastName")
+    })
     void updateAccount(Account source, @MappingTarget Account target);
 
 //    @AfterMapping
