@@ -18,7 +18,7 @@ public class I18n {
     public static final String OPTIMISTIC_LOCK_EXCEPTION = "optimistic.lock.exception";
 
     /* mok exceptions*/
-    public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
+    public static final String INVALID_LOGIN_OR_PASSWORD = "invalid.login.or.password";
     public static final String INVALID_PASSWORD = "invalid.password";
     public static final String ACCOUNT_BLOCKED_EXCEPTION = "account.blocked.exception";
     public static final String ACCOUNT_NOT_FOUND_EXCEPTION = "account.not.found.exception";
