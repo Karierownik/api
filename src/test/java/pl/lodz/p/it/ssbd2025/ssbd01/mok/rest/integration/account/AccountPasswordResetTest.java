@@ -3,9 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdatePasswordDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
@@ -27,9 +25,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class AccountPasswordResetTest extends AccountIntegrationTestBase {
-
-    @Autowired
-    PasswordEncoder passwordEncoder;
 
     @Test
     void shouldNotSendPasswordResetMailWhenAccountNotVerifiedTest() {
