@@ -3,11 +3,13 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateEmailDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.util.Locale;
 
@@ -93,7 +95,20 @@ class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value());
     }
 
-    @Disabled //TODO enable when validation dto is enabled
+    @Test
+    void shouldNotUpdateEmailByAdmin_BlankEmail() {
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .header("Accept-Language", "en")
+                .contentType(ContentType.JSON)
+                .body("{}")
+                .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_BLANK));
+    }
+
     @Test
     void shouldNotUpdateEmailByAdmin_EmailInvalid() {
         AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO("invalidEmail");
@@ -105,6 +120,37 @@ class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
                 .body(accountUpdateEmailDTO)
                 .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+    }
+
+    @Test
+    void shouldNotUpdateEmailByAdmin_EmailMissingAtSymbol() {
+        AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO("userexample.com");
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .header("Accept-Language", "en")
+                .contentType(ContentType.JSON)
+                .body(accountUpdateEmailDTO)
+                .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+    }
+
+    @Test
+    void shouldNotUpdateEmailByAdmin_EmailMissingDomainName() {
+        AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO("user@.com");
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .header("Accept-Language", "en")
+                .contentType(ContentType.JSON)
+                .body(accountUpdateEmailDTO)
+                .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
     }
 }
