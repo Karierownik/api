@@ -103,7 +103,8 @@ public class ValidationConsts {
     /* role */
 
     public static final int ROLE_ROLE_NAME_MAX_LENGTH = 25;
-
+    public static final String ROLE_NAMES_IS_EMPTY = "role.names.is.empty";
+    public static final String ROLE_NAMES_IS_NULL = "role.names.is.null";
 
     /* token */
 

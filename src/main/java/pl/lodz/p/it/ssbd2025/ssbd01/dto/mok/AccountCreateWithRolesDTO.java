@@ -32,7 +32,7 @@ public record AccountCreateWithRolesDTO (
     @Size(max = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG)
     String lastName,
 
-    @NotEmpty
-    @NotNull
+    @NotEmpty(message = ValidationConsts.ROLE_NAMES_IS_EMPTY)
+    @NotNull(message = ValidationConsts.ROLE_NAMES_IS_NULL)
     Set<RoleName> roleNames
 ){}
