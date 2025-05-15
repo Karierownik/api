@@ -3,6 +3,6 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="https://www.thymeleaf.org">
 <div layout:fragment="content">
     <p th:text="#{account.created.verification.info}"></p>
-    <a th:href="${verificationUrl}" th:text="${verificationUrl}"></a>
+    <a th:href="${verificationUrl}" th:target="_blank" th:text="${verificationUrl}"></a>
 </div>
 </html>

@@ -3,7 +3,7 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="https://www.thymeleaf.org">
 <div layout:fragment="content">
     <p th:text="#{email.revoke.incentive}"></p>
-    <a th:href="${emailRevokeUrl}" th:text="${emailRevokeUrl}"></a>
+    <a th:href="${emailRevokeUrl}" th:target="_blank" th:text="${emailRevokeUrl}"></a>
     <p th:text="#{email.revoke.warning}"></p>
 </div>
 
