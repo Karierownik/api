@@ -276,6 +276,159 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
     }
 
     // Admin invoked update
+    @Test
+    void shouldReturnBadRequestWithSpecificValidationMessagesWhenUpdateAnyAccountValidationFails() {
+        Response getResponse = RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .accept(ContentType.JSON)
+                .get(BASE_URI + "/" + candidate.getId())
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .response();
+
+        String etag = getResponse.getHeader("ETag");
+        Long version = getResponse.jsonPath().getLong("version");
+
+        // 1. Empty body (both fields missing)
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body("{}")
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItems(
+                        ValidationConsts.ACCOUNT_FIRST_NAME_BLANK,
+                        ValidationConsts.ACCOUNT_LAST_NAME_BLANK
+                ));
+
+        // 2. Blank firstName
+        AccountUpdateInfoDTO blankFirstName = new AccountUpdateInfoDTO(candidate.getId(), version, "   ", "ValidLastName");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(blankFirstName)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
+
+        // 3. Blank lastName
+        AccountUpdateInfoDTO blankLastName = new AccountUpdateInfoDTO(candidate.getId(), version, "ValidFirstName", "   ");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(blankLastName)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
+
+        // 4. Too short firstName
+        AccountUpdateInfoDTO shortFirstName = new AccountUpdateInfoDTO(candidate.getId(), version, "A", "ValidLastName");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(shortFirstName)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
+
+        // 5. Too short lastName
+        AccountUpdateInfoDTO shortLastName = new AccountUpdateInfoDTO(candidate.getId(), version, "ValidFirstName", "A");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(shortLastName)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT));
+
+        // 6. Too long firstName
+        String longFirstName = "F".repeat(ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH + 1);
+        AccountUpdateInfoDTO longFirstNameDto = new AccountUpdateInfoDTO(candidate.getId(), version, longFirstName, "ValidLastName");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(longFirstNameDto)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG));
+
+        // 7. Too long lastName
+        String longLastName = "L".repeat(ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH + 1);
+        AccountUpdateInfoDTO longLastNameDto = new AccountUpdateInfoDTO(candidate.getId(), version, "ValidFirstName", longLastName);
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(longLastNameDto)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
+
+        // 8. Version missing
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body("""
+                          {
+                            "id": "%s",
+                            "firstName": "ValidFirstName",
+                            "lastName": "ValidLastName"
+                          }
+                        """.formatted(candidate.getId()))
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.PRECONDITION_FAILED.value())
+                .body("message", Matchers.equalTo(I18n.PRECONDITION_FAILED_EXCEPTION));
+
+        // 9. ID missing
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body("""
+                          {
+                            "version": "%s",
+                            "firstName": "ValidFirstName",
+                            "lastName": "ValidLastName"
+                          }
+                        """.formatted(version))
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.PRECONDITION_FAILED.value())
+                .body("message", Matchers.equalTo(I18n.PRECONDITION_FAILED_EXCEPTION));
+
+        // 10. Invalid ID
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body("""
+                          {
+                            "id": "17",
+                            "version": "%s",
+                            "firstName": "ValidFirstName",
+                            "lastName": "ValidLastName"
+                          }
+                        """.formatted(version))
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
 
     @Test
     void shouldUpdateAnyAccountAndPersistChangesInDb() {
