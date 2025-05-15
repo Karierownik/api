@@ -9,6 +9,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
@@ -47,5 +48,9 @@ public class TestServiceImpl {
 
     public Token saveAndFlush(Token token) {
         return tokenRepository.saveAndFlush(token);
+    }
+
+    public Account findByLogin(String login) {
+        return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
     }
 }
