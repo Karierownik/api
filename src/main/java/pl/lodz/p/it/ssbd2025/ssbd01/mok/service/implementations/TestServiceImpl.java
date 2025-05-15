@@ -10,11 +10,14 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
+
+import java.util.Set;
 
 @Transactional(transactionManager = "mokTransactionManager", propagation = Propagation.REQUIRES_NEW, readOnly = false)
 @Service
@@ -42,6 +45,14 @@ public class TestServiceImpl {
         return roleRepository.findByRoleName(roleName).orElseGet(() ->
                 roleRepository.saveAndFlush(new Role(roleName))
         );
+    }
+
+    public Account createAccountWithRoles(Account account, Set<RoleName> roleNames) {
+        for (RoleName roleName : roleNames) {
+            Role role = roleRepository.findByRoleName(roleName).orElseThrow(RoleNotFoundException::new);
+            account.getRoles().add(role);
+        }
+        return mokAccountRepository.saveAndFlush(account);
     }
 
     public Role saveAndFlush(Role role) {
