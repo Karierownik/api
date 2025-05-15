@@ -28,7 +28,11 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     protected final String testFirstName = "testFirstName";
     protected final String testLastName = "testLastName";
     protected Account admin = new Account("admin", "P@ssw0rd!", "admin@gmail.com", "Admin", "Admin", "PL");
+    protected Account candidate = new Account("candidate", "P@ssw0rd!", "candidate@gmail.com", "Admin", "Admin", "PL");
+    protected Account moderator = new Account("moderator", "P@ssw0rd!", "moderator@gmail.com", "Admin", "Admin", "PL");
     protected Cookie adminAuthCookie;
+    protected Cookie candidateAuthCookie;
+    protected Cookie moderatorAuthCookie;
     @LocalServerPort
     protected int port;
     @Autowired
@@ -53,6 +57,25 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
         Role role = testService.findByRoleName(RoleName.ADMIN);
         admin.getRoles().add(role);
         admin = testService.saveAndFlush(admin);
+
+        candidate.setActive(true);
+        candidate.setVerified(true);
+        candidate.setBlockedTill(null);
+        candidate = testService.saveAndFlush(candidate);
+        role = testService.findByRoleName(RoleName.CANDIDATE);
+        candidate.getRoles().add(role);
+        candidate = testService.saveAndFlush(candidate);
+
+        moderator.setActive(true);
+        moderator.setVerified(true);
+        moderator.setBlockedTill(null);
+        moderator = testService.saveAndFlush(moderator);
+        role = testService.findByRoleName(RoleName.MODERATOR);
+        moderator.getRoles().add(role);
+        moderator = testService.saveAndFlush(moderator);
+
         adminAuthCookie = authProvider.createAuthCookie(admin);
+        candidateAuthCookie = authProvider.createAuthCookie(candidate);
+        moderatorAuthCookie = authProvider.createAuthCookie(moderator);
     }
 }
