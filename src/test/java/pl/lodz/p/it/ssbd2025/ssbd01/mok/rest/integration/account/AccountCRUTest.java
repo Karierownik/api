@@ -38,6 +38,23 @@ class AccountCRUTest extends AccountIntegrationTestBase {
     }
 
     @Test
+    void shouldNotFindAllUsers_UnauthorizedTest() {
+        RestAssured.given()
+                .get(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value()); //todo change to Unauthorized;
+    }
+
+    @Test
+    void shouldNotFindAllUsers_ForbiddenTest() {
+        RestAssured.given()
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
     void shouldFindSelfTest() {
         AccountOutputSelfDTO response = RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
@@ -51,6 +68,14 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         Assertions.assertEquals(admin.getLastName(), response.lastName());
         Assertions.assertEquals(admin.isActive(), response.active());
         Assertions.assertEquals(admin.isVerified(), response.verified());
+    }
+
+    @Test
+    void shouldNotFindSelf_UnauthorizedTest() {
+        RestAssured.given()
+                .get(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value()); //todo change to Unauthorized
     }
 
     @Test
