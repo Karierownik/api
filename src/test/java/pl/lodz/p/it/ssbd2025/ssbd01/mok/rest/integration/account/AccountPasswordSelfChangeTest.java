@@ -112,7 +112,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
                 .body(dto)
                 .post(BASE_URI + "/self/change-password")
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
     }
 
 }

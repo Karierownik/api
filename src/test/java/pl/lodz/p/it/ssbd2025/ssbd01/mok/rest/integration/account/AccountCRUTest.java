@@ -42,7 +42,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         RestAssured.given()
                 .get(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value()); //todo change to Unauthorized;
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
     }
 
     @Test
@@ -75,7 +75,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         RestAssured.given()
                 .get(BASE_URI + "/self")
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value()); //todo change to Unauthorized
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
     }
 
     @Test

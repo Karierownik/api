@@ -16,9 +16,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.util.WebUtils;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountExceptionBadRequest;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.AuthTokenExpiredException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.BlockedAccountExceptionUnauthorized;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
@@ -36,15 +36,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final AccountService accountService;
 
-    private static final Set<String> excludedUrls = Set.of(
-            "/api/auth/login",
-            "/api/auth/refresh",
-            "/api/auth/logout",
-            "/api/accounts/register",
-            "/swagger-ui/",
-            "/v3/api-docs"
-    );
-
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -58,8 +49,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 try {
                     currentUser = accountService.findByLogin(authProvider.extractLogin(refreshCookie.getValue()))
                             .orElseThrow(AuthTokenExpiredException::new);
-                    if (!currentUser.isActive()) throw new BlockedAccountException();
-                } catch (AuthTokenExpiredException | BlockedAccountException e) {
+                    if (!currentUser.isActive()) throw new BlockedAccountExceptionUnauthorized();
+                } catch (AuthTokenExpiredException | BlockedAccountExceptionBadRequest e) {
                     handlerExceptionResolver.resolveException(request, response, null, e);
                     return;
                 }
@@ -88,11 +79,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(auth);
         }
         filterChain.doFilter(request, response);
-    }
-
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        return excludedUrls.stream().anyMatch(uri::startsWith);
     }
 }

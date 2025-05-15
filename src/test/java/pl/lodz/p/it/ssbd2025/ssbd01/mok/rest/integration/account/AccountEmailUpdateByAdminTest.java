@@ -47,7 +47,7 @@ class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
                 .body(accountUpdateEmailDTO)
                 .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
     }
 
     @Test
