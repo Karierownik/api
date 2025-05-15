@@ -16,8 +16,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundExcep
 
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -147,7 +146,153 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         assertTrue(roleNames.contains(RoleName.MODERATOR));
     }
 
+    @Test
+    void shouldNotCreateAccountWithRoles_NotAuthorizedTest() {
+        Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, roles);
 
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+
+        Optional<Account> account = accountService.findByLogin(testLogin);
+        assertThrows(AccountNotFoundException.class, () -> account.orElseThrow(AccountNotFoundException::new));
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_LoginAlreadyExistsTest() {
+        Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO1 = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, roles);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO1)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.CREATED.value());
+
+        String testEmail2 = "test2@email.com";
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO2 = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail2, testFirstName, testLastName, roles);
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO2)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_EmailAlreadyExistsTest() {
+        Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO1 = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, roles);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO1)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.CREATED.value());
+
+        String testLogin2 = "kartofel";
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO2 = new AccountCreateWithRolesDTO(testLogin2, testPassword, testEmail, testFirstName, testLastName, roles);
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO2)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_PasswordIsBlankTest() {
+        Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, "       ", testEmail, testFirstName, testLastName, roles);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_RoleNamesIsNullTest() {
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, null);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_RoleNamesAreEmptyTest() {
+        Set<RoleName> roles = new HashSet<>();
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, roles);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_EmailInvalidFormatTest() {
+        Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, "invalidEmail", testFirstName, testLastName, roles);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_FirstNameTooShortTest() {
+        Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, "a", testLastName, roles);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateAccountWithRoles_LastNameTooLongTest() {
+        Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
+        AccountCreateWithRolesDTO accountCreateWithRolesDTO = new AccountCreateWithRolesDTO(testLogin, testPassword, testEmail, testFirstName, "a".repeat(101), roles);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .body(accountCreateWithRolesDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
 
 
 }
