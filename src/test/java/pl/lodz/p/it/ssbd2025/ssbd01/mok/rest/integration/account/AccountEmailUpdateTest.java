@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateEmailDTO;
@@ -10,6 +11,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 
 import java.time.LocalDateTime;
@@ -163,6 +165,65 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/revoke-email-update?tokenId=" + Base64UUIDencoder.encode(token.getId()))
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value());
+    }
+
+    @Test
+    void shouldNotUpdateEmailByAdmin_BlankEmail() {
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .header("Accept-Language", "en")
+                .contentType(ContentType.JSON)
+                .body("{}")
+                .post(BASE_URI + "/self/request-email-update")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_BLANK));
+    }
+
+    @Test
+    void shouldNotUpdateEmailByAdmin_EmailInvalid() {
+        AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO("invalidEmail");
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .header("Accept-Language", "en")
+                .contentType(ContentType.JSON)
+                .body(accountUpdateEmailDTO)
+                .post(BASE_URI + "/self/request-email-update")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+    }
+
+    @Test
+    void shouldNotUpdateEmailByAdmin_EmailMissingAtSymbol() {
+        AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO("userexample.com");
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .header("Accept-Language", "en")
+                .contentType(ContentType.JSON)
+                .body(accountUpdateEmailDTO)
+                .post(BASE_URI + "/self/request-email-update")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+    }
+
+    @Test
+    void shouldNotUpdateEmailByAdmin_EmailMissingDomainName() {
+        AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO("user@.com");
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .header("Accept-Language", "en")
+                .contentType(ContentType.JSON)
+                .body(accountUpdateEmailDTO)
+                .post(BASE_URI + "/self/request-email-update")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
     }
 
 }

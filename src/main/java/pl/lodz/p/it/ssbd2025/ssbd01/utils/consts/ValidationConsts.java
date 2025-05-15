@@ -41,6 +41,11 @@ public class ValidationConsts {
     public static final int PASSWORD_HASH_MAX_LENGTH = 255;
 
     public static final String ACCOUNT_TOKEN_BLANK = "account.token.blank";
+
+    public static final int ACCOUNT_LANGUAGE_LENGTH_INT = 2;
+    public static final String ACCOUNT_LANGUAGE_BLANK = "account.language.blank";
+    public static final String ACCOUNT_LANGUAGE_LENGTH = "account.language.length";
+
     /* domain*/
 
     public static final int DOMAIN_NAME_MIN_LENGTH = 2;
