@@ -1,8 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.etag;
 
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
+
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import java.lang.reflect.InvocationTargetException;
 import java.util.Base64;
 
 /* ZZPJ */
@@ -22,8 +23,8 @@ public interface EtagSignature {
                     var accessor = component.getAccessor();
                     Object value = accessor.invoke(this);
                     result.put(component.getName(), value.toString());
-                } catch (IllegalAccessException | InvocationTargetException e) {
-                    throw new RuntimeException("Failed to access record component: " + component.getName(), e);
+                } catch (Exception e) {
+                    throw new PreconditionFailedException();
                 }
             }
         }
@@ -33,7 +34,7 @@ public interface EtagSignature {
             String HMAC_SECRET = EtagSecretProvider.getSecret();
             return generateHMACSignature(message, HMAC_SECRET);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to generate HMAC signature", e);
+            throw new PreconditionFailedException();
         }
     }
 
