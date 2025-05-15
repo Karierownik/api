@@ -138,4 +138,9 @@ public class TokenServiceImpl implements TokenService {
     public void deleteAll(List<Token> tokens) {
         tokenRepository.deleteAll(tokens);
     }
+
+    @Override
+    public void deleteTokenOfType(Account account, TokenType tokenType) {
+        tokenRepository.getTokenByAccountAndTokenType(account, tokenType).ifPresent(tokenRepository::delete);
+    }
 }

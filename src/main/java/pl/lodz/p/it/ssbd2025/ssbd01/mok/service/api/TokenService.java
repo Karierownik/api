@@ -30,4 +30,6 @@ public interface TokenService {
     List<Token> findAllByAccountId(UUID accountId);
 
     void deleteAll(List<Token> tokens);
+
+    void deleteTokenOfType(Account account, TokenType tokenType);
 }

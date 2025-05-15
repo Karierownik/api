@@ -196,6 +196,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public void requestPasswordReset(String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        tokenService.deleteTokenOfType(account, TokenType.PASSWORD_RESET);
         validateAccount(account);
         tokenService.createPasswordResetToken(account);
     }

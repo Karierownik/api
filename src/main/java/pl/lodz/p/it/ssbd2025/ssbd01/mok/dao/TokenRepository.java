@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.dao;
 
 import org.springframework.data.repository.Repository;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 
@@ -29,4 +30,6 @@ public interface TokenRepository extends Repository<Token, UUID> {
     Optional<Token> findById(UUID tokenId);
 
     void deleteAll(Iterable<Token> tokens);
+
+    Optional<Token> getTokenByAccountAndTokenType(Account account, TokenType type);
 }
