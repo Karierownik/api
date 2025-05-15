@@ -115,4 +115,117 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.UNAUTHORIZED.value());
     }
 
+    @Test
+    void shouldNotChangePassword_NewPasswordTooShortTest() {
+        String oldPassword = "OldPassword123!";
+        String newPassword = "kom";
+
+        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordHash(passwordEncoder.encode(oldPassword));
+        testService.saveAndFlush(account);
+
+        AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(dto)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotChangePassword_NewPasswordBlankTest() {
+        String oldPassword = "OldPassword123!";
+        String newPassword = "                                  ";
+
+        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordHash(passwordEncoder.encode(oldPassword));
+        testService.saveAndFlush(account);
+
+        AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(dto)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotChangePassword_NewPasswordTooLongTest() {
+        String oldPassword = "OldPassword123!";
+
+        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordHash(passwordEncoder.encode(oldPassword));
+        testService.saveAndFlush(account);
+
+        String newPassword = """
+                W brzuchu Czerwiakowa coś się oberwało.
+        Nic nie widząc i nie słysząc, cofnął się ku drzwiom i wyszedł…
+        Powlókł się machinalne do domu i nie zdejmując munduru, położył się na kanapie i… umarł.""";
+        AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(dto)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotChangePassword_OldNasswordTooShortTest() {
+        String oldPassword = "ufo";
+        String newPassword = "NewPassword123!";
+
+        AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(dto)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotChangePassword_OldPasswordBlankTest() {
+        String oldPassword = "                                               ";
+        String newPassword = "NewPassword123!";
+
+        AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(dto)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotChangePassword_OldPasswordTooLongTest() {
+        String newPassword = "NewPassword123!";
+
+
+        String oldPassword = """
+                 Gdzie Grzegorz?
+                 GRZEGORZ:  Nieszczęście! Oh nieszczęście! panicz się zastrzelił!…
+                """;
+        AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(dto)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
 }
