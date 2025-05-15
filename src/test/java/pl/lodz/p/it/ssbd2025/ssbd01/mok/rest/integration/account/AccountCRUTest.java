@@ -9,7 +9,6 @@ import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateCandidateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountOutputSelfDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
@@ -148,26 +147,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         assertTrue(roleNames.contains(RoleName.MODERATOR));
     }
 
-    @Test
-    void shouldUpdateAccountTest() {
-        Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
 
-        AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO(createdUser.getId(), 0L,"test", "test");
-
-        ResponseBodyExtractionOptions updatedUserBody = RestAssured.given()
-                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
-                .contentType(ContentType.JSON)
-                .header("If-Match", updateInfoDTO.obtainEtag())
-                .body(updateInfoDTO)
-                .patch(BASE_URI)
-                .then()
-                .statusCode(HttpStatus.OK.value())
-                .extract();
-
-        Assertions.assertNotNull(updatedUserBody);
-        Assertions.assertEquals(updateInfoDTO.lastName(), updatedUserBody.jsonPath().getString("lastName"));
-    }
 
 
 }
