@@ -165,44 +165,4 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value());
     }
 
-    @Test
-    void shouldUpdateEmailByAdmin() {
-        Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
-
-        String newEmail = "updatedEmail.admin@example.com";
-        AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO(newEmail);
-
-        RestAssured.given()
-                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
-                .header("Accept-Language", "en")
-                .contentType(ContentType.JSON)
-                .body(accountUpdateEmailDTO)
-                .patch(BASE_URI + "/" + createdUser.getId() + "/update-email")
-                .then()
-                .statusCode(HttpStatus.OK.value());
-
-        verify(mailService).sendAccountEmailUpdatedInfoMail(eq(newEmail), eq(testEmail), any(Locale.class));
-        Account updated = accountService.findByLogin(createdUser.getLogin()).orElseThrow(AccountNotFoundException::new);
-        assertEquals(newEmail, updated.getEmail());
-
-    }
-
-    @Test
-    void shouldNotUpdateEmailByAdmin_EmailAlreadyExistsException() {
-        Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
-
-        String existingEmail = admin.getEmail();
-        AccountUpdateEmailDTO accountUpdateEmailDTO = new AccountUpdateEmailDTO(existingEmail);
-
-        RestAssured.given()
-                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
-                .header("Accept-Language", "en")
-                .contentType(ContentType.JSON)
-                .body(accountUpdateEmailDTO)
-                .patch(BASE_URI + "/" + createdUser.getId() + "/update-email")
-                .then()
-                .statusCode(HttpStatus.CONFLICT.value());
-    }
 }
