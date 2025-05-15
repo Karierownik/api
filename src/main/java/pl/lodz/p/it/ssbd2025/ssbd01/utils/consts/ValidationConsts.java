@@ -42,6 +42,12 @@ public class ValidationConsts {
 
     public static final String ACCOUNT_TOKEN_BLANK = "account.token.blank";
 
+    public static final int TWO_FACTOR_CODE_MIN_LENGTH = 8;
+    public static final int TWO_FACTOR_CODE_MAX_LENGTH = 8;
+    public static final String TWO_FACTOR_CODE_BLANK = "two.factor.code.blank";
+    public static final String TWO_FACTOR_CODE_TOO_SHORT = "two.factor.code.too.short";
+    public static final String TWO_FACTOR_CODE_TOO_LONG = "two.factor.code.too.long";
+
     public static final int ACCOUNT_LANGUAGE_LENGTH_INT = 2;
     public static final String ACCOUNT_LANGUAGE_BLANK = "account.language.blank";
     public static final String ACCOUNT_LANGUAGE_LENGTH = "account.language.length";

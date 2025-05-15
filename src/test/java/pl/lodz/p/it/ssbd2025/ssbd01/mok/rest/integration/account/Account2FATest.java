@@ -17,6 +17,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.time.LocalDateTime;
 import java.util.Locale;
@@ -139,6 +140,73 @@ class Account2FATest extends AccountIntegrationTestBase{
                 .post( "api/auth/two-factor" )
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotAuthenticate2FA_codeBlank() {
+        admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
+        admin.setTwoFactorEnabled(true);
+        testService.saveAndFlush(admin);
+
+        Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
+        String twoFactorCode = authProvider.getRandomNumber(8);
+        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        RestAssured.given()
+                .cookie(twoFactorCookie.getName(), twoFactorCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body("{}")
+                .header("Accept-Language", "pl")
+                .post( "api/auth/two-factor" )
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message[0]", org.hamcrest.Matchers.containsString(ValidationConsts.TWO_FACTOR_CODE_BLANK));
+    }
+
+    @Test
+    void shouldNotAuthenticate2FA_codeTooShort() {
+        admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
+        admin.setTwoFactorEnabled(true);
+        testService.saveAndFlush(admin);
+
+        Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
+        String twoFactorCode = authProvider.getRandomNumber(8);
+        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        TwoFactorCodeDTO twoFactorCodeDTO = new TwoFactorCodeDTO("1");
+
+        RestAssured.given()
+                .cookie(twoFactorCookie.getName(), twoFactorCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "pl")
+                .body(twoFactorCodeDTO)
+                .post( "api/auth/two-factor" )
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message[0]", org.hamcrest.Matchers.containsString(ValidationConsts.TWO_FACTOR_CODE_TOO_SHORT));
+    }
+
+    @Test
+    void shouldNotAuthenticate2FA_codeTooLong() {
+        admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
+        admin.setTwoFactorEnabled(true);
+        testService.saveAndFlush(admin);
+
+        Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
+        String twoFactorCode = authProvider.getRandomNumber(8);
+        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        TwoFactorCodeDTO twoFactorCodeDTO = new TwoFactorCodeDTO("1111111111");
+
+        RestAssured.given()
+                .cookie(twoFactorCookie.getName(), twoFactorCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "pl")
+                .body(twoFactorCodeDTO)
+                .post( "api/auth/two-factor" )
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message[0]", org.hamcrest.Matchers.containsString(ValidationConsts.TWO_FACTOR_CODE_TOO_LONG));
     }
 
     @Test
