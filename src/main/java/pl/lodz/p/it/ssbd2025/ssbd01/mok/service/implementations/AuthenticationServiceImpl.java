@@ -11,9 +11,13 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.Invalid2faCodeException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.BlockedAccountExceptionUnauthorized;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.InvalidLoginOrPasswordException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.NotVerifiedAccountException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
@@ -47,11 +51,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                     new UsernamePasswordAuthenticationToken(login, password)
             );
         } catch (LockedException e) {
-            throw new BlockedAccountException();
+            throw new BlockedAccountExceptionUnauthorized();
         } catch (DisabledException e) {
             throw new NotVerifiedAccountException();
         } catch (AccountNotFoundException | BadCredentialsException e) {
-            throw new InvalidEmailOrPasswordException();
+            throw new InvalidLoginOrPasswordException();
         }
         return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
     }

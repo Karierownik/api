@@ -157,7 +157,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .body(accountUpdateSelfInfoDTO)
                 .patch(BASE_URI + "/self")
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
     }
 
     @Test
@@ -308,7 +308,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
     }
 
     @Test
-    void shouldReturnForbiddenWhenUpdatingAnyAccountWithoutAuthCookie() {
+    void shouldReturnUnauthorizedWhenUpdatingAnyAccountWithoutAuthCookie() {
         Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
         Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
 
@@ -325,7 +325,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .body(updateInfoDTO)
                 .patch(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
     }
 
     @Test

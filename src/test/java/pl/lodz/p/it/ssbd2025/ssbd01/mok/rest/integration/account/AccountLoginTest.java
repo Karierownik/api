@@ -63,7 +63,7 @@ class AccountLoginTest extends AccountIntegrationTestBase {
                 .header("Accept-Language", "pl")
                 .post("api/auth/login")
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .statusCode(HttpStatus.UNAUTHORIZED.value())
                 .body("message", org.hamcrest.Matchers.containsString(I18n.INVALID_LOGIN_OR_PASSWORD));
     }
 
@@ -76,7 +76,7 @@ class AccountLoginTest extends AccountIntegrationTestBase {
                 .header("Accept-Language", "pl")
                 .post("api/auth/login")
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .statusCode(HttpStatus.UNAUTHORIZED.value())
                 .body("message", org.hamcrest.Matchers.containsString(I18n.INVALID_LOGIN_OR_PASSWORD));
     }
 

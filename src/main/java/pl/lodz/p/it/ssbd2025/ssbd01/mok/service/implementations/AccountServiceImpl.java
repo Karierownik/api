@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountExceptionBadRequest;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.InvalidPasswordException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenAlreadyUsedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
@@ -282,7 +282,7 @@ public class AccountServiceImpl implements AccountService {
             throw new AccountNotVerifiedException();
         }
         if (account.getBlockedTill() != null && account.getBlockedTill().isAfter(LocalDateTime.now())) {
-            throw new BlockedAccountException();
+            throw new BlockedAccountExceptionBadRequest();
         }
     }
 
