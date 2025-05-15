@@ -18,6 +18,8 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
     @Autowired
     PasswordEncoder passwordEncoder;
 
+    // TODO: Add tests that check whether validation is working (sending empty/not fulfilling passwords)
+
     @Test
     void shouldChangeOwnPassword() {
         String oldPassword = "OldPassword123!";
@@ -91,6 +93,26 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
 
         Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
         assertTrue(passwordEncoder.matches(password2, updatedUser.getPasswordHash()));
+    }
+
+    @Test
+    void shouldFailToChangeOwnPasswordWithoutAuthCookie() {
+        String oldPassword = "OldPassword123!";
+        String newPassword = "NewPassword123!";
+
+        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordHash(passwordEncoder.encode(oldPassword));
+        testService.saveAndFlush(account);
+
+        AccountChangeSelfPasswordDTO dto = new AccountChangeSelfPasswordDTO(oldPassword, newPassword);
+
+        RestAssured.given()
+                // No auth cookie
+                .contentType(ContentType.JSON)
+                .body(dto)
+                .post(BASE_URI + "/self/change-password")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
     }
 
 }
