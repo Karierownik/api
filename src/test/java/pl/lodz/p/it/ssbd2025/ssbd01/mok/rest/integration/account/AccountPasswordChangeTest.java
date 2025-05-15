@@ -113,4 +113,50 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.NOT_FOUND.value());
     }
+
+    @Test
+    void shouldNotChangePassword_NewPasswordTooShortTest() {
+        String password = "123";
+        AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO = new AccountChangePasswordByAdminDTO(password);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(accountChangePasswordByAdminDTO)
+                .post(BASE_URI + "/" + admin.getId() + "/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotChangePassword_NewPasswordBlankTest() {
+        String password = "            ";
+        AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO = new AccountChangePasswordByAdminDTO(password);
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(accountChangePasswordByAdminDTO)
+                .post(BASE_URI + "/" + admin.getId() + "/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotChangePassword_NewPasswordTooLongTest() {
+        String password = """
+       Jestem piramidalnie głupi“ — pomyślał.
+        Ale nic mu to nie pomogło.
+        --Ja, Roku Pańskiego dwa tysiące dwudziestego piątego""";
+        AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO = new AccountChangePasswordByAdminDTO(password);
+
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .body(accountChangePasswordByAdminDTO)
+                .post(BASE_URI + "/" + admin.getId() + "/change-password")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+
 }
