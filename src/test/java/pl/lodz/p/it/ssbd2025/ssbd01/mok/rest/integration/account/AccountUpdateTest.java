@@ -4,6 +4,7 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.response.ResponseBodyExtractionOptions;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.util.Set;
 import java.util.UUID;
@@ -23,6 +25,109 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class AccountUpdateTest extends AccountIntegrationTestBase {
 
     // TODO: Add tests that check whether validation is working (sending empty body)
+
+    @Test
+    void shouldReturnBadRequestWithSpecificValidationMessagesWhenSelfUpdateValidationFails() {
+        Response getResponse = RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .accept(ContentType.JSON)
+                .get(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .response();
+
+        String etag = getResponse.getHeader("ETag");
+        Long version = getResponse.jsonPath().getLong("version");
+
+        // 1. Empty body (both fields missing)
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body("{}")
+                .patch(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItems(
+                        ValidationConsts.ACCOUNT_FIRST_NAME_BLANK,
+                        ValidationConsts.ACCOUNT_LAST_NAME_BLANK
+                ));
+
+        // 2. Blank firstName
+        AccountUpdateSelfInfoDTO blankFirstName = new AccountUpdateSelfInfoDTO(version, "   ", "ValidLastName");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(blankFirstName)
+                .patch(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
+
+        // 3. Blank lastName
+        AccountUpdateSelfInfoDTO blankLastName = new AccountUpdateSelfInfoDTO(version, "ValidFirstName", "   ");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(blankLastName)
+                .patch(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
+
+        // 4. Too short firstName
+        AccountUpdateSelfInfoDTO shortFirstName = new AccountUpdateSelfInfoDTO(version, "A", "ValidLastName");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(shortFirstName)
+                .patch(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
+
+        // 5. Too short lastName
+        AccountUpdateSelfInfoDTO shortLastName = new AccountUpdateSelfInfoDTO(version, "ValidFirstName", "A");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(shortLastName)
+                .patch(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT));
+
+        // 6. Too long firstName
+        String longFirstName = "F".repeat(ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH + 1);
+        AccountUpdateSelfInfoDTO longFirstNameDto = new AccountUpdateSelfInfoDTO(version, longFirstName, "ValidLastName");
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(longFirstNameDto)
+                .patch(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG));
+
+        // 7. Too long lastName
+        String longLastName = "L".repeat(ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH + 1);
+        AccountUpdateSelfInfoDTO longLastNameDto = new AccountUpdateSelfInfoDTO(version, "ValidFirstName", longLastName);
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .contentType(ContentType.JSON)
+                .header("If-Match", etag)
+                .body(longLastNameDto)
+                .patch(BASE_URI + "/self")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
+    }
 
     @Test
     void shouldReturnForbiddenWhenUpdatingSelfWithoutAuthCookie() {
