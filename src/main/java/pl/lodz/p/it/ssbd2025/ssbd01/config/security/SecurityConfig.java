@@ -63,8 +63,6 @@ public class SecurityConfig {
                                         "/api/accounts/reset-password",
                                         "/api/accounts/verify-email",
                                         "/api/auth/login",
-                                        "/api/auth/refresh",
-                                        "/api/auth/logout",
                                         "/api/auth/two-factor",
                                         "/swagger-ui/*",
                                         "/v3/api-docs/**"
