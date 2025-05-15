@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ public class TestServiceImpl {
     MOKLoginAttemptRepository mokLoginAttemptRepository;
     TokenRepository tokenRepository;
     RoleRepository roleRepository;
+    PasswordEncoder passwordEncoder;
 
     public void deleteAllInBatch() {
         tokenRepository.deleteAllInBatch();

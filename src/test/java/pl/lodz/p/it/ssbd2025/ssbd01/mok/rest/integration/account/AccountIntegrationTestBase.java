@@ -1,11 +1,14 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
+import io.restassured.filter.log.RequestLoggingFilter;
+import io.restassured.filter.log.ResponseLoggingFilter;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -41,6 +44,8 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     protected AccountService accountService;
     @Autowired
     protected TestServiceImpl testService;
+    @Autowired
+    protected PasswordEncoder passwordEncoder;
 
 
     @MockitoBean
@@ -48,8 +53,12 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
 
     @BeforeEach
     void setup() {
+        RestAssured.filters(new RequestLoggingFilter(), new ResponseLoggingFilter());
         RestAssured.port = port;
         testService.deleteAllInBatch();
+        admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
+        moderator.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
+        candidate.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
         admin.setActive(true);
         admin.setVerified(true);
         admin.setBlockedTill(null);
