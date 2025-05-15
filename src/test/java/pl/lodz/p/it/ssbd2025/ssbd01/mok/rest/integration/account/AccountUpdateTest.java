@@ -24,8 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AccountUpdateTest extends AccountIntegrationTestBase {
 
-    // TODO: Add tests that check whether validation is working (sending empty body)
-
     @Test
     void shouldReturnBadRequestWithSpecificValidationMessagesWhenSelfUpdateValidationFails() {
         Response getResponse = RestAssured.given()

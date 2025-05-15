@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.ResponseBodyExtractionOptions;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 import java.util.*;
 
@@ -182,7 +185,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.FORBIDDEN.value())
+                .body("message", Matchers.containsString(I18n.ACCESS_DENIED_EXCEPTION));
 
         Optional<Account> account = accountService.findByLogin(testLogin);
         assertThrows(AccountNotFoundException.class, () -> account.orElseThrow(AccountNotFoundException::new));
@@ -209,7 +213,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO2)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.CONFLICT.value());
+                .statusCode(HttpStatus.CONFLICT.value())
+                .body("message", Matchers.containsString(I18n.LOGIN_ALREADY_EXISTS_EXCEPTION));
     }
 
     @Test
@@ -233,7 +238,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO2)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.CONFLICT.value());
+                .statusCode(HttpStatus.CONFLICT.value())
+                .body("message", Matchers.containsString(I18n.EMAIL_ALREADY_EXISTS_EXCEPTION));
     }
 
     @Test
@@ -247,7 +253,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_PASSWORD_BLANK));
     }
 
     @Test
@@ -260,7 +267,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ROLE_NAMES_IS_NULL));
     }
 
     @Test
@@ -274,7 +282,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ROLE_NAMES_IS_EMPTY));
     }
 
     @Test
@@ -288,7 +297,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
     }
 
     @Test
@@ -302,7 +312,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
     }
 
     @Test
@@ -316,7 +327,8 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body(accountCreateWithRolesDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
     }
 
 
