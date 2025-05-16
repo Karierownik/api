@@ -23,6 +23,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
 import java.time.LocalDateTime;
@@ -34,6 +35,7 @@ import java.util.function.Predicate;
 @Service
 @RequiredArgsConstructor
 @OptimisticLockHandling
+@MethodCallLogged
 @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
 public class AuthenticationServiceImpl implements AuthenticationService {
 
