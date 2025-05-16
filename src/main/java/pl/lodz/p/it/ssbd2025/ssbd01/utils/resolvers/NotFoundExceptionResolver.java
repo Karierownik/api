@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ExceptionOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.NotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 
 @Hidden
 @RestControllerAdvice

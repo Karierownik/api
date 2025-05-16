@@ -16,20 +16,16 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 @RequestMapping(APPLICATION_CONTEXT + "/accounts")
 public interface AccountController {
 
-    /* create methods */
     @PostMapping(path = "register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> createCandidateAccount(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language, // nagłówek dołączany domyślnie przez przeglądarkę
+    ResponseEntity<Void> createCandidateAccount(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
                                                 @RequestBody @Valid AccountCreateCandidateDTO accountCreateCandidateDTO);
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> createAccountWithRoles(@RequestBody @Valid AccountCreateWithRolesDTO accountCreateWithRolesDTO);
 
-
-    /* read methods */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<AccountOutputDTO>> findAll(@RequestParam(value = "email", required = false) String email,
                                                    @RequestParam(value = "role", required = false) RoleName roleName);
-
 
     @GetMapping(path = "{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> findById(@PathVariable UUID id);
@@ -43,7 +39,6 @@ public interface AccountController {
     @GetMapping(path = "/{id}/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(@PathVariable UUID id);
 
-    /* update methods */
     @PatchMapping(path = "self", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
                                                            @RequestBody @Valid AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO);
@@ -82,7 +77,6 @@ public interface AccountController {
     @PostMapping(path = "self/disable-2fa", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> disable2fa();
 
-    /* delete methods */
     @DeleteMapping(path = "{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> unblockAccount(@PathVariable UUID id);
 

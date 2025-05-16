@@ -14,16 +14,13 @@ public interface AccountMapper {
 
     AccountMapper INSTANCE = Mappers.getMapper(AccountMapper.class);
 
-
     @Mapping(source = "password", target = "passwordHash")
     @Mapping(expression = "java(language.substring(0, 2))", target = "language")
     Account toAccount(AccountCreateCandidateDTO accountCreateCandidateDTO, @Context String language);
 
-
     @Mapping(source = "password", target = "passwordHash")
     @Mapping(expression = "java(language.substring(0, 2))", target = "language")
     Account toAccount(AccountCreateWithRolesDTO accountCreateWithRolesDTO, @Context String language);
-
 
     @Mapping(source = "roles", target = "roles", qualifiedByName = "mapRoles")
     AccountOutputDTO toAccountOutputDTO(Account account);
@@ -58,7 +55,5 @@ public interface AccountMapper {
 //            target.setRoles(new java.util.HashSet<>(source.getRoles()));
 //        }
 //    }
-
-
 }
 

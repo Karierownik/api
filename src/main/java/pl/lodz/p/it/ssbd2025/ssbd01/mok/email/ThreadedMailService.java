@@ -20,7 +20,6 @@ public class ThreadedMailService implements MailService {
     @Override
     public void sendPasswordResetMail(String to, Locale locale, String token) {
         Thread.ofVirtual().start(() -> mailService.sendPasswordResetMail(to, locale, token));
-
     }
 
     @Override

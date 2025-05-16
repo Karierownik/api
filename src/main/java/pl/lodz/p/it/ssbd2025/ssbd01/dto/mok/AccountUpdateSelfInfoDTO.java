@@ -7,6 +7,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 
 public record AccountUpdateSelfInfoDTO(
+
         @Etaggable Long version,
 
         @NotBlank(message = ValidationConsts.ACCOUNT_FIRST_NAME_BLANK)

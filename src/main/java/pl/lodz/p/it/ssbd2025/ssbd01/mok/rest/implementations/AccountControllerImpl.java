@@ -51,7 +51,6 @@ public class AccountControllerImpl implements AccountController {
                 : ResponseEntity.ok(accounts.stream().map(AccountMapper.INSTANCE::toAccountOutputDTO).toList());
     }
 
-    // ulalla
     @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> createAccountWithRoles(AccountCreateWithRolesDTO accountCreateWithRolesDTO) {
