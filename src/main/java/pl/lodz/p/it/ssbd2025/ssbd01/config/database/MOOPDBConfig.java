@@ -37,7 +37,7 @@ public class MOOPDBConfig {
 
         return builder
                 .dataSource(dataSource)
-                .packages("pl.lodz.p.it.ssbd2025.ssbd01.entities") // todo: bez moop ponieważ wszystkie korzystają z abstract entity, które zawiera Account z mok
+                .packages("pl.lodz.p.it.ssbd2025.ssbd01.entities")
                 .persistenceUnit("moopPersistenceUnit")
                 .properties(vendorProperties)
                 .build();

@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ExceptionOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BadRequestException;
 
-
 @Hidden
 @Order(2)
 @RestControllerAdvice

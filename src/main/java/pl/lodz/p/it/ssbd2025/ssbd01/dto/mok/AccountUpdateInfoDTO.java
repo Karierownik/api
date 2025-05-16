@@ -9,7 +9,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 import java.util.UUID;
 
 public record AccountUpdateInfoDTO (
+
         @Etaggable UUID id,
+
         @Etaggable Long version,
 
         @NotBlank(message = ValidationConsts.ACCOUNT_FIRST_NAME_BLANK)

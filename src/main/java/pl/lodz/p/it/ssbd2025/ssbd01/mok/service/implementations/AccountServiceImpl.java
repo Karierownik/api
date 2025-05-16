@@ -249,28 +249,23 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
-    // TODO: RETRIABLE W TYM MIEJSCU TO KWESTIA SPORNA
     @Override
     public void changePassword(String login, String oldPassword, String newPassword) {
         Account account = mokAccountRepository.findByLogin(login)
                 .orElseThrow(AccountNotFoundException::new);
 
-        // Check if old password matches current password
         if (!passwordEncoder.matches(oldPassword, account.getPasswordHash())) {
             throw new InvalidPasswordException();
         }
 
-        // Check if new password is the same as current password
         if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
             throw new PasswordHaveBeenUsedBeforeException();
         }
 
-        // Check if new password was used before
         if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(newPassword, oldPasswordHash))) {
             throw new PasswordHaveBeenUsedBeforeException();
         }
-
-        // Update password
+        
         account.getOldPasswordHashes().add(account.getPasswordHash());
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         mokAccountRepository.saveAndFlush(account);

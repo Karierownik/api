@@ -29,7 +29,6 @@ public class MailServiceImpl implements MailService {
     private final ResourceBundleMessageSource emailMessageSource;
     private final MailTemplateService mailTemplateService;
 
-
     private void sendHtmlMessage(String to, String subject, String htmlBody) {
         MimeMessage message = mailSender.createMimeMessage();
 
@@ -44,7 +43,6 @@ public class MailServiceImpl implements MailService {
         }
         mailSender.send(message);
     }
-
 
     @Override
     public void sendPasswordResetMail(String to, Locale locale, String token) {
