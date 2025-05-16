@@ -38,6 +38,7 @@ public abstract class AbstractEntity implements Serializable {
     @CreatedBy
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY, referencedColumnName = DatabaseConsts.ID, updatable = false)
+    @ToString.Exclude
     private Account createdBy;
 
     @CreatedDate
@@ -51,6 +52,7 @@ public abstract class AbstractEntity implements Serializable {
     @LastModifiedBy
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY, referencedColumnName = DatabaseConsts.ID)
+    @ToString.Exclude
     private Account modifiedBy;
 
     public boolean equalsVersion(AbstractEntity other) {

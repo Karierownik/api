@@ -26,6 +26,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 
@@ -36,6 +37,7 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 @OptimisticLockHandling
+@MethodCallLogged
 @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
 public class AccountServiceImpl implements AccountService {
 

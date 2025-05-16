@@ -63,10 +63,14 @@ public class SecurityConfig {
                                         "/api/accounts/reset-password",
                                         "/api/accounts/verify-email",
                                         "/api/auth/login",
-                                        "/api/auth/two-factor",
-                                        "/swagger-ui/*",
-                                        "/v3/api-docs/**"
+                                        "/api/auth/two-factor"
+
                                 ).anonymous()
+                                .requestMatchers(
+                                        "/swagger-ui/*",
+                                        "/v3/api-docs/**",
+                                        "/actuator/**")
+                                .permitAll()
                                 .anyRequest().authenticated())
                 .cors(cors -> cors.configurationSource(_ -> corsConfigurationSource()))
                 .sessionManagement(sessionManagement ->

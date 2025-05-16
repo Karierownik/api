@@ -22,6 +22,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AuthenticationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
 import java.util.Locale;
@@ -29,6 +30,7 @@ import java.util.Locale;
 @RestController
 @RequiredArgsConstructor
 @Transactional(propagation = Propagation.NEVER, transactionManager = "mokTransactionManager")
+@MethodCallLogged
 public class AuthenticationControllerImpl implements AuthenticationController {
 
     private final AuthenticationService authenticationService;
@@ -42,7 +44,6 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     public ResponseEntity<Void> login(String language ,LoginDTO loginDTO, HttpServletRequest request,
                                       HttpServletResponse response) {
         Account accountByLogin = authenticationService.login(loginDTO.login(), loginDTO.password());
-
 
         if (accountByLogin.isTwoFactorEnabled()) {
             Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(accountByLogin);
