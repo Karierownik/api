@@ -33,7 +33,7 @@ public class ValidationConsts {
     public static final String ACCOUNT_LAST_NAME_TOO_LONG = "account.last.name.too.long";
 
     public static final String ACCOUNT_EMAIL_BLANK = "account.email.blank";
-    public static final String ACCOUNT_EMAIL_INVALD_FORMAT = "account.email.invalid.format";
+    public static final String ACCOUNT_EMAIL_INVALID_FORMAT = "account.email.invalid.format";
 
     public static final int EMAIL_MAX_LENGTH = 50;
     public static final int ACCOUNT_LANGUAGE_MAX_LENGTH = 25;

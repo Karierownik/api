@@ -54,7 +54,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
     }
 
     @Test
-    void shouldUpdateEmail() throws Exception {
+    void shouldUpdateEmail() {
         String oldEmail = admin.getEmail();
         String newEmail = "another.email@example.com";
 
@@ -193,7 +193,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/self/request-email-update")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
     }
 
     @Test
@@ -208,7 +208,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/self/request-email-update")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
     }
 
     @Test
@@ -223,7 +223,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/self/request-email-update")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
     }
 
 }

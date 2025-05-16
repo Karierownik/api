@@ -4,7 +4,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.hamcrest.Matchers;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateEmailDTO;
@@ -121,7 +120,7 @@ class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
     }
 
     @Test
@@ -136,7 +135,7 @@ class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
     }
 
     @Test
@@ -151,6 +150,6 @@ class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
     }
 }

@@ -18,7 +18,7 @@ public record AccountCreateCandidateDTO(
     String password,
 
     @NotBlank(message = ValidationConsts.ACCOUNT_EMAIL_BLANK)
-    @Email(message = ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT)
+    @Email(message = ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT)
     String email,
 
     @NotBlank(message = ValidationConsts.ACCOUNT_FIRST_NAME_BLANK)

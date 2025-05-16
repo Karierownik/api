@@ -27,8 +27,8 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.UNAUTHORIZED.value());
 
-        Account notblockedUser = testService.findByLogin(admin.getLogin());
-        assertTrue(notblockedUser.isActive());
+        Account notBlockedUser = testService.findByLogin(admin.getLogin());
+        assertTrue(notBlockedUser.isActive());
     }
 
     @Test
@@ -47,8 +47,8 @@ class AccountBlockingTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.FORBIDDEN.value());
 
-        Account notblockedUser = testService.findByLogin(admin.getLogin());
-        assertTrue(notblockedUser.isActive());
+        Account notBlockedUser = testService.findByLogin(admin.getLogin());
+        assertTrue(notBlockedUser.isActive());
     }
 
 
