@@ -8,7 +8,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountCreateWithRolesDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -34,7 +33,7 @@ public class AccountAuditorTest extends AccountIntegrationTestBase {
                 .extract()
                 .header("location");
 
-        Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
+        Account testAccount = testService.findByLogin(testLogin);
         assertEquals(admin.getId(), testAccount.getCreatedBy().getId());
         assertNotNull(testAccount.getCreatedAt());
         assertEquals(admin.getId(), testAccount.getModifiedBy().getId());
@@ -44,9 +43,9 @@ public class AccountAuditorTest extends AccountIntegrationTestBase {
     @Test
     void shouldSetModifiedByTest() {
         Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
+        Account createdUser = testService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
 
-        Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
+        Account testAccount = testService.findByLogin(testLogin);
 
         assertNull(testAccount.getCreatedBy());
         assertNotNull(testAccount.getCreatedAt());
@@ -66,7 +65,7 @@ public class AccountAuditorTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value())
                 .extract();
 
-        testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
+        testAccount = testService.findByLogin(testLogin);
 
         assertNull(testAccount.getCreatedBy());
         assertNotNull(testAccount.getCreatedAt());

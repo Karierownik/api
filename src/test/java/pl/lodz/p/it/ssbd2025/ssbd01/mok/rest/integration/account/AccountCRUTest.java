@@ -298,7 +298,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .post(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALD_FORMAT));
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
     }
 
     @Test
@@ -331,5 +331,346 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
     }
 
+    @Test
+    void shouldNotCreateCandidateAccount_BlankLoginTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(" ", testPassword, testEmail, testFirstName, testLastName);
 
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LOGIN_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_LoginTooShortTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO("a", testPassword, testEmail, testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LOGIN_TOO_SHORT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_LoginToLongTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO("a".repeat(101), testPassword, testEmail, testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LOGIN_TOO_LONG));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_BlankPasswordTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, " ", testEmail, testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_PASSWORD_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_PasswordTooShortTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, "a", testEmail, testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_PASSWORD_TOO_SHORT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_PasswordTooLongTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, "a".repeat(101), testEmail, testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_PASSWORD_TOO_LONG));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_BlankEmailTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, " ", testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_EmailInvalidFormatTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "invalidEmail", testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_EmailMissingAtSymbolTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "userexample.com", testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_EmailMissingDomainNameTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "user@.com", testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_EmailMissingUsernameTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "@example.com", testFirstName, testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_BlankFirstNameTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, " ", testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_FirstNameTooShortTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, "a", testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_FirstNameTooLongTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, "a".repeat(101), testLastName);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_BlankLastNameTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, " ");
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_LastNameTooShortTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, "a");
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_LastNameTooLongTest() {
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, "a".repeat(101));
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body(accountCreateCandidateDTO)
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_MissingLoginTest() {
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body("""
+                          {
+                            "password": "ValidPassword",
+                            "email": "ValidEmail@example.com",
+                            "firstName": "ValidFirstName",
+                            "lastName": "ValidLastName"
+                          }
+                        """
+                )
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LOGIN_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_MissingPasswordTest() {
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body("""
+                          {
+                            "login": "ValidLogin",
+                            "email": "ValidEmail@example.com",
+                            "firstName": "ValidFirstName",
+                            "lastName": "ValidLastName"
+                          }
+                        """
+                )
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_PASSWORD_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_MissingEmailTest() {
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body("""
+                          {
+                            "login": "ValidLogin",
+                            "password": "ValidPassword",
+                            "firstName": "ValidFirstName",
+                            "lastName": "ValidLastName"
+                          }
+                        """
+                )
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_EMAIL_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_MissingFirstNameTest() {
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body("""
+                          {
+                            "login": "ValidLogin",
+                            "password": "ValidPassword",
+                            "email": "ValidEmail@example.com",
+                            "lastName": "ValidLastName"
+                          }
+                        """
+                )
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
+    }
+
+    @Test
+    void shouldNotCreateCandidateAccount_MissingLastNameTest() {
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header("Accept-Language", "en")
+                .body("""
+                          {
+                            "login": "ValidLogin",
+                            "password": "ValidPassword",
+                            "email": "ValidEmail@example.com",
+                            "firstName": "ValidFirstName"
+                          }
+                        """
+                )
+                .post(BASE_URI + "/register")
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
+    }
 }
