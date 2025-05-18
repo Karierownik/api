@@ -21,17 +21,17 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@IdClass(AccountAttributeId.class)
 public class AccountAttribute {
 
-    @EmbeddedId
-    private AccountAttributeId id;
-
+    @Id
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_ACCOUNT_ID, nullable = false,
             referencedColumnName = DatabaseConsts.ID,
             foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_ACCOUNT_ID_FK))
     private Account account;
 
+    @Id
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_ATTRIBUTE_ID, nullable = false,
             referencedColumnName = DatabaseConsts.ID,
@@ -40,4 +40,5 @@ public class AccountAttribute {
 
     @Column(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_VALUE, length = ValidationConsts.ATTRIBUTE_VALUE_MAX_LENGTH, nullable = false, updatable = true)
     private String value;
+
 }
