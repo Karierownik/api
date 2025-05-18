@@ -110,11 +110,6 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Override
-    public void createOneTimePasswordToken(Account account) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
     public Token getValidTokenOfType(UUID id, TokenType type) {
         Token token = tokenRepository.findByIdAndTokenType(id, type).orElseThrow(TokenNotFoundException::new);
@@ -144,5 +139,15 @@ public class TokenServiceImpl implements TokenService {
     @Override
     public void deleteTokenOfType(Account account, TokenType tokenType) {
         tokenRepository.getTokenByAccountAndTokenType(account, tokenType).ifPresent(tokenRepository::delete);
+    }
+
+    @Override
+    public void createOneTimePasswordToken(Account account, String password) {
+        Token token = new Token(TokenType.ONE_TIME_PASSWORD, account, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(password));
+        tokenRepository.save(token);
+
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        mailService.sendOneTimePasswordMail(account.getEmail(), accountLang, password);
     }
 }

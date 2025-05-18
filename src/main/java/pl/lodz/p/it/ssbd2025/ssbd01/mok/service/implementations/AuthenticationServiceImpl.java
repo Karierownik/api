@@ -11,8 +11,11 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountExceptionBadRequest;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.Invalid2faCodeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.AccountInactiveException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.AccountNotVerifiedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.BlockedAccountExceptionUnauthorized;
@@ -24,8 +27,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -46,6 +51,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final MOKLoginAttemptRepository mokLoginAttemptRepository;
     private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthProvider authProvider;
+    private final TokenService tokenService;
 
     @Override
     public Account login(String login, String password) {
@@ -131,5 +138,28 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
         tokenRepository.delete(token); // password is used, so we delete it
         return account;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    public void sendOneTimeCode(String email, Locale locale) {
+        Account account = mokAccountRepository.findByEmail(email).orElseThrow(AccountNotFoundException::new);
+        tokenService.deleteTokenOfType(account, TokenType.ONE_TIME_PASSWORD);
+        verifyAccount(account);
+        String oneTimePassword = authProvider.generateOneTimePassword(10);
+        tokenService.createOneTimePasswordToken(account, oneTimePassword);
+    }
+
+
+    private void verifyAccount(Account account) {
+        if (!account.isActive()) {
+            throw new AccountInactiveException();
+        }
+        if (!account.isVerified()) {
+            throw new AccountNotVerifiedException();
+        }
+        if (account.getBlockedTill() != null && account.getBlockedTill().isAfter(LocalDateTime.now())) {
+            throw new BlockedAccountExceptionBadRequest();
+        }
     }
 }
