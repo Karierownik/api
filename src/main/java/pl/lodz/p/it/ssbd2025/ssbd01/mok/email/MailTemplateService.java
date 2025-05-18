@@ -41,4 +41,6 @@ public interface MailTemplateService {
     String getAdministratorLoginHtml(Locale locale, String ipAddress);
 
     String get2FAuthenticationCodeHtml(Locale locale, String code);
+
+    String getOneTimePasswordHtml(Locale locale, String password);
 }
