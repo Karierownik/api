@@ -131,6 +131,18 @@ public class AuthProvider {
         return sb.toString();
     }
 
+    public Cookie createOneTimePasswordAuthCookie(Account account) {
+        Instant expiration = Instant.now().plus(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES, ChronoUnit.MINUTES);
+        String authToken = createAccountToken(account, expiration);
+        Cookie oneTimePasswordAuthCookie = new Cookie(AuthConsts.ONE_TIME_PASSWORD_AUTH_COOKIE_NAME, authToken);
+        oneTimePasswordAuthCookie.setHttpOnly(true);
+        oneTimePasswordAuthCookie.setSecure(true);
+        oneTimePasswordAuthCookie.setPath("/");
+        oneTimePasswordAuthCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        oneTimePasswordAuthCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return oneTimePasswordAuthCookie;
+    }
+
 
     public String generateOneTimePassword(int length) {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

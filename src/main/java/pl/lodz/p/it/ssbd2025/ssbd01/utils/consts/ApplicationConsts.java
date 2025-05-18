@@ -14,6 +14,7 @@ public class ApplicationConsts {
     public static final long EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS = 24;
     public static final long EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES = 20;
     public static final long REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS = 24;
+    public static final int ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES = 5;
 
     public static final int TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES = 5;
 }
