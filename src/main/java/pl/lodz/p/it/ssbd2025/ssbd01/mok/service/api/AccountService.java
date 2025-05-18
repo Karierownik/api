@@ -15,6 +15,8 @@ public interface AccountService {
 
     Account createAccountWithRoles(Account account, Set<RoleName> roleNames);
 
+    List<AccountAttribute> getAccountAttributes(String login);
+
     Account findById(UUID id);
 
     Optional<Account> findByLogin(String login);
