@@ -62,7 +62,9 @@ public class SecurityConfig {
                                         "/api/accounts/reset-password",
                                         "/api/accounts/verify-email",
                                         "/api/auth/login",
-                                        "/api/auth/two-factor"
+                                        "/api/auth/two-factor",
+                                        "/api/auth/code-login/request",
+                                        "/api/auth/code-login/verify"
 
                                 ).anonymous()
                                 .requestMatchers(
