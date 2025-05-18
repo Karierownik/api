@@ -119,6 +119,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    public List<AccountAttribute> getAccountAttributes(String login) {
+        return mokAccountAttributeRepository.findByAccount_Login(login);
+    }
+
+    @Override
     public Account findById(UUID id) {
         return mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
     }

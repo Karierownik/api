@@ -36,6 +36,9 @@ public interface AccountController {
     @GetMapping(path = "/self/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LoginAttemptDTO>> findSelfLoginAttempts();
 
+    @GetMapping(path = "/self/attribute", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<AccountAttributeDTO>> findSelfAttributes();
+
     @GetMapping(path = "/{id}/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(@PathVariable UUID id);
 

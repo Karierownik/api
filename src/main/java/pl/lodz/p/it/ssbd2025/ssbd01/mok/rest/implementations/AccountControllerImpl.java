@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.AccountAttribute;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
@@ -92,6 +93,16 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(UUID id) {
         return ResponseEntity.ok(LoginAttemptMapper.INSTANCE.mapToDTO(accountService.getLoginAttemptsByAccountId(id)));
+    }
+
+    @Override
+    public ResponseEntity<List<AccountAttributeDTO>> findSelfAttributes() {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<AccountAttribute> accountAttributes = accountService.getAccountAttributes(login);
+        List<AccountAttributeDTO> dtos = accountAttributes.stream()
+                .map(AccountAttributeMapper.INSTANCE::toAccountAttributeDto)
+                .toList();
+        return ResponseEntity.ok(dtos);
     }
 
     @PreAuthorize("isAuthenticated()")
