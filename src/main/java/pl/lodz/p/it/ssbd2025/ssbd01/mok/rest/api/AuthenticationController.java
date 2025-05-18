@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 
@@ -33,4 +34,10 @@ public interface AuthenticationController {
                                                @CookieValue(name = AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME, required = false) String loginCookie,
                                                @RequestBody @Valid TwoFactorCodeDTO twoFactorCode,
                                                HttpServletResponse response);
+
+    @PostMapping(value = "code-login/verify", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> authenticateUsingOneTimeCode(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
+                                                      @CookieValue(name = AuthConsts.ONE_TIME_PASSWORD_AUTH_COOKIE_NAME, required = false) String loginCookie,
+                                                      @RequestBody @Valid OneTimeCodeDTO oneTimeCode,
+                                                      HttpServletResponse response);
 }
