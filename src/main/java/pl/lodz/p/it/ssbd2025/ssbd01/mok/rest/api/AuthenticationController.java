@@ -7,6 +7,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
@@ -17,8 +18,8 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 public interface AuthenticationController {
 
     @PostMapping(value = "login", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> login(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
-                               @RequestBody @Valid LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response);
+    ResponseEntity<MessageOutputDTO> login(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
+                                           @RequestBody @Valid LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response);
 
     @PostMapping(value = "refresh")
     ResponseEntity<Void> refresh(@CookieValue(name = AuthConsts.REFRESH_COOKIE_NAME, required = false) String refreshToken,
