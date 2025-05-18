@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
@@ -115,6 +116,25 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         response.addCookie(authCookie);
         response.addCookie(refreshCookie);
         response.addCookie(twoFactorAuthCookie);
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> authenticateUsingOneTimeCode(String language, String loginCookie, OneTimeCodeDTO oneTimeCode, HttpServletResponse response) {
+        if (loginCookie == null) {
+            throw new LoginTokenNotFoundException();
+        }
+
+        if (!authProvider.validateToken(loginCookie)) throw new TokenInvalidException();
+        String login = authProvider.extractLogin(loginCookie);
+
+        Account accountByLogin = authenticationService.verifyOneTimeCode(oneTimeCode.code(), login);
+        Account account = accountService.updateLang(language, accountByLogin);
+
+        Cookie authCookie = authProvider.createAuthCookieOneTimeCode(account);
+        Cookie oneTimePasswordCookie = authProvider.expireCookie(authProvider.createOneTimePasswordAuthCookie(account));
+        response.addCookie(authCookie);
+        response.addCookie(oneTimePasswordCookie);
         return ResponseEntity.ok().build();
     }
 }

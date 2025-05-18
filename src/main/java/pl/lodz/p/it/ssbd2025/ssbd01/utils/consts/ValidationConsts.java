@@ -131,4 +131,11 @@ public class ValidationConsts {
     public static final int TOKEN_CONTENT_MAX_LENGTH = 128;
     public static final int TOKEN_TOKEN_TYPE_MAX_LENGTH = 20;
 
+    /* one time code */
+    public static final int ONE_TIME_CODE_MIN_LENGTH = 10;
+    public static final int ONE_TIME_CODE_MAX_LENGTH = 10;
+    public static final String ONE_TIME_CODE_BLANK = "one.time.code.blank";
+    public static final String ONE_TIME_CODE_TOO_SHORT = "one.time.code.too.short";
+    public static final String ONE_TIME_CODE_TOO_LONG = "one.time.code.too.long";
+
 }
