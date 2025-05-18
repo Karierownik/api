@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountChangePasswordByAdminDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
@@ -144,6 +145,26 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         Cookie oneTimePasswordCookie = authProvider.expireCookie(authProvider.createOneTimePasswordAuthCookie(account));
         response.addCookie(authCookie);
         response.addCookie(oneTimePasswordCookie);
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> changePassword(String passwordChangeCookie, AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO, HttpServletResponse response) {
+        if (passwordChangeCookie == null) {
+            throw new LoginTokenNotFoundException();
+        }
+
+        if (!authProvider.validateToken(passwordChangeCookie)) throw new TokenInvalidException();
+        String login = authProvider.extractLogin(passwordChangeCookie);
+        accountService.changePassword(login, accountChangePasswordByAdminDTO.password());
+        Account account = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+
+        Cookie authCookie = authProvider.createAuthCookie(account);
+        Cookie refreshCookie = authProvider.createRefreshCookie(account);
+        Cookie twoFactorAuthCookie = authProvider.expireCookie(authProvider.createPasswordChangeCookie(account));
+        response.addCookie(authCookie);
+        response.addCookie(refreshCookie);
+        response.addCookie(twoFactorAuthCookie);
         return ResponseEntity.ok().build();
     }
 }

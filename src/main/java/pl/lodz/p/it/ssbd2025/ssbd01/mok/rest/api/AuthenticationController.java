@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountChangePasswordByAdminDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
@@ -41,4 +42,10 @@ public interface AuthenticationController {
                                                       @CookieValue(name = AuthConsts.ONE_TIME_PASSWORD_AUTH_COOKIE_NAME, required = false) String loginCookie,
                                                       @RequestBody @Valid OneTimeCodeDTO oneTimeCode,
                                                       HttpServletResponse response);
+
+    @PostMapping(value = "password-change", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> changePassword(@CookieValue(name = AuthConsts.PASSWORD_CHANGE_COOKIE_NAME, required = false) String passwordChangeCookie,
+                                        @RequestBody @Valid AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO,
+                                        HttpServletResponse response);
+
 }
