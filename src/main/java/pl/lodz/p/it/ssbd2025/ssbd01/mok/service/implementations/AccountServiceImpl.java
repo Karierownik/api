@@ -90,6 +90,7 @@ public class AccountServiceImpl implements AccountService {
             account.getRoles().add(role);
         }
         account.setPasswordHash(passwordEncoder.encode(account.getPasswordHash()));
+        account.setPasswordChangeRequired(true);
         try {
             return mokAccountRepository.saveAndFlush(account);
         } catch (DataIntegrityViolationException e) {
@@ -259,6 +260,7 @@ public class AccountServiceImpl implements AccountService {
         }
         account.getOldPasswordHashes().add(account.getPasswordHash());
         account.setPasswordHash(passwordEncoder.encode(newPassword));
+        account.setPasswordChangeRequired(true);
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendPasswordChangeMail(account.getEmail(), accountLang, account.getLogin(), newPassword);
