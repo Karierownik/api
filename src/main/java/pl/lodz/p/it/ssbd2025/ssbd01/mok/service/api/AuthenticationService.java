@@ -11,4 +11,6 @@ public interface AuthenticationService {
     void saveSuccessfulLoginAttempt(String login, int loginAttemptLimit, String clientIP);
 
     void saveFailedLoginAttempt(String login, int loginAttemptLimit, int loginAttemptBlockHours, String clientIP);
+
+    Account verifyOneTimeCode(String code, String email);
 }
