@@ -83,7 +83,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldCreateCandidateAccountTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, testLastName, testLocation);
         RestAssured.given()
                 .contentType(ContentType.JSON)
                 .header("Accept-Language", "en")
@@ -104,7 +104,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotCreateCandidateAccountWithExistingEmailTest() {
         AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(
-                testLogin, testPassword, testEmail, testFirstName, testLastName
+                testLogin, testPassword, testEmail, testFirstName, testLastName, testLocation
         );
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -115,7 +115,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CREATED.value());
 
         AccountCreateCandidateDTO duplicateEmailDTO = new AccountCreateCandidateDTO(
-                "anotherLogin", "anotherPassword", testEmail, "AnotherFirstName", "AnotherLastName"
+                "anotherLogin", "anotherPassword", testEmail, "AnotherFirstName", "AnotherLastName", "AnotherLocation"
         );
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -129,7 +129,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotCreateCandidateAccountWithExistingLoginTest() {
         AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(
-                testLogin, testPassword, testEmail, testFirstName, testLastName
+                testLogin, testPassword, testEmail, testFirstName, testLastName, testLocation
         );
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -140,7 +140,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CREATED.value());
 
         AccountCreateCandidateDTO duplicateLoginDTO = new AccountCreateCandidateDTO(
-                testLogin, "anotherPassword", "anotherEmail@example.com", "AnotherFirstName", "AnotherLastName"
+                testLogin, "anotherPassword", "anotherEmail@example.com", "AnotherFirstName", "AnotherLastName", "AnotherLocation"
         );
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -333,7 +333,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_BlankLoginTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(" ", testPassword, testEmail, testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(" ", testPassword, testEmail, testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -347,7 +347,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_LoginTooShortTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO("a", testPassword, testEmail, testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO("a", testPassword, testEmail, testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -361,7 +361,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_LoginToLongTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO("a".repeat(101), testPassword, testEmail, testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO("a".repeat(101), testPassword, testEmail, testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -375,7 +375,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_BlankPasswordTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, " ", testEmail, testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, " ", testEmail, testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -389,7 +389,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_PasswordTooShortTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, "a", testEmail, testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, "a", testEmail, testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -403,7 +403,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_PasswordTooLongTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, "a".repeat(101), testEmail, testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, "a".repeat(101), testEmail, testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -417,7 +417,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_BlankEmailTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, " ", testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, " ", testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -431,7 +431,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_EmailInvalidFormatTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "invalidEmail", testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "invalidEmail", testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -445,7 +445,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_EmailMissingAtSymbolTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "userexample.com", testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "userexample.com", testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -459,7 +459,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_EmailMissingDomainNameTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "user@.com", testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "user@.com", testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -473,7 +473,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_EmailMissingUsernameTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "@example.com", testFirstName, testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, "@example.com", testFirstName, testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -487,7 +487,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_BlankFirstNameTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, " ", testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, " ", testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -501,7 +501,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_FirstNameTooShortTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, "a", testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, "a", testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -515,7 +515,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_FirstNameTooLongTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, "a".repeat(101), testLastName);
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, "a".repeat(101), testLastName, testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -529,7 +529,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_BlankLastNameTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, " ");
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, " ", testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -543,7 +543,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_LastNameTooShortTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, "a");
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, "a", testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -557,7 +557,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotCreateCandidateAccount_LastNameTooLongTest() {
-        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, "a".repeat(101));
+        AccountCreateCandidateDTO accountCreateCandidateDTO = new AccountCreateCandidateDTO(testLogin, testPassword, testEmail, testFirstName, "a".repeat(101), testLocation);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)

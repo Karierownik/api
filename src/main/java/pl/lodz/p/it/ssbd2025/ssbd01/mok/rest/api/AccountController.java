@@ -94,4 +94,7 @@ public interface AccountController {
 
     @PostMapping(path = "{id}/remove-role", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> removeRoleFromAccount(@PathVariable UUID id, @RequestParam RoleName roleName);
+
+    @GetMapping(path = "locations", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<LocationOutputDTO>> findAllLocations();
 }
