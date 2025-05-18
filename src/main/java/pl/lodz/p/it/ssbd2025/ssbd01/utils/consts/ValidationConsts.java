@@ -69,6 +69,20 @@ public class ValidationConsts {
 
     public static final int SPECIALISATION_DESCRIPTION_MAX_LENGTH = 128;
 
+    /* Attribute */
+    public static final int ATTRIBUTE_NAME_MIN_LENGTH = 2;
+    public static final int ATTRIBUTE_NAME_MAX_LENGTH = 50;
+    public static final int ATTRIBUTE_VALUE_MIN_LENGTH = 1;
+    public static final int ATTRIBUTE_VALUE_MAX_LENGTH = 50;
+
+    public static final String ATTRIBUTE_NAME_BLANK = "attribute.name.blank";
+    public static final String ATTRIBUTE_VALUE_BLANK = "attribute.value.blank";
+    public static final String ATTRIBUTE_NAME_TOO_SHORT = "attribute.name.too.short";
+    public static final String ATTRIBUTE_VALUE_TOO_SHORT = "attribute.value.too.short";
+    public static final String ATTRIBUTE_NAME_TOO_LONG = "attribute.name.too.long";
+    public static final String ATTRIBUTE_VALUE_TOO_LONG = "attribute.value.too.long";
+
+
     /* technology */
 
     public static final int TECHNOLOGY_NAME_MIN_LENGTH = 2;

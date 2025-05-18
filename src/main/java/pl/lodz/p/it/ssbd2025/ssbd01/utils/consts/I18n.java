@@ -35,6 +35,7 @@ public class I18n {
     public static final String TOKEN_NOT_FOUND_EXCEPTION = "token.not.found.exception";
     public static final String ROLE_ALREADY_ASSIGNED_EXCEPTION = "role.already.assigned.exception";
     public static final String ACCOUNT_ROLE_NOT_FOUND_EXCEPTION = "account.role.not.found.exception";
+    public static final String ATTRIBUTE_NOT_FOUND_EXCEPTION = "attribute.not.found.exception";
     public static final String LAST_ROLE_REMOVAL_EXCEPTION = "last.role.removal.exception";
     public static final String ACCOUNT_TEMPORARILY_LOCKED_EXCEPTION = "account.temporarily.locked.exception";
     public static final String INVALID_2FA_CODE = "invalid.2fa.code";
