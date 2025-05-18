@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.ExceptionOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.NotFoundException;
 
 @Hidden
@@ -15,7 +15,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.NotFoundException;
 public class NotFoundExceptionResolver {
 
     @ExceptionHandler(value = {NotFoundException.class})
-    public ResponseEntity<ExceptionOutputDTO> handleNotFoundException(NotFoundException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ExceptionOutputDTO(e.getMessage()));
+    public ResponseEntity<MessageOutputDTO> handleNotFoundException(NotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageOutputDTO(e.getMessage()));
     }
 }

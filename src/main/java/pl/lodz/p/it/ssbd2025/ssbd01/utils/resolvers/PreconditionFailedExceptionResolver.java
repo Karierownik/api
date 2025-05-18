@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.ExceptionOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 
 @Hidden
@@ -15,9 +15,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFa
 public class PreconditionFailedExceptionResolver {
 
     @ExceptionHandler(value = {PreconditionFailedException.class})
-    public ResponseEntity<ExceptionOutputDTO> handlePreconditionFailedException(PreconditionFailedException e) {
+    public ResponseEntity<MessageOutputDTO> handlePreconditionFailedException(PreconditionFailedException e) {
         return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED)
-                .body(new ExceptionOutputDTO(e.getMessage()));
+                .body(new MessageOutputDTO(e.getMessage()));
     }
 
 }

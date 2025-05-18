@@ -11,6 +11,10 @@ public class I18n {
     public static final String REFRESH_TOKEN_NOT_FOUND = "refresh.token.not.found";
     public static final String ACCESS_DENIED_EXCEPTION = "access.denied.exception";
     public static final String LOGIN_TOKEN_NOT_FOUND_EXCEPTION = "login.token.not.found.exception";
+    public static final String TWO_FACTOR_ENABLED = "two.factor.enabled";
+    public static final String PASSWORD_CHANGE_REQUIRED = "password.change.required";
+    public static final String LOGIN_SUCCESS = "login.success";
+
 
     /* general exceptions */
     public static final String INVALID_BASE64UUID_STRING_EXCEPTION = "invalid.base64uuid.string.exception";
