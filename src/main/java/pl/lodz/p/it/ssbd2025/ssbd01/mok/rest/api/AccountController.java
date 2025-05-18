@@ -97,4 +97,7 @@ public interface AccountController {
 
     @GetMapping(path = "locations", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LocationOutputDTO>> findAllLocations();
+
+    @PostMapping(path = "log/role-change/{role}", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> logRoleChange(@PathVariable RoleName role);
 }
