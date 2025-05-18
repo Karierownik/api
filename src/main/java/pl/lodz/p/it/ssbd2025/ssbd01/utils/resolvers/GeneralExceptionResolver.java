@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.ExceptionOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 
 @Hidden
 @Order(500)
@@ -16,8 +16,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.ExceptionOutputDTO;
 public class GeneralExceptionResolver {
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ExceptionOutputDTO> handleGeneralException(Exception e) {
+    public ResponseEntity<MessageOutputDTO> handleGeneralException(Exception e) {
         log.severe(e.getClass().getName() + ": " + e.getMessage());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ExceptionOutputDTO("internal.server.error"));
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageOutputDTO("internal.server.error"));
     }
 }

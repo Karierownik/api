@@ -63,6 +63,8 @@ public class SecurityConfig {
                                         "/api/accounts/verify-email",
                                         "/api/auth/login",
                                         "/api/auth/two-factor",
+                                        "/api/accounts/locations",
+                                        "/api/auth/password-change",
                                         "/api/auth/code-login/request",
                                         "/api/auth/code-login/verify"
 

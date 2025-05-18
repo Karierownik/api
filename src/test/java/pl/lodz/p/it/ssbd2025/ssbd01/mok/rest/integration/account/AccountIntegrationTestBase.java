@@ -30,6 +30,7 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     protected final String testEmail = "test@email.com";
     protected final String testFirstName = "testFirstName";
     protected final String testLastName = "testLastName";
+    protected final String testLocation = "testLocation";
     protected Account admin = new Account("admin", "P@ssw0rd!", "admin@gmail.com", "Admin", "Admin", "PL");
     protected Account candidate = new Account("candidate", "P@ssw0rd!", "candidate@gmail.com", "Admin", "Admin", "PL");
     protected Account moderator = new Account("moderator", "P@ssw0rd!", "moderator@gmail.com", "Admin", "Admin", "PL");

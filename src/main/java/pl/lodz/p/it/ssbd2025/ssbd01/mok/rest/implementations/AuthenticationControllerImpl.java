@@ -9,8 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.LoginTokenNotFoundException;
@@ -22,6 +22,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AuthenticationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
@@ -41,16 +42,23 @@ public class AuthenticationControllerImpl implements AuthenticationController {
 
 
     @Override
-    public ResponseEntity<Void> login(String language ,LoginDTO loginDTO, HttpServletRequest request,
-                                      HttpServletResponse response) {
+    public ResponseEntity<MessageOutputDTO> login(String language, LoginDTO loginDTO, HttpServletRequest request,
+                                                  HttpServletResponse response) {
         Account accountByLogin = authenticationService.login(loginDTO.login(), loginDTO.password());
 
         if (accountByLogin.isTwoFactorEnabled()) {
             Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(accountByLogin);
             response.addCookie(twoFactorCookie);
             tokenService.createTwoFactorAuthToken(accountByLogin, authProvider.getRandomNumber(8));
-            return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(new MessageOutputDTO(I18n.TWO_FACTOR_ENABLED));
         }
+
+        if (accountByLogin.isPasswordChangeRequired()) {
+            Cookie passwordChangeCookie = authProvider.createPasswordChangeCookie(accountByLogin);
+            response.addCookie(passwordChangeCookie);
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(new MessageOutputDTO(I18n.PASSWORD_CHANGE_REQUIRED));
+        }
+
 
         Account account = accountService.updateLang(language, accountByLogin);
 
@@ -68,7 +76,7 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
         response.addCookie(authCookie);
         response.addCookie(refreshCookie);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(new MessageOutputDTO(I18n.LOGIN_SUCCESS));
     }
 
     @Override
@@ -98,7 +106,7 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     }
 
     @Override
-    public ResponseEntity<Void> authenticateTwoFactor(String language ,String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
+    public ResponseEntity<MessageOutputDTO> authenticateTwoFactor(String language, String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
         if (loginCookie==null) {
             throw new LoginTokenNotFoundException();
         }
@@ -109,12 +117,66 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         Account accountByLogin = authenticationService.verifyTwoFactorAuth(twoFactorCode.code(), login);
         Account account = accountService.updateLang(language, accountByLogin);
 
+        if (accountByLogin.isPasswordChangeRequired()) {
+            Cookie passwordChangeCookie = authProvider.createPasswordChangeCookie(accountByLogin);
+            response.addCookie(passwordChangeCookie);
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(new MessageOutputDTO(I18n.PASSWORD_CHANGE_REQUIRED));
+        }
+
         Cookie authCookie = authProvider.createAuthCookie(account);
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
         Cookie twoFactorAuthCookie = authProvider.expireCookie(authProvider.createTwoFactorAuthCookie(account));
         response.addCookie(authCookie);
         response.addCookie(refreshCookie);
         response.addCookie(twoFactorAuthCookie);
+        return ResponseEntity.ok(new MessageOutputDTO(I18n.LOGIN_SUCCESS));
+    }
+
+    @Override
+    public ResponseEntity<Void> authenticateUsingOneTimeCode(String language, String loginCookie, OneTimeCodeDTO oneTimeCode, HttpServletResponse response) {
+        if (loginCookie == null) {
+            throw new LoginTokenNotFoundException();
+        }
+
+        if (!authProvider.validateToken(loginCookie)) throw new TokenInvalidException();
+        String login = authProvider.extractLogin(loginCookie);
+
+        Account accountByLogin = authenticationService.verifyOneTimeCode(oneTimeCode.code(), login);
+        Account account = accountService.updateLang(language, accountByLogin);
+
+        Cookie authCookie = authProvider.createAuthCookieOneTimeCode(account);
+        Cookie oneTimePasswordCookie = authProvider.expireCookie(authProvider.createOneTimePasswordAuthCookie(account));
+        response.addCookie(authCookie);
+        response.addCookie(oneTimePasswordCookie);
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> changePassword(String passwordChangeCookie, AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO, HttpServletResponse response) {
+        if (passwordChangeCookie == null) {
+            throw new LoginTokenNotFoundException();
+        }
+
+        if (!authProvider.validateToken(passwordChangeCookie)) throw new TokenInvalidException();
+        String login = authProvider.extractLogin(passwordChangeCookie);
+        accountService.changePassword(login, accountChangePasswordByAdminDTO.password());
+        Account account = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+
+        Cookie authCookie = authProvider.createAuthCookie(account);
+        Cookie refreshCookie = authProvider.createRefreshCookie(account);
+        Cookie twoFactorAuthCookie = authProvider.expireCookie(authProvider.createPasswordChangeCookie(account));
+        response.addCookie(authCookie);
+        response.addCookie(refreshCookie);
+        response.addCookie(twoFactorAuthCookie);
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> requestOneTimeCode(String language, LoginWithEmailRequestDTO loginWithEmailRequestDTO, HttpServletResponse response) {
+        authenticationService.sendOneTimeCode(loginWithEmailRequestDTO.email(), Locale.forLanguageTag(language));
+        Account accountByEmail = accountService.findByEmail(loginWithEmailRequestDTO.email()).orElseThrow(AccountNotFoundException::new);
+        Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(accountByEmail);
+        response.addCookie(oneTimePasswordCookie);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 }

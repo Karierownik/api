@@ -102,4 +102,9 @@ public class ThreadedMailService implements MailService {
     public void send2FAuthenticationCodeMail(String to, Locale locale, String code) {
         Thread.ofVirtual().start(() -> mailService.send2FAuthenticationCodeMail(to, locale, code));
     }
+
+    @Override
+    public void sendOneTimePasswordMail(String to, Locale locale, String password) {
+        Thread.ofVirtual().start(() -> mailService.sendOneTimePasswordMail(to, locale, password));
+    }
 }

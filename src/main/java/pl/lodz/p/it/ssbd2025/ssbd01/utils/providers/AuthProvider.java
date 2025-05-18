@@ -32,6 +32,7 @@ public class AuthProvider {
 
     private long authTokenTTL = 10;
     private long refreshTokenTTL = 15;
+    private long authTokenOneTimeCodeTTL = 5;
 
     // when user signs in using email and one-time code - use this method, and set shorter expiration time
     public String createAuthToken(Account account, Instant expiration) {
@@ -92,6 +93,18 @@ public class AuthProvider {
         return twoFactorAuthCookie;
     }
 
+    public Cookie createAuthCookieOneTimeCode(Account account) {
+        Instant expiration = Instant.now().plus(authTokenOneTimeCodeTTL, ChronoUnit.MINUTES);
+        String authToken = createAuthToken(account, expiration);
+        Cookie authCookie = new Cookie(AuthConsts.AUTH_COOKIE_NAME, authToken);
+        authCookie.setHttpOnly(true);
+        authCookie.setSecure(true);
+        authCookie.setPath("/");
+        authCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        authCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return authCookie;
+    }
+
     public String extractLogin(String token) {
         DecodedJWT jwt = JWT.decode(token);
         return jwt.getSubject();
@@ -131,4 +144,39 @@ public class AuthProvider {
         return sb.toString();
     }
 
+    public Cookie createOneTimePasswordAuthCookie(Account account) {
+        Instant expiration = Instant.now().plus(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES, ChronoUnit.MINUTES);
+        String authToken = createAccountToken(account, expiration);
+        Cookie oneTimePasswordAuthCookie = new Cookie(AuthConsts.ONE_TIME_PASSWORD_AUTH_COOKIE_NAME, authToken);
+        oneTimePasswordAuthCookie.setHttpOnly(true);
+        oneTimePasswordAuthCookie.setSecure(true);
+        oneTimePasswordAuthCookie.setPath("/");
+        oneTimePasswordAuthCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        oneTimePasswordAuthCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return oneTimePasswordAuthCookie;
+    }
+
+
+    public String generateOneTimePassword(int length) {
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            int index = random.nextInt(characters.length());
+            sb.append(characters.charAt(index));
+        }
+        return sb.toString();
+    }
+
+    public Cookie createPasswordChangeCookie(Account account) {
+        Instant expiration = Instant.now().plus(authTokenTTL, ChronoUnit.MINUTES);
+        String authToken = createAccountToken(account, expiration);
+        Cookie passwordChangeCookie = new Cookie(AuthConsts.PASSWORD_CHANGE_COOKIE_NAME, authToken);
+        passwordChangeCookie.setHttpOnly(true);
+        passwordChangeCookie.setSecure(true);
+        passwordChangeCookie.setPath("/");
+        passwordChangeCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        passwordChangeCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return passwordChangeCookie;
+    }
 }

@@ -18,7 +18,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountAttributeMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LocationMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LoginAttemptMapper;
 
 import java.net.URI;
@@ -38,7 +40,7 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<Void> createCandidateAccount(String language, AccountCreateCandidateDTO accountCreateCandidateDTO) {
         Account account = AccountMapper.INSTANCE.toAccount(accountCreateCandidateDTO, language);
-        Account createdAccount = accountService.createCandidateAccount(account);
+        Account createdAccount = accountService.createCandidateAccount(account, accountCreateCandidateDTO.location());
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
@@ -245,5 +247,17 @@ public class AccountControllerImpl implements AccountController {
         Account updatedAccount = accountService.updateAccountData(accountUpdateInfoDTO.id(), account);
 
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(updatedAccount));
+    }
+
+    @Override
+    public ResponseEntity<List<LocationOutputDTO>> findAllLocations() {
+        return ResponseEntity.ok(accountService.getAllLocations().stream().map(LocationMapper.INSTANCE::toLocationOutputDTO).toList());
+    }
+
+    @Override
+    public ResponseEntity<Void> updateSelfAttribute(AccountAttributeDTO accountAttributeDTO) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        accountService.setAttribute(login, AccountAttributeMapper.INSTANCE.toAccountAttribute(accountAttributeDTO));
+        return ResponseEntity.noContent().build();
     }
 }

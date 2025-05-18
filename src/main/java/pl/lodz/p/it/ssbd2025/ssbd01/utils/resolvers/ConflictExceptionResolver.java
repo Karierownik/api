@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.ExceptionOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.ConflictException;
 
 @Hidden
@@ -15,7 +15,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.ConflictException;
 public class ConflictExceptionResolver {
 
     @ExceptionHandler(value = {ConflictException.class})
-    public ResponseEntity<ExceptionOutputDTO> handleConflictException(ConflictException e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ExceptionOutputDTO(e.getMessage()));
+    public ResponseEntity<MessageOutputDTO> handleConflictException(ConflictException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new MessageOutputDTO(e.getMessage()));
     }
 }

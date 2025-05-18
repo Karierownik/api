@@ -19,13 +19,13 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockExcepti
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountRoleNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AttributeNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
@@ -45,12 +45,28 @@ public class AccountServiceImpl implements AccountService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final MOKLocationRepository mokLocationRepository;
     private final MailService mailService;
     private final MOKLoginAttemptRepository mOKLoginAttemptRepository;
+    private final MOKAccountAttributeRepository mokAccountAttributeRepository;
+    private final MOKAttributeRepository mOKAttributeRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public Account createCandidateAccount(Account account) {
+    public Account createCandidateAccount(Account account, String locationName) {
+
+        if (locationName != null && !locationName.isBlank()) {
+            String unifiedLocationName = LocationFormatter.unifyLocationName(locationName);
+            Optional<Location> location = mokLocationRepository.findByName(unifiedLocationName);
+            if (location.isPresent()) {
+                account.setLocation(location.get());
+            } else {
+                Location newLocation = new Location(unifiedLocationName);
+                mokLocationRepository.saveAndFlush(newLocation);
+                account.setLocation(newLocation);
+            }
+        }
+
         Account createdAccount = createAccount(account, Set.of(RoleName.CANDIDATE));
         tokenService.createActivationToken(createdAccount);
         return createdAccount;
@@ -74,6 +90,7 @@ public class AccountServiceImpl implements AccountService {
             account.getRoles().add(role);
         }
         account.setPasswordHash(passwordEncoder.encode(account.getPasswordHash()));
+        account.setPasswordChangeRequired(true);
         try {
             return mokAccountRepository.saveAndFlush(account);
         } catch (DataIntegrityViolationException e) {
@@ -243,6 +260,7 @@ public class AccountServiceImpl implements AccountService {
         }
         account.getOldPasswordHashes().add(account.getPasswordHash());
         account.setPasswordHash(passwordEncoder.encode(newPassword));
+        account.setPasswordChangeRequired(true);
         mokAccountRepository.saveAndFlush(account);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendPasswordChangeMail(account.getEmail(), accountLang, account.getLogin(), newPassword);
@@ -270,6 +288,28 @@ public class AccountServiceImpl implements AccountService {
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         mokAccountRepository.saveAndFlush(account);
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void changePassword(String login, String newPassword) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordChangeRequired(false);
+        // Check if new password is the same as current password
+        if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        // Check if new password was used before
+        if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(newPassword, oldPasswordHash))) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        // Update password
+        account.getOldPasswordHashes().add(account.getPasswordHash());
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        mokAccountRepository.saveAndFlush(account);
+    }
+
 
     private void validateAccount(Account account) {
         if (!account.isActive()) {
@@ -418,5 +458,43 @@ public class AccountServiceImpl implements AccountService {
     public Account updateLang(String lang, String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         return updateLang(lang, account);
+    }
+
+    @Override
+    public List<Location> getAllLocations() {
+        return mokLocationRepository.findAll();
+    }
+
+    @Override
+    public Optional<Account> findByEmail(String email) {
+        return mokAccountRepository.findByEmail(email);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void setAttribute(String login, AccountAttribute attribute) {
+        String attributeName = attribute.getAttribute().getName();
+        String value = attribute.getValue();
+
+        Attribute foundAttribute = mOKAttributeRepository
+                .findByName(attributeName)
+                .orElseThrow(AttributeNotFoundException::new);
+
+        Account foundAccount = mokAccountRepository
+                .findByLogin(login)
+                .orElseThrow(AccountNotFoundException::new);
+
+        AccountAttributeId id = new AccountAttributeId(foundAccount.getId(), foundAttribute.getId());
+
+        Optional<AccountAttribute> existingAttributeOpt = mokAccountAttributeRepository.findById(id);
+
+        AccountAttribute accountAttribute = existingAttributeOpt
+                .map(existing -> {
+                    existing.setValue(value);
+                    return existing;
+                })
+                .orElseGet(() -> new AccountAttribute(foundAccount, foundAttribute, value));
+
+        mokAccountAttributeRepository.saveAndFlush(accountAttribute);
     }
 }

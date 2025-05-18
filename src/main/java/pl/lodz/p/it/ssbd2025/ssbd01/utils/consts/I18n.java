@@ -11,6 +11,10 @@ public class I18n {
     public static final String REFRESH_TOKEN_NOT_FOUND = "refresh.token.not.found";
     public static final String ACCESS_DENIED_EXCEPTION = "access.denied.exception";
     public static final String LOGIN_TOKEN_NOT_FOUND_EXCEPTION = "login.token.not.found.exception";
+    public static final String TWO_FACTOR_ENABLED = "two.factor.enabled";
+    public static final String PASSWORD_CHANGE_REQUIRED = "password.change.required";
+    public static final String LOGIN_SUCCESS = "login.success";
+
 
     /* general exceptions */
     public static final String INVALID_BASE64UUID_STRING_EXCEPTION = "invalid.base64uuid.string.exception";
@@ -35,9 +39,11 @@ public class I18n {
     public static final String TOKEN_NOT_FOUND_EXCEPTION = "token.not.found.exception";
     public static final String ROLE_ALREADY_ASSIGNED_EXCEPTION = "role.already.assigned.exception";
     public static final String ACCOUNT_ROLE_NOT_FOUND_EXCEPTION = "account.role.not.found.exception";
+    public static final String ATTRIBUTE_NOT_FOUND_EXCEPTION = "attribute.not.found.exception";
     public static final String LAST_ROLE_REMOVAL_EXCEPTION = "last.role.removal.exception";
     public static final String ACCOUNT_TEMPORARILY_LOCKED_EXCEPTION = "account.temporarily.locked.exception";
     public static final String INVALID_2FA_CODE = "invalid.2fa.code";
+    public static final String INVALID_ONE_TIME_PASSWORD = "invalid.one.time.password";
     public static final String UNAUTHORIZED = "unauthorized";
 
 

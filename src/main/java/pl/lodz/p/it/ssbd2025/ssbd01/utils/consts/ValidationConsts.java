@@ -52,6 +52,8 @@ public class ValidationConsts {
     public static final String ACCOUNT_LANGUAGE_BLANK = "account.language.blank";
     public static final String ACCOUNT_LANGUAGE_LENGTH = "account.language.length";
 
+    public static final String ACCOUNT_LOCATION_INVALID_FORMAT = "account.location.invalid.format";
+
     /* domain*/
 
     public static final int DOMAIN_NAME_MIN_LENGTH = 2;
@@ -68,6 +70,20 @@ public class ValidationConsts {
     public static final int SPECIALISATION_NAME_MAX_LENGTH = 50;
 
     public static final int SPECIALISATION_DESCRIPTION_MAX_LENGTH = 128;
+
+    /* Attribute */
+    public static final int ATTRIBUTE_NAME_MIN_LENGTH = 2;
+    public static final int ATTRIBUTE_NAME_MAX_LENGTH = 50;
+    public static final int ATTRIBUTE_VALUE_MIN_LENGTH = 1;
+    public static final int ATTRIBUTE_VALUE_MAX_LENGTH = 50;
+
+    public static final String ATTRIBUTE_NAME_BLANK = "attribute.name.blank";
+    public static final String ATTRIBUTE_VALUE_BLANK = "attribute.value.blank";
+    public static final String ATTRIBUTE_NAME_TOO_SHORT = "attribute.name.too.short";
+    public static final String ATTRIBUTE_VALUE_TOO_SHORT = "attribute.value.too.short";
+    public static final String ATTRIBUTE_NAME_TOO_LONG = "attribute.name.too.long";
+    public static final String ATTRIBUTE_VALUE_TOO_LONG = "attribute.value.too.long";
+
 
     /* technology */
 
@@ -116,5 +132,12 @@ public class ValidationConsts {
 
     public static final int TOKEN_CONTENT_MAX_LENGTH = 128;
     public static final int TOKEN_TOKEN_TYPE_MAX_LENGTH = 20;
+
+    /* one time code */
+    public static final int ONE_TIME_CODE_MIN_LENGTH = 10;
+    public static final int ONE_TIME_CODE_MAX_LENGTH = 10;
+    public static final String ONE_TIME_CODE_BLANK = "one.time.code.blank";
+    public static final String ONE_TIME_CODE_TOO_SHORT = "one.time.code.too.short";
+    public static final String ONE_TIME_CODE_TOO_LONG = "one.time.code.too.long";
 
 }

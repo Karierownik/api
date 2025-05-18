@@ -42,4 +42,6 @@ public interface MailService {
     void sendAdministratorLoginMail(String to, Locale locale, String ipAddress);
 
     void send2FAuthenticationCodeMail(String to, Locale locale, String code);
+
+    void sendOneTimePasswordMail(String to, Locale locale, String password);
 }

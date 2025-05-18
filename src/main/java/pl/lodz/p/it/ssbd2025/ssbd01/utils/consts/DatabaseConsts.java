@@ -103,6 +103,17 @@ public class DatabaseConsts {
     public static final String PROFILE_LOCATION_LOCATION_ID_FK = "location_id_fk";
     public static final String PROFILE_EMPLOYMENT_TYPE_NAME = "preferred_employment_type_name";
 
+    /* attributes */
+    public static final String ATTRIBUTE_TABLE = "attribute";
+    public static final String ATTRIBUTE_NAME = "name";
+
+    /* attributes - accounts  */
+    public static final String ACCOUNT_ATTRIBUTE_TABLE = "account_attribute";
+    public static final String ACCOUNT_ATTRIBUTE_ATTRIBUTE_ID = "attribute_id";
+    public static final String ACCOUNT_ATTRIBUTE_ACCOUNT_ID = "account_id";
+    public static final String ACCOUNT_ATTRIBUTE_ATTRIBUTE_ID_FK = "account_attribute_attribute_id_fk";
+    public static final String ACCOUNT_ATTRIBUTE_ACCOUNT_ID_FK = "account_attribute_account_id_fk";
+    public static final String ACCOUNT_ATTRIBUTE_VALUE = "value";
 
     /* technology */
 
