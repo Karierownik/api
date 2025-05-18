@@ -18,6 +18,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountAttributeMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LocationMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LoginAttemptMapper;
@@ -251,5 +252,12 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<List<LocationOutputDTO>> findAllLocations() {
         return ResponseEntity.ok(accountService.getAllLocations().stream().map(LocationMapper.INSTANCE::toLocationOutputDTO).toList());
+    }
+
+    @Override
+    public ResponseEntity<Void> updateSelfAttribute(AccountAttributeDTO accountAttributeDTO) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        accountService.setAttribute(login, AccountAttributeMapper.INSTANCE.toAccountAttribute(accountAttributeDTO));
+        return ResponseEntity.noContent().build();
     }
 }

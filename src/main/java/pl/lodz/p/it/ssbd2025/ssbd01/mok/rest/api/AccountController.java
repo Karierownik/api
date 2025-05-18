@@ -97,4 +97,8 @@ public interface AccountController {
 
     @GetMapping(path = "locations", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LocationOutputDTO>> findAllLocations();
+
+    @PostMapping(path = "/self/attribute")
+    ResponseEntity<Void> updateSelfAttribute(@RequestBody @Valid AccountAttributeDTO accountAttributeDTO);
+
 }
