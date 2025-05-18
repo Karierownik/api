@@ -10,10 +10,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountChangePasswordByAdminDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.LoginTokenNotFoundException;
@@ -172,5 +169,14 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         response.addCookie(refreshCookie);
         response.addCookie(twoFactorAuthCookie);
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> requestOneTimeCode(String language, LoginWithEmailRequestDTO loginWithEmailRequestDTO, HttpServletResponse response) {
+        authenticationService.sendOneTimeCode(loginWithEmailRequestDTO.email(), Locale.forLanguageTag(language));
+        Account accountByEmail = accountService.findByEmail(loginWithEmailRequestDTO.email()).orElseThrow(AccountNotFoundException::new);
+        Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(accountByEmail);
+        response.addCookie(oneTimePasswordCookie);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 }

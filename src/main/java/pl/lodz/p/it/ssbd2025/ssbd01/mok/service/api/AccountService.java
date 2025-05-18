@@ -65,5 +65,7 @@ public interface AccountService {
 
     List<Location> getAllLocations();
 
+    Optional<Account> findByEmail(String email);
+
     void setAttribute(String login, AccountAttribute attribute);
 }

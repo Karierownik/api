@@ -465,6 +465,11 @@ public class AccountServiceImpl implements AccountService {
         return mokLocationRepository.findAll();
     }
 
+    @Override
+    public Optional<Account> findByEmail(String email) {
+        return mokAccountRepository.findByEmail(email);
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void setAttribute(String login, AccountAttribute attribute) {
