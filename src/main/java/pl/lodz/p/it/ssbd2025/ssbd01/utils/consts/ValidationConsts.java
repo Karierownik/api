@@ -52,6 +52,8 @@ public class ValidationConsts {
     public static final String ACCOUNT_LANGUAGE_BLANK = "account.language.blank";
     public static final String ACCOUNT_LANGUAGE_LENGTH = "account.language.length";
 
+    public static final String ACCOUNT_LOCATION_INVALID_FORMAT = "account.location.invalid.format";
+
     /* domain*/
 
     public static final int DOMAIN_NAME_MIN_LENGTH = 2;

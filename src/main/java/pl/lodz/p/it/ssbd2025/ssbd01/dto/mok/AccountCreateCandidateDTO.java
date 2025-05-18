@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
@@ -31,5 +32,6 @@ public record AccountCreateCandidateDTO(
     @Size(max = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG)
     String lastName,
 
+    @Pattern(regexp = "^$|^(?=.{3,30}$)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,}(?:[\\s-][A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,})*)$", message = ValidationConsts.ACCOUNT_LOCATION_INVALID_FORMAT)
     String location
 ) {}
