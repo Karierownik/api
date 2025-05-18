@@ -12,6 +12,8 @@ public class DatabaseIndexConsts {
     public static final String LOGIN_ATTEMPT_ACCOUNT_ID_INDEX = "login_attempt_account_id_index";
     public static final String LOGIN_ATTEMPT_CREATED_BY_INDEX = "login_attempt_created_by_index";
     public static final String LOGIN_ATTEMPT_MODIFIED_BY_INDEX = "login_attempt_modified_by_index";
+    public static final String ACCOUNT_ATTRIBUTE_ATTRIBUTE_ID_INDEX = "account_attribute_attribute_id_index";
+    public static final String ACCOUNT_ATTRIBUTE_ACCOUNT_ID_INDEX = "account_attribute_account_id_index";
     public static final String ROLE_CREATED_BY_INDEX = "role_created_by_index";
     public static final String ROLE_MODIFIED_BY_INDEX = "role_modified_by_index";
     public static final String TOKEN_ACCOUNT_ID_INDEX = "token_account_id_index";
