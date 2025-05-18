@@ -10,8 +10,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
@@ -66,4 +66,14 @@ public class TestServiceImpl {
     public Account findByLogin(String login) {
         return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
     }
+
+    public Account createAccountWithPasswordChangeRequired() {
+        String passwordHash = passwordEncoder.encode("P@ssw0rd!");
+        Account account = new Account("passwordchangerequired", passwordHash, "passwordchangerequired@gmail.com", "Admin", "Admin", "PL");
+        account.setPasswordChangeRequired(true);
+        account.setVerified(true);
+        mokAccountRepository.save(account);
+        return account;
+    }
+
 }
