@@ -16,6 +16,7 @@ public interface AccountMapper {
 
     @Mapping(source = "password", target = "passwordHash")
     @Mapping(expression = "java(language.substring(0, 2))", target = "language")
+    @Mapping(target = "location", ignore = true)
     Account toAccount(AccountCreateCandidateDTO accountCreateCandidateDTO, @Context String language);
 
     @Mapping(source = "password", target = "passwordHash")

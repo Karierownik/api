@@ -29,5 +29,7 @@ public record AccountCreateCandidateDTO(
     @NotBlank(message = ValidationConsts.ACCOUNT_LAST_NAME_BLANK)
     @Size(min = ValidationConsts.ACCOUNT_LAST_NAME_MIN_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT)
     @Size(max = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG)
-    String lastName
+    String lastName,
+
+    String location
 ) {}
