@@ -8,10 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountChangePasswordByAdminDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LoginDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 
 import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
@@ -48,4 +45,7 @@ public interface AuthenticationController {
                                         @RequestBody @Valid AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO,
                                         HttpServletResponse response);
 
+    @PostMapping(value = "code-login/request", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> requestOneTimeCode(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
+                                            @RequestBody @Valid LoginWithEmailRequestDTO loginWithEmailRequestDTO, HttpServletResponse response);
 }
