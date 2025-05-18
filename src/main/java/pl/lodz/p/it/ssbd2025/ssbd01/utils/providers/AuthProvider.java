@@ -32,6 +32,7 @@ public class AuthProvider {
 
     private long authTokenTTL = 10;
     private long refreshTokenTTL = 15;
+    private long authTokenOneTimeCodeTTL = 5;
 
     // when user signs in using email and one-time code - use this method, and set shorter expiration time
     public String createAuthToken(Account account, Instant expiration) {
@@ -90,6 +91,18 @@ public class AuthProvider {
         twoFactorAuthCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
         twoFactorAuthCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
         return twoFactorAuthCookie;
+    }
+
+    public Cookie createAuthCookieOneTimeCode(Account account) {
+        Instant expiration = Instant.now().plus(authTokenOneTimeCodeTTL, ChronoUnit.MINUTES);
+        String authToken = createAuthToken(account, expiration);
+        Cookie authCookie = new Cookie(AuthConsts.AUTH_COOKIE_NAME, authToken);
+        authCookie.setHttpOnly(true);
+        authCookie.setSecure(true);
+        authCookie.setPath("/");
+        authCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        authCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return authCookie;
     }
 
     public String extractLogin(String token) {
