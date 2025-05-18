@@ -289,6 +289,28 @@ public class AccountServiceImpl implements AccountService {
         mokAccountRepository.saveAndFlush(account);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void changePassword(String login, String newPassword) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordChangeRequired(false);
+        // Check if new password is the same as current password
+        if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        // Check if new password was used before
+        if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(newPassword, oldPasswordHash))) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        // Update password
+        account.getOldPasswordHashes().add(account.getPasswordHash());
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        mokAccountRepository.saveAndFlush(account);
+    }
+
+
     private void validateAccount(Account account) {
         if (!account.isActive()) {
             throw new AccountInactiveException();
