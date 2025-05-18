@@ -17,6 +17,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundExcep
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.BlockedAccountExceptionUnauthorized;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.InvalidLoginOrPasswordException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.InvalidOneTimePasswordException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.NotVerifiedAccountException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
@@ -114,5 +115,21 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     public void saveNewLoginAttempt(Account account, Boolean isSuccess, String clientIP) {
         mokLoginAttemptRepository.saveAndFlush(new LoginAttempt(account, LocalDateTime.now(), clientIP, isSuccess));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    public Account verifyOneTimeCode(String code, String login) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        Token token = tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.ONE_TIME_PASSWORD)
+                .orElseThrow(TokenNotFoundException::new);
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new TokenExpiredException();
+        }
+        if (!passwordEncoder.matches(code, token.getContent())) {
+            throw new InvalidOneTimePasswordException();
+        }
+        tokenRepository.delete(token); // password is used, so we delete it
+        return account;
     }
 }
