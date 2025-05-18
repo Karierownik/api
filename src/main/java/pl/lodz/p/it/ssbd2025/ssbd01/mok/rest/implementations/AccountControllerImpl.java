@@ -38,7 +38,7 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<Void> createCandidateAccount(String language, AccountCreateCandidateDTO accountCreateCandidateDTO) {
         Account account = AccountMapper.INSTANCE.toAccount(accountCreateCandidateDTO, language);
-        Account createdAccount = accountService.createCandidateAccount(account);
+        Account createdAccount = accountService.createCandidateAccount(account, null);
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }

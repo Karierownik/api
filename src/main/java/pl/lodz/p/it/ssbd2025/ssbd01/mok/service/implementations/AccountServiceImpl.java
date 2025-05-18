@@ -21,11 +21,13 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundExcep
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountRoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLocationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
@@ -45,12 +47,26 @@ public class AccountServiceImpl implements AccountService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final MOKLocationRepository mokLocationRepository;
     private final MailService mailService;
     private final MOKLoginAttemptRepository mOKLoginAttemptRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public Account createCandidateAccount(Account account) {
+    public Account createCandidateAccount(Account account, String locationName) {
+
+        if (locationName != null && !locationName.isBlank()) {
+            String unifiedLocationName = LocationFormatter.unifyLocationName(locationName);
+            Optional<Location> location = mokLocationRepository.findByName(unifiedLocationName);
+            if (location.isPresent()) {
+                account.setLocation(location.get());
+            } else {
+                Location newLocation = new Location(unifiedLocationName);
+                mokLocationRepository.saveAndFlush(newLocation);
+                account.setLocation(newLocation);
+            }
+        }
+
         Account createdAccount = createAccount(account, Set.of(RoleName.CANDIDATE));
         tokenService.createActivationToken(createdAccount);
         return createdAccount;
@@ -418,5 +434,10 @@ public class AccountServiceImpl implements AccountService {
     public Account updateLang(String lang, String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         return updateLang(lang, account);
+    }
+
+    @Override
+    public List<Location> getAllLocations() {
+        return mokLocationRepository.findAll();
     }
 }

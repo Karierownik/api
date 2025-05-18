@@ -60,10 +60,10 @@ public class Account extends AbstractEntity {
     @Column(name = DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false, columnDefinition = "boolean default false")
     private boolean isPasswordChangeRequired = false;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_LOCATION_ID,
-                referencedColumnName = DatabaseConsts.ID,
-                foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_LOCATION_ID_FK)
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_LOCATION_ID_FK)
     )
     private Location location;
 
@@ -108,8 +108,8 @@ public class Account extends AbstractEntity {
                     @Index(name = DatabaseIndexConsts.ACCOUNT_PASSWORD_HASHES_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.ACCOUNT_ID)
             }
     )
-
     private Set<String> oldPasswordHashes = new HashSet<>();
+
 
     public Account(String login, String passwordHash, String email, String firstName, String lastName, String language) {
         this.login = login;

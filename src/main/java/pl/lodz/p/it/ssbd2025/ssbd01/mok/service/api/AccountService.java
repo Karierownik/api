@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api;
 
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 
@@ -13,7 +14,7 @@ public interface AccountService {
 
     List<Account> findAll(String email, RoleName roleName);
 
-    Account createCandidateAccount(Account account);
+    Account createCandidateAccount(Account account, String locationName);
 
     Account createAccountWithRoles(Account account, Set<RoleName> roleNames);
 
@@ -62,4 +63,6 @@ public interface AccountService {
     Account updateLang(String lang, Account account);
 
     Account updateLang(String lang, String login);
+
+    List<Location> getAllLocations();
 }
