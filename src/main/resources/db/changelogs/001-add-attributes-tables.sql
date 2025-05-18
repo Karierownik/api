@@ -1,22 +1,20 @@
 CREATE TABLE account_attribute
 (
-    account_id   UUID         NOT NULL,
-    attribute_id UUID         NOT NULL,
-    value        VARCHAR(255) NOT NULL,
-    account      UUID         NOT NULL,
-    attribute    UUID         NOT NULL,
-    CONSTRAINT pk_account_attribute PRIMARY KEY (account, attribute)
+    account_id   UUID        NOT NULL,
+    attribute_id UUID        NOT NULL,
+    value        VARCHAR(50) NOT NULL,
+    CONSTRAINT pk_account_attribute PRIMARY KEY (account_id, attribute_id)
 );
 
 CREATE TABLE attribute
 (
-    id          UUID         NOT NULL,
-    version     BIGINT       NOT NULL,
+    id      UUID        NOT NULL,
+    version BIGINT      NOT NULL,
     created_by  UUID,
     created_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     modified_at TIMESTAMP WITHOUT TIME ZONE,
     modified_by UUID,
-    name        VARCHAR(255) NOT NULL,
+    name    VARCHAR(50) NOT NULL,
     CONSTRAINT pk_attribute PRIMARY KEY (id)
 );
 
