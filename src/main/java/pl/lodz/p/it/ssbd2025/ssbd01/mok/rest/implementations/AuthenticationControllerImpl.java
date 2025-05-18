@@ -109,7 +109,7 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     }
 
     @Override
-    public ResponseEntity<Void> authenticateTwoFactor(String language ,String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
+    public ResponseEntity<MessageOutputDTO> authenticateTwoFactor(String language, String loginCookie, TwoFactorCodeDTO twoFactorCode, HttpServletResponse response) {
         if (loginCookie==null) {
             throw new LoginTokenNotFoundException();
         }
@@ -120,13 +120,19 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         Account accountByLogin = authenticationService.verifyTwoFactorAuth(twoFactorCode.code(), login);
         Account account = accountService.updateLang(language, accountByLogin);
 
+        if (accountByLogin.isPasswordChangeRequired()) {
+            Cookie passwordChangeCookie = authProvider.createPasswordChangeCookie(accountByLogin);
+            response.addCookie(passwordChangeCookie);
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(new MessageOutputDTO(I18n.PASSWORD_CHANGE_REQUIRED));
+        }
+
         Cookie authCookie = authProvider.createAuthCookie(account);
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
         Cookie twoFactorAuthCookie = authProvider.expireCookie(authProvider.createTwoFactorAuthCookie(account));
         response.addCookie(authCookie);
         response.addCookie(refreshCookie);
         response.addCookie(twoFactorAuthCookie);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(new MessageOutputDTO(I18n.LOGIN_SUCCESS));
     }
 
     @Override
