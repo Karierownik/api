@@ -15,7 +15,7 @@ public interface TokenService {
 
     void createTwoFactorAuthToken(Account account, String authCode);
 
-    void createOneTimePasswordToken(Account account);
+    void createOneTimePasswordToken(Account account, String password);
 
     void createChangeEmailToken(Account account, String newEmail);
 
