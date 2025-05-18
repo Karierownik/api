@@ -162,4 +162,11 @@ public class MailServiceImpl implements MailService {
         String htmlBody = mailTemplateService.get2FAuthenticationCodeHtml(locale, code);
         sendHtmlMessage(to, subject, htmlBody);
     }
+
+    @Override
+    public void sendOneTimePasswordMail(String to, Locale locale, String password) {
+        String subject = emailMessageSource.getMessage("one.time.password.subject", null, locale);
+        String htmlBody = mailTemplateService.getOneTimePasswordHtml(locale, password);
+        sendHtmlMessage(to, subject, htmlBody);
+    }
 }

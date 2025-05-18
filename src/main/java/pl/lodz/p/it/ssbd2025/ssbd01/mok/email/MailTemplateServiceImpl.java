@@ -1,9 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.email;
 
-import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -161,5 +159,12 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("code", code);
         return getHtmlBodyFromTemplate(templateModel, "2fa-code.html", locale);
+    }
+
+    @Override
+    public String getOneTimePasswordHtml(Locale locale, String password) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("password", password);
+        return getHtmlBodyFromTemplate(templateModel, "one-time-password.html", locale);
     }
 }
