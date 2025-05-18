@@ -168,4 +168,15 @@ public class AuthProvider {
         return sb.toString();
     }
 
+    public Cookie createPasswordChangeCookie(Account account) {
+        Instant expiration = Instant.now().plus(authTokenTTL, ChronoUnit.MINUTES);
+        String authToken = createAccountToken(account, expiration);
+        Cookie passwordChangeCookie = new Cookie(AuthConsts.PASSWORD_CHANGE_COOKIE_NAME, authToken);
+        passwordChangeCookie.setHttpOnly(true);
+        passwordChangeCookie.setSecure(true);
+        passwordChangeCookie.setPath("/");
+        passwordChangeCookie.setMaxAge((int) Duration.between(Instant.now(), expiration).toSeconds());
+        passwordChangeCookie.setAttribute("SameSite", SameSiteCookies.STRICT.toString());
+        return passwordChangeCookie;
+    }
 }
