@@ -1,9 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api;
 
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -67,4 +64,6 @@ public interface AccountService {
     Account updateLang(String lang, String login);
 
     List<Location> getAllLocations();
+
+    void setAttribute(String login, AccountAttribute attribute);
 }
