@@ -17,14 +17,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.AccountInactiveException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.AccountNotVerifiedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.BlockedAccountExceptionUnauthorized;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.InvalidLoginOrPasswordException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.InvalidOneTimePasswordException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.NotVerifiedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
@@ -49,7 +44,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final MailService mailService;
     private final MOKAccountRepository mokAccountRepository;
     private final MOKLoginAttemptRepository mokLoginAttemptRepository;
-    private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthProvider authProvider;
     private final TokenService tokenService;
@@ -67,7 +61,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         } catch (AccountNotFoundException | BadCredentialsException e) {
             throw new InvalidLoginOrPasswordException();
         }
-        return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        Account authenticatedAccount = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+
+        if (authenticatedAccount.isBlockedForInactivity()) {
+            tokenService.createUnblockAfterInactivityToken(authenticatedAccount);
+            throw new AccountBlockedDueToInactivityException();
+        }
+
+        return authenticatedAccount;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -77,15 +78,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new Invalid2faCodeException();
         }
         Account account = mokAccountRepository.findByLogin(username).orElseThrow(AccountNotFoundException::new);
-        Token token = tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH)
-                .orElseThrow(TokenNotFoundException::new);
+        Token token = tokenService.findValidTokenByAccountIdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH);
         if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new TokenExpiredException();
         }
         if (!passwordEncoder.matches(authCode, token.getContent())) {
             throw new Invalid2faCodeException();
         }
-        tokenRepository.delete(token); // token is used, so we delete it
+        tokenService.delete(token); // token is used, so we delete it
         return account;
     }
 
@@ -128,15 +128,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     public Account verifyOneTimeCode(String code, String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
-        Token token = tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.ONE_TIME_PASSWORD)
-                .orElseThrow(TokenNotFoundException::new);
+        Token token = tokenService.findValidTokenByAccountIdAndTokenType(account.getId(), TokenType.ONE_TIME_PASSWORD);
         if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new TokenExpiredException();
         }
         if (!passwordEncoder.matches(code, token.getContent())) {
             throw new InvalidOneTimePasswordException();
         }
-        tokenRepository.delete(token); // password is used, so we delete it
+        tokenService.delete(token); // password is used, so we delete it
         return account;
     }
 
