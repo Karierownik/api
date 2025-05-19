@@ -61,6 +61,7 @@ public class SecurityConfig {
                                         "/api/accounts/{login}/reset-password",
                                         "/api/accounts/reset-password",
                                         "/api/accounts/verify-email",
+                                        "/api/accounts/inactivity-block",
                                         "/api/auth/login",
                                         "/api/auth/two-factor",
                                         "/api/accounts/locations",

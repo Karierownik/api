@@ -271,4 +271,11 @@ public class AccountControllerImpl implements AccountController {
         accountService.setAttribute(login, AccountAttributeMapper.INSTANCE.toAccountAttribute(accountAttributeDTO));
         return ResponseEntity.noContent().build();
     }
+
+    @Override
+    public ResponseEntity<Void> unblockAfterInactivity(String tokenId) {
+        UUID tokenUUID = Base64UUIDencoder.decode(tokenId);
+        accountService.unblockAfterInactivity(tokenUUID);
+        return ResponseEntity.noContent().build();
+    }
 }
