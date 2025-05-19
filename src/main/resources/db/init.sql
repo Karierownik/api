@@ -4,6 +4,7 @@ create table account
     is_password_change_required boolean default false not null,
     two_factor_enabled          boolean default false not null,
     verified                    boolean default false not null,
+    blocked_for_inactivity      boolean default false not null,
     account_last_blocked        timestamp(6),
     blocked_till                timestamp(6),
     created_at                  timestamp(6)          not null,
@@ -196,8 +197,8 @@ create table token
     created_by  uuid,
     id          uuid         not null,
     modified_by uuid,
-    type        varchar(20)  not null check (type in ('ACTIVATE_ACCOUNT', 'PASSWORD_RESET', 'TWO_FACTOR_AUTH',
-                                                      'ONE_TIME_PASSWORD', 'CHANGE_EMAIL')),
+    type        varchar(20)  not null check (type in ('VERIFY_ACCOUNT', 'PASSWORD_RESET', 'TWO_FACTOR_AUTH',
+                                                      'ONE_TIME_PASSWORD', 'CHANGE_EMAIL', 'UNLOCK_ACCOUNT')),
     content     varchar(128),
     primary key (id)
 );
@@ -352,7 +353,7 @@ VALUES ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', 0, NOW(), NULL, 'admin',
 
 --- Verification token for unverified2 which is removed with the account
 INSERT INTO token (id, version, content, account_id, type, created_at, modified_at, expires_at)
-VALUES ('9d641872-cb74-4912-8bf6-2839d66c6e3e', 0, null, 'e8f11b85-853b-4f35-8581-82e6f4b92f8f', 'ACTIVATE_ACCOUNT',
+VALUES ('9d641872-cb74-4912-8bf6-2839d66c6e3e', 0, null, 'e8f11b85-853b-4f35-8581-82e6f4b92f8f', 'VERIFY_ACCOUNT',
         NOW(), NULL, '2026-03-30 13:10:11');
 
 INSERT INTO account_role (account_id, account_role_id)

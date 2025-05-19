@@ -60,6 +60,9 @@ public class Account extends AbstractEntity {
     @Column(name = DatabaseConsts.ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED, nullable = false, columnDefinition = "boolean default false")
     private boolean isPasswordChangeRequired = false;
 
+    @Column(name = DatabaseConsts.ACCOUNT_BLOCKED_FOR_INACTIVITY, nullable = false, columnDefinition = "boolean default false")
+    private boolean blockedForInactivity = false;
+
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_LOCATION_ID,
             referencedColumnName = DatabaseConsts.ID,
