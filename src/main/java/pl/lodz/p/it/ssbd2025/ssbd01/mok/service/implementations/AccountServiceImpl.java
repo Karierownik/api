@@ -407,7 +407,7 @@ public class AccountServiceImpl implements AccountService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void verifyEmail(UUID tokenUUID) {
-        Token token = tokenService.getValidTokenOfType(tokenUUID, TokenType.ACTIVATE_ACCOUNT);
+        Token token = tokenService.getValidTokenOfType(tokenUUID, TokenType.VERIFY_ACCOUNT);
         if (token.getAccount().isVerified()) {
             throw new TokenAlreadyUsedException();
         }

@@ -58,7 +58,7 @@ class AccountServiceTest {
     private Account admin = new Account("admin", "P@ssw0rd!", "admin@gmail.com", "Admin", "Admin", "PL");
     private Role adminRole = new Role(RoleName.ADMIN);
 
-    private Token token = new Token(TokenType.ACTIVATE_ACCOUNT, admin, LocalDateTime.now().plusMinutes(30));
+    private Token token = new Token(TokenType.VERIFY_ACCOUNT, admin, LocalDateTime.now().plusMinutes(30));
 
 
     @BeforeEach
@@ -106,7 +106,7 @@ class AccountServiceTest {
     @Test
     void shouldVerifyEmailTest() {
         admin.setVerified(false);
-        when(tokenService.getValidTokenOfType(token.getId(), TokenType.ACTIVATE_ACCOUNT)).thenReturn(token);
+        when(tokenService.getValidTokenOfType(token.getId(), TokenType.VERIFY_ACCOUNT)).thenReturn(token);
         ArgumentCaptor<UUID> tokenId = ArgumentCaptor.forClass(UUID.class);
         ArgumentCaptor<TokenType> tokenType = ArgumentCaptor.forClass(TokenType.class);
 
@@ -120,7 +120,7 @@ class AccountServiceTest {
     @Test
     void shouldNotVerifyEmail_AccountAlreadyVerified() {
         admin.setVerified(true);
-        when(tokenService.getValidTokenOfType(token.getId(), TokenType.ACTIVATE_ACCOUNT)).thenReturn(token);
+        when(tokenService.getValidTokenOfType(token.getId(), TokenType.VERIFY_ACCOUNT)).thenReturn(token);
         assertThrows(TokenAlreadyUsedException.class, () -> {
             accountService.verifyEmail(token.getId());
         });

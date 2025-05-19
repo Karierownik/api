@@ -16,6 +16,7 @@ public record AccountOutputDTO(
         boolean active,
         boolean verified,
         List<String> roles,
-        String language
+        String language,
+        boolean isBlockedForInactivity
 ) implements EtagSignature {
 }

@@ -56,7 +56,7 @@ public class TokenServiceImpl implements TokenService {
         switch (token.getTokenType()) {
             case PASSWORD_RESET ->
                     mailService.sendPasswordResetMail(token.getAccount().getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
-            case ACTIVATE_ACCOUNT ->
+            case VERIFY_ACCOUNT ->
                     mailService.sendAccountCreatedVerificationMail(token.getAccount().getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
             case CHANGE_EMAIL ->
                     mailService.sendEmailUpdateMail(token.getContent(), accountLang, Base64UUIDencoder.encode(token.getId()));
@@ -88,7 +88,7 @@ public class TokenServiceImpl implements TokenService {
     @Override
     public void createActivationToken(Account account) {
         Token token = tokenRepository.save(
-                new Token(TokenType.ACTIVATE_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS))
+                new Token(TokenType.VERIFY_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS))
         );
 
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());

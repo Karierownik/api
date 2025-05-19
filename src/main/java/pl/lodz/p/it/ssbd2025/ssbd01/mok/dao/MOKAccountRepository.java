@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.dao;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,12 @@ public interface MOKAccountRepository extends Repository<Account, UUID> {
     List<Account> findAll();
 
     Optional<Account> findById(UUID id);
+
+    @Query("""
+        SELECT a FROM Account a
+        JOIN LoginAttempt la ON a.id=la.account.id
+        WHERE la.success=true AND la.time < :date""")
+    List<Account> findAllByLastSucessfulLoginIsBefore(LocalDateTime date);
 
     void save(Account account);
 

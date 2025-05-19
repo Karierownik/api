@@ -35,7 +35,7 @@ import static org.mockito.Mockito.*;
 class TokenServiceTest {
 
     private final Account account = new Account("janek", "P@ssw0rd!", "email@wopp.kp", "Janek", "Kowalski", "PL");
-    Token tokenActivation = new Token(TokenType.ACTIVATE_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS));
+    Token tokenActivation = new Token(TokenType.VERIFY_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS));
     Token tokenTwoFactorAuth = new Token(TokenType.TWO_FACTOR_AUTH, account, LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES));
     Token tokenGetByType = new Token(TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusMinutes(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES));
     Token expiredToken = new Token(TokenType.CHANGE_EMAIL, account, LocalDateTime.now().minusMinutes(5));
@@ -74,7 +74,7 @@ class TokenServiceTest {
         verify(tokenRepository).save(tokenCaptor.capture());
         Token savedToken = tokenCaptor.getValue();
 
-        assertEquals(TokenType.ACTIVATE_ACCOUNT, savedToken.getTokenType());
+        assertEquals(TokenType.VERIFY_ACCOUNT, savedToken.getTokenType());
         assertEquals(account, savedToken.getAccount());
         assertTrue(savedToken.getExpiresAt().isAfter(LocalDateTime.now()));
 
