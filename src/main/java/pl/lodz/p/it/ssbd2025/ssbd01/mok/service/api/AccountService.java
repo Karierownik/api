@@ -1,5 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api;
 
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 
 import java.util.List;
@@ -70,4 +72,7 @@ public interface AccountService {
     Optional<Account> findByEmail(String email);
 
     void setAttribute(String login, AccountAttribute attribute);
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    void unblockAfterInactivity(UUID tokenId);
 }

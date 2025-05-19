@@ -104,4 +104,6 @@ public interface AccountController {
     @PostMapping(path = "/self/attribute")
     ResponseEntity<Void> updateSelfAttribute(@RequestBody @Valid AccountAttributeDTO accountAttributeDTO);
 
+    @DeleteMapping(path = "inactivity-block", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> unblockAfterInactivity(@RequestParam String tokenId);
 }

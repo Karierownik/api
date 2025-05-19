@@ -502,4 +502,18 @@ public class AccountServiceImpl implements AccountService {
 
         mokAccountAttributeRepository.saveAndFlush(accountAttribute);
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void unblockAfterInactivity(UUID tokenId) {
+        Token token = tokenService.getValidTokenOfType(tokenId, TokenType.UNBLOCK_ACCOUNT);
+        Account account = token.getAccount();
+        if (!account.isBlockedForInactivity()) {
+            throw new TokenAlreadyUsedException();
+        }
+        account.setBlockedForInactivity(false);
+        mokAccountRepository.saveAndFlush(account);
+        tokenService.delete(token);
+
+    }
 }
