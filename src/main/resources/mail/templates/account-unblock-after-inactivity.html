@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en" layout:decorate="~{base}" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="https://www.thymeleaf.org">
+<div layout:fragment="content">
+    <p th:text="#{account.unblock.after.inactivity.info}"></p>
+    <a th:href="${unblockUrl}" th:target="_blank" th:text="${unblockUrl}"></a>
+</div>
+</html>

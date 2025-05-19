@@ -167,4 +167,11 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         templateModel.put("password", password);
         return getHtmlBodyFromTemplate(templateModel, "one-time-password.html", locale);
     }
+
+    @Override
+    public String getAccountUnblockAfterInactivityHtml(Locale locale, String token) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("unblockUrl", frontendUrl + "/account/inactivity-block?tokenId=" + token);
+        return getHtmlBodyFromTemplate(templateModel, "account-unblock-after-inactivity.html", locale);
+    }
 }

@@ -43,4 +43,6 @@ public interface MailTemplateService {
     String get2FAuthenticationCodeHtml(Locale locale, String code);
 
     String getOneTimePasswordHtml(Locale locale, String password);
+
+    String getAccountUnblockAfterInactivityHtml(Locale locale, String token);
 }
