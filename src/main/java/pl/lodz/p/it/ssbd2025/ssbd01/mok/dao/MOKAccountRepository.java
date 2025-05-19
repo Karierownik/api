@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Transactional(propagation = Propagation.MANDATORY, transactionManager = "mokTransactionManager")
+@Transactional(propagation = Propagation.MANDATORY)
 public interface MOKAccountRepository extends Repository<Account, UUID> {
     Optional<Account> findByLogin(String login);
 
