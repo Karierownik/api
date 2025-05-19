@@ -6,16 +6,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Role;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AttributeNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.*;
 
 import java.util.Set;
 
@@ -27,6 +22,8 @@ public class TestServiceImpl {
 
     MOKAccountRepository mokAccountRepository;
     MOKLoginAttemptRepository mokLoginAttemptRepository;
+    MOKAccountAttributeRepository mokAccountAttributeRepository;
+    MOKAttributeRepository mokAttributeRepository;
     TokenRepository tokenRepository;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
@@ -34,6 +31,7 @@ public class TestServiceImpl {
     public void deleteAllInBatch() {
         tokenRepository.deleteAllInBatch();
         mokLoginAttemptRepository.deleteAllInBatch();
+        mokAccountAttributeRepository.deleteAllInBatch();
         mokAccountRepository.deleteAllInBatch();
     }
 
@@ -45,6 +43,12 @@ public class TestServiceImpl {
         return roleRepository.findByRoleName(roleName).orElseGet(() ->
                 roleRepository.saveAndFlush(new Role(roleName))
         );
+    }
+
+    public AccountAttribute findByAttributeName(String login, String attributeName) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        Attribute attribute = mokAttributeRepository.findByName(attributeName).orElseThrow(AttributeNotFoundException::new);
+        return mokAccountAttributeRepository.findById(new AccountAttributeId(account.getId(), attribute.getId())).orElseThrow(AttributeNotFoundException::new);
     }
 
     public Account createAccountWithRoles(Account account, Set<RoleName> roleNames) {
