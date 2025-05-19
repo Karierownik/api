@@ -12,6 +12,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AttributeNotFoundExc
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 
 import java.util.Set;
 import java.util.UUID;
@@ -22,6 +23,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class TestServiceImpl {
 
+    private final TokenService tokenService;
     MOKAccountRepository mokAccountRepository;
     MOKLoginAttemptRepository mokLoginAttemptRepository;
     MOKAccountAttributeRepository mokAccountAttributeRepository;
@@ -86,4 +88,11 @@ public class TestServiceImpl {
         return tokenRepository.findByAccount_IdAndTokenType(accountId, tokenType).orElseThrow(TokenNotFoundException::new);
     }
 
+    public void createOneTimePasswordToken(Account moderator, String oneTimePassword) {
+        tokenService.createOneTimePasswordToken(moderator, oneTimePassword);
+    }
+
+    public void createUnblockAfterInactivityToken(Account admin) {
+        tokenService.createUnblockAfterInactivityToken(admin);
+    }
 }

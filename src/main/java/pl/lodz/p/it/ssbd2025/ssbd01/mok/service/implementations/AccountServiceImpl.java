@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
+import jakarta.annotation.security.RolesAllowed;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -7,6 +8,7 @@ import org.springframework.data.domain.Limit;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -52,6 +54,7 @@ public class AccountServiceImpl implements AccountService {
     private final MOKAttributeRepository mOKAttributeRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public Account createCandidateAccount(Account account, String locationName) {
 
@@ -74,6 +77,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public Account createAccountWithRoles(Account account, Set<RoleName> roleNames) {
         account.setVerified(true);
         String savedPasswordForUser = account.getPasswordHash(); // raw password for email
@@ -106,6 +110,8 @@ public class AccountServiceImpl implements AccountService {
         }
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public List<Account> findAll(String email, RoleName roleName) {
         if (email != null && roleName != null) {
@@ -118,22 +124,28 @@ public class AccountServiceImpl implements AccountService {
         return mokAccountRepository.findAll();
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public List<AccountAttribute> getAccountAttributes(String login) {
         return mokAccountAttributeRepository.findByAccount_Login(login);
     }
 
     @Override
+    @PreAuthorize("permitAll()")
     public Account findById(UUID id) {
         return mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public Optional<Account> findByLogin(String login) {
         return mokAccountRepository.findByLogin(login);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("isAuthenticated()")
     @Override
     public Account updateAccountData(String login, Account updatedFields) {
         Account account = mokAccountRepository.findByLogin(login)
@@ -147,6 +159,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public Account updateAccountData(UUID id, Account updatedFields) {
         Account account = mokAccountRepository.findById(id)
@@ -160,6 +173,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("isAuthenticated()")
     @Override
     public void requestEmailUpdate(String login, String newEmail) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
@@ -171,6 +185,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public void updateEmail(UUID tokenId) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.CHANGE_EMAIL);
@@ -189,6 +204,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public void revokeEmailUpdate(UUID tokenId) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.CHANGE_EMAIL);
@@ -203,6 +219,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public void updateEmailByAdmin(UUID id, String newEmail) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
@@ -217,6 +234,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public void requestPasswordReset(String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
@@ -227,6 +245,7 @@ public class AccountServiceImpl implements AccountService {
 
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public void updatePasswordWithToken(UUID tokenId, String password) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.PASSWORD_RESET);
@@ -254,6 +273,7 @@ public class AccountServiceImpl implements AccountService {
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     public void changePassword(UUID id, String newPassword) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
@@ -272,6 +292,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("isAuthenticated()")
     @Override
     public void changePassword(String login, String oldPassword, String newPassword) {
         Account account = mokAccountRepository.findByLogin(login)
@@ -295,6 +316,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public void changePassword(String login, String newPassword) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
@@ -329,6 +351,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public void blockAccount(UUID id) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
@@ -339,6 +362,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public void unblockAccount(UUID id) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
@@ -349,6 +373,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("isAuthenticated()")
     @Override
     public void updateTwoFactorAuthentication(String login, boolean twoFactorAuthentication) {
         Account account = mokAccountRepository.findByLogin(login)
@@ -358,6 +383,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasRole('ADMIN')")
     @Retryable(
             retryFor = ObjectOptimisticLockingFailureException.class,
             maxAttemptsExpression = "${retry.max.attempts}",
@@ -380,6 +406,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasRole('ADMIN')")
     @Retryable(
             retryFor = ObjectOptimisticLockingFailureException.class,
             maxAttemptsExpression = "${retry.max.attempts}",
@@ -405,6 +432,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public void verifyEmail(UUID tokenUUID) {
         Token token = tokenService.getValidTokenOfType(tokenUUID, TokenType.VERIFY_ACCOUNT);
@@ -420,6 +448,8 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @Override
     public void removeUnverifiedAccounts(int unverifiedDeletionHours) {
         List<Account> unverifiedAccounts = mokAccountRepository.findAllByVerified(false);
         for (Account account : unverifiedAccounts) {
@@ -434,6 +464,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public void removeExpiredTemporaryBlocks() {
         List<Account> accounts = mokAccountRepository.findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime.now());
         for (Account account : accounts) {
@@ -444,12 +475,15 @@ public class AccountServiceImpl implements AccountService {
         }
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("isAuthenticated()")
     @Override
     public List<LoginAttempt> getLoginAttemptsByAccountId(UUID id) {
         return mOKLoginAttemptRepository.getLoginAttemptByAccount_Id(id, Limit.of(10));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public Account updateLang(String lang, Account account) {
         String newLang = lang.substring(0, 2);
@@ -459,23 +493,29 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public Account updateLang(String lang, String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         return updateLang(lang, account);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public List<Location> getAllLocations() {
         return mokLocationRepository.findAll();
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public Optional<Account> findByEmail(String email) {
         return mokAccountRepository.findByEmail(email);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("isAuthenticated()")
     @Override
     public void setAttribute(String login, AccountAttribute attribute) {
         String attributeName = attribute.getAttribute().getName();
@@ -504,6 +544,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public void unblockAfterInactivity(UUID tokenId) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.UNBLOCK_ACCOUNT);
@@ -518,6 +559,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+
     @Override
     public void blockInactiveAccounts(int withoutActivityBlockDays) {
         mokAccountRepository

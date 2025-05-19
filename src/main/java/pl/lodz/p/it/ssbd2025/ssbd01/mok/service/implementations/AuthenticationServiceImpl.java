@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,6 @@ import java.util.function.Predicate;
 @RequiredArgsConstructor
 @OptimisticLockHandling
 @MethodCallLogged
-@Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
 public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
@@ -49,6 +49,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final TokenService tokenService;
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     public Account login(String login, String password) {
         try {
             authenticationManager.authenticate(
@@ -72,6 +74,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     @Override
     public Account verifyTwoFactorAuth(String authCode, String username) {
         if (authCode == null || authCode.isBlank()) {
@@ -91,12 +94,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
+    @PreAuthorize("permitAll()")
     public void saveSuccessfulLoginAttempt(String login, int loginAttemptLimit, String clientIP) {
         mokAccountRepository.findByLogin(login).ifPresent(account -> saveNewLoginAttempt(account, true, clientIP));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
+    @PreAuthorize("permitAll()")
     public void saveFailedLoginAttempt(String login, int loginAttemptLimit, int loginAttemptBlockHours, String clientIP) {
         Optional<Account> optionalAccount = mokAccountRepository.findByLogin(login);
         if (optionalAccount.isEmpty()) {
@@ -119,13 +124,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
     }
 
-    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
-    public void saveNewLoginAttempt(Account account, Boolean isSuccess, String clientIP) {
+    private void saveNewLoginAttempt(Account account, Boolean isSuccess, String clientIP) {
         mokLoginAttemptRepository.saveAndFlush(new LoginAttempt(account, LocalDateTime.now(), clientIP, isSuccess));
     }
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     public Account verifyOneTimeCode(String code, String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         Token token = tokenService.findValidTokenByAccountIdAndTokenType(account.getId(), TokenType.ONE_TIME_PASSWORD);
@@ -141,6 +146,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @PreAuthorize("permitAll()")
     public void sendOneTimeCode(String email, Locale locale) {
         Account account = mokAccountRepository.findByEmail(email).orElseThrow(AccountNotFoundException::new);
         tokenService.deleteTokenOfType(account, TokenType.ONE_TIME_PASSWORD);

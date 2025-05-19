@@ -56,8 +56,6 @@ public class SecurityConfig {
                         authorizeRequests
                                 .requestMatchers(
                                         "/api/accounts/register",
-                                        "/api/accounts/update-email",
-                                        "/api/accounts/revoke-email-update",
                                         "/api/accounts/{login}/reset-password",
                                         "/api/accounts/reset-password",
                                         "/api/accounts/verify-email",
@@ -71,6 +69,8 @@ public class SecurityConfig {
 
                                 ).anonymous()
                                 .requestMatchers(
+                                        "/api/accounts/update-email",
+                                        "/api/accounts/revoke-email-update",
                                         "/swagger-ui/*",
                                         "/v3/api-docs/**",
                                         "/actuator/**")

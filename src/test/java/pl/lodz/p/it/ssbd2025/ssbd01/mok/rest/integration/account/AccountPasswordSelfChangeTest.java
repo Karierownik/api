@@ -75,11 +75,9 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         String password = "ufocoreufocore";
         String password2 = "ufocoreufocore2";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
-        account.setPasswordHash(passwordEncoder.encode(password));
-        testService.saveAndFlush(account);
-
-        accountService.changePassword(admin.getId(), password2);
+        admin.getOldPasswordHashes().add(passwordEncoder.encode(password));
+        admin.setPasswordHash(passwordEncoder.encode(password2));
+        testService.saveAndFlush(admin);
 
         AccountChangeSelfPasswordDTO accountChangePasswordByAdminDTO = new AccountChangeSelfPasswordDTO(password2, password);
 

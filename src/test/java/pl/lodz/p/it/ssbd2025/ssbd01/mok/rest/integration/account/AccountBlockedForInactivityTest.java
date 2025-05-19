@@ -49,7 +49,7 @@ class AccountBlockedForInactivityTest extends AccountIntegrationTestBase {
         admin.setBlockedForInactivity(true);
         testService.saveAndFlush(admin);
 
-        tokenService.createUnblockAfterInactivityToken(admin);
+        testService.createUnblockAfterInactivityToken(admin);
 
         Token token = testService.findByAccountIdAndTokenType(admin.getId(), TokenType.UNBLOCK_ACCOUNT);
 
@@ -71,7 +71,7 @@ class AccountBlockedForInactivityTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotUnblockUser_UserAlreadyUnblocked() {
-        tokenService.createUnblockAfterInactivityToken(admin);
+        testService.createUnblockAfterInactivityToken(admin);
         Token token = testService.findByAccountIdAndTokenType(admin.getId(), TokenType.UNBLOCK_ACCOUNT);
         String tokenIdEncoded = Base64UUIDencoder.encode(token.getId());
         RestAssured.given()

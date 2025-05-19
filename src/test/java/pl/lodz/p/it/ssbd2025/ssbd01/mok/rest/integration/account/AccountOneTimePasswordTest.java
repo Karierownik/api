@@ -110,7 +110,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldAuthenticateOneTimePassword() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        tokenService.createOneTimePasswordToken(moderator, oneTimePassword);
+        testService.createOneTimePasswordToken(moderator, oneTimePassword);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO(oneTimePassword);
 
@@ -133,7 +133,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticateOneTimePassword_invalidCode() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        tokenService.createOneTimePasswordToken(moderator, oneTimePassword);
+        testService.createOneTimePasswordToken(moderator, oneTimePassword);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO("wrongcode0");
 
@@ -151,7 +151,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticate2FA_codeBlank() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        tokenService.createOneTimePasswordToken(moderator, oneTimePassword);
+        testService.createOneTimePasswordToken(moderator, oneTimePassword);
 
         RestAssured.given()
                 .cookie(oneTimePasswordCookie.getName(), oneTimePasswordCookie.getValue())
@@ -168,7 +168,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticate2FA_codeTooShort() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        tokenService.createOneTimePasswordToken(moderator, oneTimePassword);
+        testService.createOneTimePasswordToken(moderator, oneTimePassword);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO("1");
 
@@ -187,7 +187,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticate2FA_codeTooLong() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        tokenService.createOneTimePasswordToken(moderator, oneTimePassword);
+        testService.createOneTimePasswordToken(moderator, oneTimePassword);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO("bsdfysyfhjwrrh897732");
 

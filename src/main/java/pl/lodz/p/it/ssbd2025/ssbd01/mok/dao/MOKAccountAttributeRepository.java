@@ -9,7 +9,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.AccountAttributeId;
 import java.util.List;
 import java.util.Optional;
 
-@Transactional(propagation = Propagation.MANDATORY, transactionManager = "mokTransactionManager")
+@Transactional(propagation = Propagation.MANDATORY)
 public interface MOKAccountAttributeRepository extends Repository<AccountAttribute, AccountAttributeId> {
 
     List<AccountAttribute> findByAccount_Login(String login);
