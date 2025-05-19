@@ -44,4 +44,6 @@ public interface MailService {
     void send2FAuthenticationCodeMail(String to, Locale locale, String code);
 
     void sendOneTimePasswordMail(String to, Locale locale, String password);
+
+    void sendAccountUnblockAfterInactivityMail(String to, Locale locale, String token);
 }

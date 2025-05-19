@@ -107,4 +107,9 @@ public class ThreadedMailService implements MailService {
     public void sendOneTimePasswordMail(String to, Locale locale, String password) {
         Thread.ofVirtual().start(() -> mailService.sendOneTimePasswordMail(to, locale, password));
     }
+
+    @Override
+    public void sendAccountUnblockAfterInactivityMail(String to, Locale locale, String token) {
+        Thread.ofVirtual().start(() -> mailService.sendAccountUnblockAfterInactivityMail(to, locale, token));
+    }
 }
