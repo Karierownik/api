@@ -198,7 +198,7 @@ create table token
     id          uuid         not null,
     modified_by uuid,
     type        varchar(20)  not null check (type in ('VERIFY_ACCOUNT', 'PASSWORD_RESET', 'TWO_FACTOR_AUTH',
-                                                      'ONE_TIME_PASSWORD', 'CHANGE_EMAIL', 'UNLOCK_ACCOUNT')),
+                                                      'ONE_TIME_PASSWORD', 'CHANGE_EMAIL', 'UNBLOCK_ACCOUNT')),
     content     varchar(128),
     primary key (id)
 );

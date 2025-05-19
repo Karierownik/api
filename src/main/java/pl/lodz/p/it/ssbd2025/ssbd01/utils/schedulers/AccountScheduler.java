@@ -15,6 +15,9 @@ public class AccountScheduler {
 
     private final AccountService accountService;
 
+    @Value("${accounts.without.activity.block.days}")
+    private int withoutActivityBlockDays;
+
     @Value("${accounts.unverified.deletion.hours}")
     private int unverifiedDeletionHours;
 
@@ -28,5 +31,11 @@ public class AccountScheduler {
     @Scheduled(fixedDelayString = "${accounts.temporary.block.verification.interval.minutes}", initialDelayString = "15", timeUnit = TimeUnit.MINUTES)
     public void removeExpiredTemporaryBlocks() {
         accountService.removeExpiredTemporaryBlocks();
+    }
+
+    @Async
+    @Scheduled(fixedDelayString = "${accounts.without.activity.interval.days}", timeUnit = TimeUnit.DAYS)
+    public void blockInactiveAccounts() {
+        accountService.blockInactiveAccounts(withoutActivityBlockDays);
     }
 }
