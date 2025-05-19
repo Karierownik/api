@@ -17,4 +17,5 @@ public class ApplicationConsts {
     public static final int ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES = 5;
 
     public static final int TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES = 5;
+    public static final int UNBLOCK_AFTER_INACTIVITY_EXPIRATION_HOURS = 24;
 }

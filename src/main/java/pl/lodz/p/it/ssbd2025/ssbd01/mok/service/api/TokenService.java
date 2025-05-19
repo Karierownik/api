@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
@@ -32,4 +34,9 @@ public interface TokenService {
     void deleteAll(List<Token> tokens);
 
     void deleteTokenOfType(Account account, TokenType tokenType);
+
+    void createUnblockAfterInactivityToken(Account account);
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, transactionManager = "mokTransactionManager")
+    Token findValidTokenByAccountIdAndTokenType(UUID accountId, TokenType type);
 }

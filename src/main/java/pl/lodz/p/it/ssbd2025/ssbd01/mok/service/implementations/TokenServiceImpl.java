@@ -150,4 +150,24 @@ public class TokenServiceImpl implements TokenService {
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendOneTimePasswordMail(account.getEmail(), accountLang, password);
     }
+
+    @Override
+    public void createUnblockAfterInactivityToken(Account account) {
+        tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.UNBLOCK_ACCOUNT).ifPresent(tokenRepository::delete);
+        Token token = new Token(TokenType.UNBLOCK_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.UNBLOCK_AFTER_INACTIVITY_EXPIRATION_HOURS));
+        tokenRepository.save(token);
+        mailService.sendAccountUnblockAfterInactivityMail(account.getEmail(), Locale.forLanguageTag(account.getLanguage()),
+                Base64UUIDencoder.encode(token.getId()));
+    }
+
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, transactionManager = "mokTransactionManager")
+    @Override
+    public Token findValidTokenByAccountIdAndTokenType(UUID accountId, TokenType type) {
+        Token token = tokenRepository.findByAccount_IdAndTokenType(accountId, type).orElseThrow(TokenNotFoundException::new);
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new TokenExpiredException();
+        }
+        return token;
+    }
 }
