@@ -516,4 +516,12 @@ public class AccountServiceImpl implements AccountService {
         tokenService.delete(token);
 
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void blockInactiveAccounts(int withoutActivityBlockDays) {
+        mokAccountRepository
+                .findAllByLastSucessfulLoginIsBefore(LocalDateTime.now().minusDays(withoutActivityBlockDays))
+                .forEach(account -> account.setBlockedForInactivity(true));
+    }
 }

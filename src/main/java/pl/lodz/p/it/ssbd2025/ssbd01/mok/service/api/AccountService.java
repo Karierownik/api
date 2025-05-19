@@ -75,4 +75,7 @@ public interface AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     void unblockAfterInactivity(UUID tokenId);
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    void blockInactiveAccounts(int withoutActivityBlockDays);
 }

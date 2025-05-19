@@ -10,9 +10,11 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AttributeNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.*;
 
 import java.util.Set;
+import java.util.UUID;
 
 @Transactional(transactionManager = "mokTransactionManager", propagation = Propagation.REQUIRES_NEW, readOnly = false)
 @Service
@@ -78,6 +80,10 @@ public class TestServiceImpl {
         account.setVerified(true);
         mokAccountRepository.save(account);
         return account;
+    }
+
+    public Token findByAccountIdAndTokenType(UUID accountId, TokenType tokenType) {
+        return tokenRepository.findByAccount_IdAndTokenType(accountId, tokenType).orElseThrow(TokenNotFoundException::new);
     }
 
 }
