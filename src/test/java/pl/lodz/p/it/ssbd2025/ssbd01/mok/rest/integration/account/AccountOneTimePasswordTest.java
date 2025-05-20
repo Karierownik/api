@@ -16,6 +16,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.OneTimeCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
@@ -110,7 +111,9 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldAuthenticateOneTimePassword() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        testService.createOneTimePasswordToken(moderator, oneTimePassword);
+        Token token = new Token(TokenType.ONE_TIME_PASSWORD, moderator, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(oneTimePassword));
+        testService.saveAndFlush(token);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO(oneTimePassword);
 
@@ -133,7 +136,10 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticateOneTimePassword_invalidCode() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        testService.createOneTimePasswordToken(moderator, oneTimePassword);
+
+        Token token = new Token(TokenType.ONE_TIME_PASSWORD, moderator, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(oneTimePassword));
+        testService.saveAndFlush(token);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO("wrongcode0");
 
@@ -151,7 +157,10 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticate2FA_codeBlank() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        testService.createOneTimePasswordToken(moderator, oneTimePassword);
+
+        Token token = new Token(TokenType.ONE_TIME_PASSWORD, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(oneTimePassword));
+        testService.saveAndFlush(token);
 
         RestAssured.given()
                 .cookie(oneTimePasswordCookie.getName(), oneTimePasswordCookie.getValue())
@@ -167,8 +176,6 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotAuthenticate2FA_codeTooShort() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
-        String oneTimePassword = authProvider.generateOneTimePassword(10);
-        testService.createOneTimePasswordToken(moderator, oneTimePassword);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO("1");
 
@@ -187,7 +194,10 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticate2FA_codeTooLong() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
-        testService.createOneTimePasswordToken(moderator, oneTimePassword);
+
+        Token token = new Token(TokenType.ONE_TIME_PASSWORD, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(oneTimePassword));
+        testService.saveAndFlush(token);
 
         OneTimeCodeDTO oneTimeCodeDTO = new OneTimeCodeDTO("bsdfysyfhjwrrh897732");
 
@@ -206,6 +216,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
     void shouldNotAuthenticate2FA_expiredToken() {
         Cookie oneTimePasswordCookie = authProvider.createOneTimePasswordAuthCookie(moderator);
         String oneTimePassword = authProvider.generateOneTimePassword(10);
+
         Token token = new Token(TokenType.ONE_TIME_PASSWORD, moderator, LocalDateTime.now().minusMinutes(1));
         token.setContent(passwordEncoder.encode(oneTimePassword));
         testService.saveAndFlush(token);

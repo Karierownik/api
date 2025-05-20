@@ -1,8 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
@@ -13,30 +12,40 @@ import java.util.UUID;
 @Service
 public interface TokenService {
 
+    @PreAuthorize("isAnonymous()")
     void createPasswordResetToken(Account account);
 
+    @PreAuthorize("isAnonymous()")
     void createTwoFactorAuthToken(Account account, String authCode);
 
+    @PreAuthorize("isAnonymous()")
     void createOneTimePasswordToken(Account account, String password);
 
+    @PreAuthorize("isAuthenticated()")
     void createChangeEmailToken(Account account, String newEmail);
 
+    @PreAuthorize("permitAll()")
     void createRevokeEmailChangeToken(Account account, String newEmail);
 
+    @PreAuthorize("isAnonymous()")
     void createActivationToken(Account account);
 
+    @PreAuthorize("permitAll()")
     Token getValidTokenOfType(UUID id, TokenType type);
 
+    @PreAuthorize("permitAll()")
     void delete(Token token);
 
     List<Token> findAllByAccountId(UUID accountId);
 
     void deleteAll(List<Token> tokens);
 
+    @PreAuthorize("isAnonymous()")
     void deleteTokenOfType(Account account, TokenType tokenType);
 
+    @PreAuthorize("isAnonymous()")
     void createUnblockAfterInactivityToken(Account account);
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, transactionManager = "mokTransactionManager")
+    @PreAuthorize("isAnonymous()")
     Token findValidTokenByAccountIdAndTokenType(UUID accountId, TokenType type);
 }

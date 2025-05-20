@@ -2,7 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.TaskScheduler;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -39,7 +38,6 @@ public class TokenServiceImpl implements TokenService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("permitAll()")
     @Override
     public void createPasswordResetToken(Account account) {
         Token token = new Token(TokenType.PASSWORD_RESET, account, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
@@ -68,7 +66,6 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("isAuthenticated()")
     @Override
     public void createChangeEmailToken(Account account, String newEmail) {
         Token token = new Token(newEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusMinutes(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES));
@@ -81,7 +78,6 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("permitAll()")
     @Override
     public void createRevokeEmailChangeToken(Account account, String oldEmail) {
         Token token = new Token(oldEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusHours(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS));
@@ -92,7 +88,6 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("permitAll()")
     @Override
     public void createActivationToken(Account account) {
         Token token = tokenRepository.save(
@@ -107,7 +102,6 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("permitAll()")
     @Override
     public void createTwoFactorAuthToken(Account account, String authCode) {
         tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH).ifPresent(tokenRepository::delete);
@@ -119,7 +113,6 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Override
-    @PreAuthorize("permitAll()")
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
     public Token getValidTokenOfType(UUID id, TokenType type) {
         Token token = tokenRepository.findByIdAndTokenType(id, type).orElseThrow(TokenNotFoundException::new);
@@ -130,35 +123,30 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("permitAll()")
     @Override
     public void delete(Token token) {
         tokenRepository.delete(token);
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public List<Token> findAllByAccountId(UUID accountId) {
         return tokenRepository.findAllByAccount_Id(accountId);
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public void deleteAll(List<Token> tokens) {
         tokenRepository.deleteAll(tokens);
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("permitAll()")
     @Override
     public void deleteTokenOfType(Account account, TokenType tokenType) {
         tokenRepository.getTokenByAccountAndTokenType(account, tokenType).ifPresent(tokenRepository::delete);
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
-    @PreAuthorize("permitAll()")
     @Override
     public void createOneTimePasswordToken(Account account, String password) {
         Token token = new Token(TokenType.ONE_TIME_PASSWORD, account, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
@@ -169,7 +157,6 @@ public class TokenServiceImpl implements TokenService {
         mailService.sendOneTimePasswordMail(account.getEmail(), accountLang, password);
     }
 
-    @PreAuthorize("permitAll()")
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createUnblockAfterInactivityToken(Account account) {
@@ -181,7 +168,6 @@ public class TokenServiceImpl implements TokenService {
     }
 
 
-    @PreAuthorize("permitAll()")
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true, transactionManager = "mokTransactionManager")
     @Override
     public Token findValidTokenByAccountIdAndTokenType(UUID accountId, TokenType type) {
