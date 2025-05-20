@@ -1,4 +1,4 @@
-package pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors;
+package pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers;
 
 import java.lang.annotation.*;
 

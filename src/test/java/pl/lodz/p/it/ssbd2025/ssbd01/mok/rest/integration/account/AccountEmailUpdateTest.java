@@ -66,7 +66,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value());
 
         verify(mailService).sendEmailRevokeMail(eq(oldEmail), any(Locale.class), any(String.class));
-        Account updated = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updated = testService.findByLogin(admin.getLogin());
         assertEquals(newEmail, updated.getEmail());
     }
 
@@ -121,7 +121,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        Account updated = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updated = testService.findByLogin(admin.getLogin());
         assertEquals(oldEmail, updated.getEmail());
     }
 

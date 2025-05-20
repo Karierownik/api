@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Limit;
 import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,9 +25,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,6 +42,7 @@ import java.util.function.Predicate;
 @MethodCallLogged
 public class AuthenticationServiceImpl implements AuthenticationService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthenticationServiceImpl.class);
     private final AuthenticationManager authenticationManager;
     private final MailService mailService;
     private final MOKAccountRepository mokAccountRepository;
@@ -49,7 +53,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
-    public Account login(String login, String password) {
+    public Account login(String login, @Sensitive String password) {
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(login, password)
@@ -93,6 +97,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public void saveSuccessfulLoginAttempt(String login, int loginAttemptLimit, String clientIP) {
         mokAccountRepository.findByLogin(login).ifPresent(account -> saveNewLoginAttempt(account, true, clientIP));
+        log.info("Successful login attempt for account: " + login + " from " + clientIP);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -117,6 +122,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             Locale accountLang = Locale.forLanguageTag(account.getLanguage());
             mailService.sendAccountTemporaryBlockedMail(account.getEmail(), accountLang, account.getLogin(), account.getBlockedTill());
         }
+        log.warn("Failed login attempt for account: " + account.getLogin() + " from " + clientIP);
     }
 
     private void saveNewLoginAttempt(Account account, Boolean isSuccess, String clientIP) {

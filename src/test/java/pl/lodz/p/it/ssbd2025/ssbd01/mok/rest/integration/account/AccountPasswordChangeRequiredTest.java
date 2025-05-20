@@ -82,7 +82,7 @@ class AccountPasswordChangeRequiredTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPasswordHash()));
         assertTrue(updatedUser.isPasswordChangeRequired());
     }

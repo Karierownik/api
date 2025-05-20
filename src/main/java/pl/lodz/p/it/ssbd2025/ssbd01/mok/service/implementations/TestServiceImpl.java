@@ -75,6 +75,10 @@ public class TestServiceImpl {
         return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
     }
 
+    public void createTwoFactorAuthToken(Account admin, String twoFactorCode) {
+        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+    }
+
     public Account createAccountWithPasswordChangeRequired() {
         String passwordHash = passwordEncoder.encode("P@ssw0rd!");
         Account account = new Account("passwordchangerequired", passwordHash, "passwordchangerequired@gmail.com", "Admin", "Admin", "PL");
