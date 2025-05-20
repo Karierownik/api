@@ -24,6 +24,7 @@ public interface AccountMapper {
     Account toAccount(AccountCreateWithRolesDTO accountCreateWithRolesDTO, @Context String language);
 
     @Mapping(source = "roles", target = "roles", qualifiedByName = "mapRoles")
+    @Mapping(source = "blockedForInactivity", target = "blockedForInactivity")
     AccountOutputDTO toAccountOutputDTO(Account account);
 
     @Mapping(source = "twoFactorEnabled", target = "is2faEnabled")
@@ -50,11 +51,5 @@ public interface AccountMapper {
     })
     void updateAccount(Account source, @MappingTarget Account target);
 
-//    @AfterMapping
-//    default void updateRolesIfNotEmpty(Account source, @MappingTarget Account target) {
-//        if (source.getRoles() != null && !source.getRoles().isEmpty()) {
-//            target.setRoles(new java.util.HashSet<>(source.getRoles()));
-//        }
-//    }
 }
 
