@@ -16,7 +16,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.LoginTokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenInvalidException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.RefreshTokenNotFound;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AuthenticationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
@@ -90,18 +89,6 @@ public class AuthenticationControllerImpl implements AuthenticationController {
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
         response.addCookie(authProvider.expireCookie(authCookie));
         response.addCookie(authProvider.expireCookie(refreshCookie));
-        return ResponseEntity.ok().build();
-    }
-
-    @Override
-    public ResponseEntity<Void> refresh(String refreshToken, HttpServletResponse response) {
-        if (refreshToken == null) {
-            throw new RefreshTokenNotFound();
-        }
-        String login = authProvider.extractLogin(refreshToken);
-        Account account = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
-        Cookie authCookie = authProvider.createAuthCookie(account);
-        response.addCookie(authCookie);
         return ResponseEntity.ok().build();
     }
 
