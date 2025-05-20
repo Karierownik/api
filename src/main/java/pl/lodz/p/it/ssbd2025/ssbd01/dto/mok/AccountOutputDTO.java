@@ -20,7 +20,7 @@ public record AccountOutputDTO(
         boolean verified,
         List<String> roles,
         String language,
-        boolean isBlockedForInactivity
+        boolean blockedForInactivity
 ) implements EtagSignature, SensitiveToString {
     @SneakyThrows
     @Override
