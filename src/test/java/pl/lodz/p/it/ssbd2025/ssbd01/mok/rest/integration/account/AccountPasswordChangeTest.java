@@ -37,7 +37,7 @@ class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPasswordHash()));
 
         verify(mailService, times(1)).sendPasswordChangeMail(
@@ -63,7 +63,7 @@ class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPasswordHash()));
 
         verify(mailService, times(0)).sendPasswordChangeMail(
@@ -92,7 +92,7 @@ class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(password2, updatedUser.getPasswordHash()));
 
         verify(mailService, times(0)).sendPasswordChangeMail(

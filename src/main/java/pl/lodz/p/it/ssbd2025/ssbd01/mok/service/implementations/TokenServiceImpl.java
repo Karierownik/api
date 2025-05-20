@@ -16,8 +16,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -148,7 +149,7 @@ public class TokenServiceImpl implements TokenService {
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void createOneTimePasswordToken(Account account, String password) {
+    public void createOneTimePasswordToken(Account account, @Sensitive String password) {
         Token token = new Token(TokenType.ONE_TIME_PASSWORD, account, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
         token.setContent(passwordEncoder.encode(password));
         tokenRepository.save(token);

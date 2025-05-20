@@ -191,8 +191,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
         assertEquals("AFTER_ENDPOINT_CALL", patchResponse.jsonPath().getString("firstName"));
         assertEquals("AFTER_ENDPOINT_CALL", patchResponse.jsonPath().getString("lastName"));
 
-        Account updatedAccount = accountService.findByLogin(admin.getLogin())
-                .orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(admin.getLogin());
 
         assertEquals("AFTER_ENDPOINT_CALL", updatedAccount.getFirstName());
         assertEquals("AFTER_ENDPOINT_CALL", updatedAccount.getLastName());

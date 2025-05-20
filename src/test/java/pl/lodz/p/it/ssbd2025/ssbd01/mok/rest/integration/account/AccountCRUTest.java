@@ -95,7 +95,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .header("location");
 
         verify(mailService).sendAccountCreatedVerificationMail(eq(testEmail), any(Locale.class), any(String.class));
-        Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
+        Account testAccount = testService.findByLogin(testLogin);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
         assertTrue(roleNames.contains(RoleName.CANDIDATE));
@@ -167,7 +167,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .header("location");
 
         verify(mailService).sendAccountCreatedInfoMail(eq(testEmail), any(Locale.class), any(String.class), any(String.class), any(String.class), any(String.class));
-        Account testAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
+        Account testAccount = testService.findByLogin(testLogin);
         List<RoleName> roleNames = testAccount.getRoles().stream().map(Role::getRoleName).toList();
 
         assertTrue(roleNames.contains(RoleName.CANDIDATE));
@@ -188,8 +188,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.FORBIDDEN.value())
                 .body("message", Matchers.containsString(I18n.ACCESS_DENIED_EXCEPTION));
 
-        Optional<Account> account = accountService.findByLogin(testLogin);
-        assertThrows(AccountNotFoundException.class, () -> account.orElseThrow(AccountNotFoundException::new));
+        assertThrows(AccountNotFoundException.class, () -> testService.findByLogin(testLogin));
     }
 
     @Test

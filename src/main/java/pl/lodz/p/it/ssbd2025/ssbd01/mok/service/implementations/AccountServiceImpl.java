@@ -26,9 +26,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -231,7 +232,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void updatePasswordWithToken(UUID tokenId, String password) {
+    public void updatePasswordWithToken(UUID tokenId, @Sensitive String password) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.PASSWORD_RESET);
 
         Account account = token.getAccount();
@@ -258,7 +259,7 @@ public class AccountServiceImpl implements AccountService {
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
     @Override
-    public void changePassword(UUID id, String newPassword) {
+    public void changePassword(UUID id, @Sensitive String newPassword) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
         if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
             throw new PasswordHaveBeenUsedBeforeException();
@@ -276,7 +277,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void changePassword(String login, String oldPassword, String newPassword) {
+    public void changePassword(String login, @Sensitive String oldPassword, @Sensitive String newPassword) {
         Account account = mokAccountRepository.findByLogin(login)
                 .orElseThrow(AccountNotFoundException::new);
 
@@ -299,7 +300,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void changePassword(String login, String newPassword) {
+    public void changePassword(String login, @Sensitive String newPassword) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         account.setPasswordChangeRequired(false);
         // Check if new password is the same as current password
