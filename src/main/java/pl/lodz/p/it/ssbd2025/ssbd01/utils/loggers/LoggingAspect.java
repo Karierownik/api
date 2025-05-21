@@ -98,6 +98,11 @@ public class LoggingAspect {
         appendLog(Instant.now().toString());
     }
 
+    public static void logScheduledStart() {
+        appendLog("\n=== SCHEDULED TASK STARTED ===", BLUE);
+        appendLog(Instant.now().toString());
+    }
+
     @AfterReturning("@annotation(scheduled)")
     public void logScheduledEnd(JoinPoint joinPoint, Scheduled scheduled) {
         logCompleteScheduledTask();

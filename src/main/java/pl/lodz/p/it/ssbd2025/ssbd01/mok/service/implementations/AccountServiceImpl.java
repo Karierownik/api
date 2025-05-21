@@ -126,6 +126,7 @@ public class AccountServiceImpl implements AccountService {
         return mokAccountAttributeRepository.findByAccount_Login(login);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
     @Override
     public Account findById(UUID id) {
         return mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
