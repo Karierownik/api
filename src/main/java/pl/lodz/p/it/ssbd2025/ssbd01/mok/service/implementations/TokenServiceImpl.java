@@ -1,7 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.TaskScheduler;
+import org.springframework.context.ApplicationContext;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -14,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundExcepti
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.schedulers.SchedulerService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
@@ -33,8 +34,9 @@ import java.util.UUID;
 public class TokenServiceImpl implements TokenService {
 
     private final TokenRepository tokenRepository;
-    private final TaskScheduler taskScheduler;
+    private final SchedulerService taskScheduler;
     private final MailService mailService;
+    private final ApplicationContext applicationContext;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -47,11 +49,12 @@ public class TokenServiceImpl implements TokenService {
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendPasswordResetMail(account.getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
 
-        taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES / 2 * 60));
-        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES * 60));
+        taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES / 2 * 60));
+        taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES * 60));
     }
 
-    private void resendTokenIfExists(UUID tokenId) {
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    public void resendTokenIfExists(UUID tokenId) {
         Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
         Locale accountLang = Locale.forLanguageTag(token.getAccount().getLanguage());
         switch (token.getTokenType()) {
@@ -74,8 +77,8 @@ public class TokenServiceImpl implements TokenService {
 
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendEmailUpdateMail(newEmail, accountLang, Base64UUIDencoder.encode(token.getId()));
-        taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES / 2 * 60));
-        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES * 60));
+        taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES / 2 * 60));
+        taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES * 60));
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
@@ -85,7 +88,7 @@ public class TokenServiceImpl implements TokenService {
         tokenRepository.saveAndFlush(token);
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendEmailRevokeMail(oldEmail, accountLang, Base64UUIDencoder.encode(token.getId()));
-        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS * 60 * 60));
+        taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS * 60 * 60));
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
@@ -98,8 +101,8 @@ public class TokenServiceImpl implements TokenService {
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
         mailService.sendAccountCreatedVerificationMail(account.getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
 
-        taskScheduler.schedule(() -> resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS / 2 * 60 * 60));
-        taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS * 60 * 60));
+        taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).resendTokenIfExists(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS / 2 * 60 * 60));
+        taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS * 60 * 60));
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
@@ -177,5 +180,10 @@ public class TokenServiceImpl implements TokenService {
             throw new TokenExpiredException();
         }
         return token;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    public void deleteById(UUID tokenId){
+        tokenRepository.deleteById(tokenId);
     }
 }

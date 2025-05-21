@@ -7,7 +7,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -18,6 +17,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundExcepti
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations.TokenServiceImpl;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.schedulers.SchedulerService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 
 import java.time.Instant;
@@ -45,7 +45,7 @@ class TokenServiceTest {
     @Mock
     private MailService mailService;
     @Mock
-    private TaskScheduler taskScheduler;
+    private SchedulerService schedulerService;
     @Mock
     private PasswordEncoder passwordEncoder;
     @InjectMocks
@@ -80,7 +80,7 @@ class TokenServiceTest {
 
         verify(mailService).sendAccountCreatedVerificationMail(emailCaptor.capture(), localeCaptor.capture(), encodedTokenId.capture());
 
-        verify(taskScheduler, times(2)).schedule(any(Runnable.class), any(Instant.class));
+        verify(schedulerService, times(2)).schedule(any(Runnable.class), any(Instant.class));
     }
 
     @Test

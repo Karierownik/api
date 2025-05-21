@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 
 @RequiredArgsConstructor
 @Service
-@Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final MOKAccountRepository accountRepository;
