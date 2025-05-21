@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -248,7 +247,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(accountService.getAllLocations().stream().map(LocationMapper.INSTANCE::toLocationOutputDTO).toList());
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<Void> logRoleChange(RoleName role) {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -256,7 +254,6 @@ public class AccountControllerImpl implements AccountController {
         log.info(logMsg);
         return ResponseEntity.noContent().build();
     }
-
 
     @Override
     public ResponseEntity<Void> updateSelfAttribute(AccountAttributeDTO accountAttributeDTO) {
