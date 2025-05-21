@@ -176,6 +176,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void updateEmail(UUID tokenId) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.CHANGE_EMAIL);
@@ -194,6 +199,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void revokeEmailUpdate(UUID tokenId) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.CHANGE_EMAIL);
@@ -208,6 +218,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void updateEmailByAdmin(UUID id, String newEmail) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
@@ -232,6 +247,11 @@ public class AccountServiceImpl implements AccountService {
 
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void updatePasswordWithToken(UUID tokenId, @Sensitive String password) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.PASSWORD_RESET);
@@ -277,6 +297,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void changePassword(String login, @Sensitive String oldPassword, @Sensitive String newPassword) {
         Account account = mokAccountRepository.findByLogin(login)
@@ -300,6 +325,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void changePassword(String login, @Sensitive String newPassword) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
@@ -334,6 +364,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void blockAccount(UUID id) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
@@ -344,6 +379,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void unblockAccount(UUID id) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
@@ -354,6 +394,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void updateTwoFactorAuthentication(String login, boolean twoFactorAuthentication) {
         Account account = mokAccountRepository.findByLogin(login)
@@ -410,6 +455,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void verifyEmail(UUID tokenUUID) {
         Token token = tokenService.getValidTokenOfType(tokenUUID, TokenType.VERIFY_ACCOUNT);
@@ -440,6 +490,12 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
+    @Override
     public void removeExpiredTemporaryBlocks() {
         List<Account> accounts = mokAccountRepository.findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime.now());
         for (Account account : accounts) {
@@ -457,6 +513,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public Account updateLang(String lang, Account account) {
         String newLang = lang.substring(0, 2);
@@ -466,6 +527,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public Account updateLang(String lang, String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
@@ -513,6 +579,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void unblockAfterInactivity(UUID tokenId) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.UNBLOCK_ACCOUNT);
@@ -527,6 +598,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void blockInactiveAccounts(int withoutActivityBlockDays) {
         mokAccountRepository
