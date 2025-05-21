@@ -13,4 +13,8 @@ public interface MOOPLocationRepository extends Repository<Location, UUID> {
     Optional<Location> findByName(String name);
 
     Optional<Location> findById(UUID locationUuid);
+
+    Location save(Location location);
+
+    Location saveAndFlush(Location location);
 }

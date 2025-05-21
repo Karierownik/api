@@ -1,4 +1,4 @@
-package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop;
+package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile;
 
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.WorkMode;

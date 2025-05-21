@@ -1,4 +1,4 @@
-package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop;
+package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile;
 import java.util.List;
 import java.util.UUID;
 
