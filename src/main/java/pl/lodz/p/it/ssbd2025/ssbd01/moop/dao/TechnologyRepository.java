@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,4 +14,10 @@ public interface TechnologyRepository extends Repository<Technology, UUID> {
     Optional<Technology> findByName(String name);
 
     Optional<Technology> findById(UUID technologyUuid);
+
+    List<Technology> findAll();
+
+    Technology saveAndFlush(Technology technology);
+
+    void delete(Technology technology);
 }

@@ -5,10 +5,17 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
 public interface SpecialisationRepository extends Repository<Specialisation, UUID> {
     Optional<Specialisation> findByName(String name);
+
+    Specialisation saveAndFlush(Specialisation specialisation);
+
+    void delete(Specialisation specialisation);
+
+    List<Specialisation> findAll();
 }

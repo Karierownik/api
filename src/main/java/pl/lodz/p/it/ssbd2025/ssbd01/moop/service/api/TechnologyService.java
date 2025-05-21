@@ -1,0 +1,27 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public interface TechnologyService {
+
+    @PreAuthorize("permitAll()")
+    List<Technology> getTechnologies();
+
+    @PreAuthorize("permitAll()")
+    Technology getTechnologyById(UUID id);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    Technology createTechnology(Technology technology);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    Technology updateTechnology(Technology technology);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    void deleteTechnology(UUID id);
+}

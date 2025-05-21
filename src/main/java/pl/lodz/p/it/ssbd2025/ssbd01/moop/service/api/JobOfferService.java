@@ -1,0 +1,40 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public interface JobOfferService {
+
+    @PreAuthorize("hasRole('CANDIDATE')")
+    void applyForJobOffer(String login, UUID jobOfferId);
+
+    @PreAuthorize("hasRole('CANDIDATE')")
+    List<JobOffer> getJobOffersMatchingCandidate(String login);
+
+    @PreAuthorize("permitAll()")
+    List<JobOffer> getJobOffers();
+
+    @PreAuthorize("permitAll()")
+    JobOffer getJobOffer(UUID id);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    JobOffer createJobOffer(JobOffer jobOffer);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    JobOffer updateJobOffer(JobOffer jobOffer);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    void deleteJobOffer(UUID id);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    List<JobOffer> getUnverifiedJobOffers();
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    void archiveJobOffer(UUID id);
+
+}

@@ -1,47 +1,33 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileAlreadyExistsException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileLocationAlreadyExistsException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileTechnologyAlreadyExistsException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileLocationNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileTechnologyNotFoundException;
 
 import java.util.UUID;
 
-// todo: Loginy są tymczasowe do czasu powstania modułu autoryzacji
 public interface ProfileService {
 
-    Profile createProfile(String login) throws
-            ProfileAccountNotFoundException,
-            ProfileAlreadyExistsException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    Profile createProfile(String login);
 
-    Profile findById(UUID id) throws
-            ProfileNotFoundException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    Profile findById(UUID id);
 
-    Profile findByAccountLogin(String login) throws
-            ProfileNotFoundException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    Profile findByAccountLogin(String login);
 
-    Profile updateProfile(Profile profile) throws
-            ProfileNotFoundException,
-            ProfileTechnologyNotFoundException,
-            ProfileLocationNotFoundException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    Profile updateProfile(Profile profile);
 
-    Profile addTechnology(String login, UUID technologyUuid) throws
-            ProfileTechnologyNotFoundException,
-            ProfileTechnologyAlreadyExistsException,
-            ProfileNotFoundException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    Profile addTechnology(String login, UUID technologyUuid);
 
-    Profile addLocation(String login, UUID locationUuid) throws
-            ProfileLocationNotFoundException,
-            ProfileLocationAlreadyExistsException,
-            ProfileNotFoundException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    Profile addLocation(String login, UUID locationUuid);
 
-    void deleteTechnology(String login, UUID technologyUuid) throws
-            ProfileNotFoundException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    void deleteTechnology(String login, UUID technologyUuid);
 
-    void deleteLocation(String login, UUID locationUuid) throws
-            ProfileNotFoundException;
+    @PreAuthorize("hasRole('CANDIDATE')")
+    void deleteLocation(String login, UUID locationUuid);
 }

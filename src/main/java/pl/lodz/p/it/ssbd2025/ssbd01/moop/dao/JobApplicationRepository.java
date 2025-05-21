@@ -13,5 +13,7 @@ public interface JobApplicationRepository extends Repository<JobApplication, UUI
     List<JobApplication> findJobApplicationsByAccountLogin(String login);
     List<JobApplication> findJobApplicationsByAccountId(UUID id);
     List<JobApplication> findJobApplicationsByJobOfferId(UUID id);
+
+    JobApplication saveAndFlush(JobApplication jobApplication);
 }
 

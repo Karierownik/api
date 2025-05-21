@@ -1,9 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers;
 
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.ProfileLocationOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.ProfileOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.ProfileTechnologyOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.ProfileUpdateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileLocationOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileTechnologyOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
