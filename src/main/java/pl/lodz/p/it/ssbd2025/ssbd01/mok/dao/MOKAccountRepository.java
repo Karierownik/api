@@ -26,6 +26,8 @@ public interface MOKAccountRepository extends Repository<Account, UUID> {
 
     List<Account> findAllByVerified(boolean verified);
 
+    List<Account> findAllByVerifiedAndCreatedAtBefore(boolean verified, LocalDateTime createdAt);
+
     List<Account> findAccountsByBlockedTillIsNotNullAndBlockedTillIsBefore(LocalDateTime now);
 
     Account saveAndFlush(Account account);

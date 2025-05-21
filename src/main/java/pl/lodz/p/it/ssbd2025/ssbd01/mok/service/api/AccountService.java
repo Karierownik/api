@@ -79,8 +79,10 @@ public interface AccountService {
     @PreAuthorize("isAnonymous()")
     void verifyEmail(UUID tokenUUID);
 
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     void removeUnverifiedAccounts(int unverifiedDeletionDays);
 
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     void removeExpiredTemporaryBlocks();
 
     @PreAuthorize("isAuthenticated()")
@@ -104,5 +106,6 @@ public interface AccountService {
     @PreAuthorize("isAnonymous()")
     void unblockAfterInactivity(UUID tokenId);
 
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     void blockInactiveAccounts(int withoutActivityBlockDays);
 }

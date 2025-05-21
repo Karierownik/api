@@ -14,11 +14,11 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundExcepti
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.schedulers.SchedulerService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.schedulers.SchedulerService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
 import java.time.Instant;
@@ -183,6 +183,7 @@ public class TokenServiceImpl implements TokenService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
     public void deleteById(UUID tokenId){
         tokenRepository.deleteById(tokenId);
     }

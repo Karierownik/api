@@ -36,8 +36,10 @@ public interface TokenService {
     @PreAuthorize("permitAll()")
     void delete(Token token);
 
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     List<Token> findAllByAccountId(UUID accountId);
 
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     void deleteAll(List<Token> tokens);
 
     @PreAuthorize("isAnonymous()")
@@ -48,4 +50,7 @@ public interface TokenService {
 
     @PreAuthorize("isAnonymous()")
     Token findValidTokenByAccountIdAndTokenType(UUID accountId, TokenType type);
+
+    @PreAuthorize("permitAll()")
+    void deleteById(UUID tokenId);
 }

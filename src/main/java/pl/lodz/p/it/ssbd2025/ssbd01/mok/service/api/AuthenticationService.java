@@ -13,8 +13,10 @@ public interface AuthenticationService {
     @PreAuthorize("isAnonymous()")
     Account verifyTwoFactorAuth(String authCode, String username);
 
+    @PreAuthorize("permitAll()")
     void saveSuccessfulLoginAttempt(String login, int loginAttemptLimit, String clientIP);
 
+    @PreAuthorize("permitAll()")
     void saveFailedLoginAttempt(String login, int loginAttemptLimit, int loginAttemptBlockHours, String clientIP);
 
     @PreAuthorize("isAnonymous()")
