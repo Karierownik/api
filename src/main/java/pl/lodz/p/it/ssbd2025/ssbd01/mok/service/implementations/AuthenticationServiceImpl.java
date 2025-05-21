@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Limit;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -101,6 +104,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public void saveFailedLoginAttempt(String login, int loginAttemptLimit, int loginAttemptBlockHours, String clientIP) {
         Optional<Account> optionalAccount = mokAccountRepository.findByLogin(login);

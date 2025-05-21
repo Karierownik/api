@@ -42,7 +42,7 @@ class AccountLocationTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.CREATED.value());
 
-        Account testAccount = testService.findByLogin(testLogin);
+        Account testAccount = testService.findAccountWithLocationByLogin(testLogin);
         assertEquals(expectedLocation, testAccount.getLocation().getName());
     }
 

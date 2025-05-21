@@ -63,7 +63,7 @@ public class Account extends AbstractEntity {
     @Column(name = DatabaseConsts.ACCOUNT_BLOCKED_FOR_INACTIVITY, nullable = false, columnDefinition = "boolean default false")
     private boolean blockedForInactivity = false;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_LOCATION_ID,
             referencedColumnName = DatabaseConsts.ID,
             foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_LOCATION_ID_FK)
