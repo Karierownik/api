@@ -31,7 +31,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -477,15 +476,13 @@ public class AccountServiceImpl implements AccountService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void removeUnverifiedAccounts(int unverifiedDeletionHours) {
-        List<Account> unverifiedAccounts = mokAccountRepository.findAllByVerified(false);
+        List<Account> unverifiedAccounts = mokAccountRepository.findAllByVerifiedAndCreatedAtBefore(false, LocalDateTime.now().minusHours(unverifiedDeletionHours));
         for (Account account : unverifiedAccounts) {
-            if (Duration.between(account.getCreatedAt(), LocalDateTime.now()).toHours() >= unverifiedDeletionHours) {
-                Locale lang = Locale.forLanguageTag(account.getLanguage());
-                mailService.sendAccountRemovedMail(account.getEmail(), lang, account.getLogin());
-                List<Token> tokens = tokenService.findAllByAccountId(account.getId());
-                tokenService.deleteAll(tokens);
-                mokAccountRepository.delete(account);
-            }
+            Locale lang = Locale.forLanguageTag(account.getLanguage());
+            mailService.sendAccountRemovedMail(account.getEmail(), lang, account.getLogin());
+            List<Token> tokens = tokenService.findAllByAccountId(account.getId());
+            tokenService.deleteAll(tokens);
+            mokAccountRepository.delete(account);
         }
     }
 
