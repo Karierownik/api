@@ -17,7 +17,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -29,10 +28,6 @@ public class AuthProvider {
 
     @Value("${secret.key}")
     private String secret;
-
-    private long authTokenTTL = 10;
-    private long refreshTokenTTL = 15;
-    private long authTokenOneTimeCodeTTL = 5;
 
     // when user signs in using email and one-time code - use this method, and set shorter expiration time
     public String createAuthToken(Account account, Instant expiration) {
@@ -58,7 +53,7 @@ public class AuthProvider {
     }
 
     public Cookie createAuthCookie(Account account) {
-        Instant expiration = Instant.now().plus(authTokenTTL, ChronoUnit.MINUTES);
+        Instant expiration = Instant.now().plus(AuthConsts.AUTH_TOKEN_TTL, AuthConsts.TOKEN_TTL_UNIT);
         String authToken = createAuthToken(account, expiration);
         Cookie authCookie = new Cookie(AuthConsts.AUTH_COOKIE_NAME, authToken);
         authCookie.setHttpOnly(true);
@@ -70,7 +65,7 @@ public class AuthProvider {
     }
 
     public Cookie createRefreshCookie(Account account) {
-        Instant expiration = Instant.now().plus(refreshTokenTTL, ChronoUnit.MINUTES);
+        Instant expiration = Instant.now().plus(AuthConsts.REFRESH_TOKEN_TTL, AuthConsts.TOKEN_TTL_UNIT);
         String authToken = createAccountToken(account, expiration);
         Cookie refreshCookie = new Cookie(AuthConsts.REFRESH_COOKIE_NAME, authToken);
         refreshCookie.setHttpOnly(true);
@@ -82,7 +77,7 @@ public class AuthProvider {
     }
 
     public Cookie createTwoFactorAuthCookie(Account account) {
-        Instant expiration = Instant.now().plus(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES, ChronoUnit.MINUTES);
+        Instant expiration = Instant.now().plus(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES, AuthConsts.TOKEN_TTL_UNIT);
         String authToken = createAccountToken(account, expiration);
         Cookie twoFactorAuthCookie = new Cookie(AuthConsts.TWO_FACTOR_AUTH_COOKIE_NAME, authToken);
         twoFactorAuthCookie.setHttpOnly(true);
@@ -94,7 +89,7 @@ public class AuthProvider {
     }
 
     public Cookie createAuthCookieOneTimeCode(Account account) {
-        Instant expiration = Instant.now().plus(authTokenOneTimeCodeTTL, ChronoUnit.MINUTES);
+        Instant expiration = Instant.now().plus(AuthConsts.ONE_TIME_CODE_TTL, AuthConsts.TOKEN_TTL_UNIT);
         String authToken = createAuthToken(account, expiration);
         Cookie authCookie = new Cookie(AuthConsts.AUTH_COOKIE_NAME, authToken);
         authCookie.setHttpOnly(true);
@@ -145,7 +140,7 @@ public class AuthProvider {
     }
 
     public Cookie createOneTimePasswordAuthCookie(Account account) {
-        Instant expiration = Instant.now().plus(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES, ChronoUnit.MINUTES);
+        Instant expiration = Instant.now().plus(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES, AuthConsts.TOKEN_TTL_UNIT);
         String authToken = createAccountToken(account, expiration);
         Cookie oneTimePasswordAuthCookie = new Cookie(AuthConsts.ONE_TIME_PASSWORD_AUTH_COOKIE_NAME, authToken);
         oneTimePasswordAuthCookie.setHttpOnly(true);
@@ -169,7 +164,7 @@ public class AuthProvider {
     }
 
     public Cookie createPasswordChangeCookie(Account account) {
-        Instant expiration = Instant.now().plus(authTokenTTL, ChronoUnit.MINUTES);
+        Instant expiration = Instant.now().plus(AuthConsts.AUTH_TOKEN_TTL, AuthConsts.TOKEN_TTL_UNIT);
         String authToken = createAccountToken(account, expiration);
         Cookie passwordChangeCookie = new Cookie(AuthConsts.PASSWORD_CHANGE_COOKIE_NAME, authToken);
         passwordChangeCookie.setHttpOnly(true);
