@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Limit;
 import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -11,21 +13,22 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BlockedAccountExceptionBadRequest;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.Invalid2faCodeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.TokenExpiredException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.AccountInactiveException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.AccountNotVerifiedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.BlockedAccountExceptionUnauthorized;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.InvalidLoginOrPasswordException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.InvalidOneTimePasswordException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.NotVerifiedAccountException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.TokenRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AuthenticationService;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,18 +40,20 @@ import java.util.function.Predicate;
 @RequiredArgsConstructor
 @OptimisticLockHandling
 @MethodCallLogged
-@Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
 public class AuthenticationServiceImpl implements AuthenticationService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthenticationServiceImpl.class);
     private final AuthenticationManager authenticationManager;
     private final MailService mailService;
     private final MOKAccountRepository mokAccountRepository;
     private final MOKLoginAttemptRepository mokLoginAttemptRepository;
-    private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthProvider authProvider;
+    private final TokenService tokenService;
 
     @Override
-    public Account login(String login, String password) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    public Account login(String login, @Sensitive String password) {
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(login, password)
@@ -60,7 +65,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         } catch (AccountNotFoundException | BadCredentialsException e) {
             throw new InvalidLoginOrPasswordException();
         }
-        return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        Account authenticatedAccount = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+
+        if (authenticatedAccount.isBlockedForInactivity()) {
+            tokenService.createUnblockAfterInactivityToken(authenticatedAccount);
+            throw new AccountBlockedDueToInactivityException();
+        }
+
+        return authenticatedAccount;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -70,15 +82,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new Invalid2faCodeException();
         }
         Account account = mokAccountRepository.findByLogin(username).orElseThrow(AccountNotFoundException::new);
-        Token token = tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH)
-                .orElseThrow(TokenNotFoundException::new);
+        Token token = tokenService.findValidTokenByAccountIdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH);
         if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new TokenExpiredException();
         }
         if (!passwordEncoder.matches(authCode, token.getContent())) {
             throw new Invalid2faCodeException();
         }
-        tokenRepository.delete(token); // token is used, so we delete it
+        tokenService.delete(token); // token is used, so we delete it
         return account;
     }
 
@@ -86,6 +97,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public void saveSuccessfulLoginAttempt(String login, int loginAttemptLimit, String clientIP) {
         mokAccountRepository.findByLogin(login).ifPresent(account -> saveNewLoginAttempt(account, true, clientIP));
+        log.info("Successful login attempt for account: " + login + " from " + clientIP);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
@@ -110,10 +122,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             Locale accountLang = Locale.forLanguageTag(account.getLanguage());
             mailService.sendAccountTemporaryBlockedMail(account.getEmail(), accountLang, account.getLogin(), account.getBlockedTill());
         }
+        log.warn("Failed login attempt for account: " + account.getLogin() + " from " + clientIP);
     }
 
-    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
-    public void saveNewLoginAttempt(Account account, Boolean isSuccess, String clientIP) {
+    private void saveNewLoginAttempt(Account account, Boolean isSuccess, String clientIP) {
         mokLoginAttemptRepository.saveAndFlush(new LoginAttempt(account, LocalDateTime.now(), clientIP, isSuccess));
     }
 
@@ -121,15 +133,37 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     public Account verifyOneTimeCode(String code, String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
-        Token token = tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.ONE_TIME_PASSWORD)
-                .orElseThrow(TokenNotFoundException::new);
+        Token token = tokenService.findValidTokenByAccountIdAndTokenType(account.getId(), TokenType.ONE_TIME_PASSWORD);
         if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new TokenExpiredException();
         }
         if (!passwordEncoder.matches(code, token.getContent())) {
             throw new InvalidOneTimePasswordException();
         }
-        tokenRepository.delete(token); // password is used, so we delete it
+        tokenService.delete(token); // password is used, so we delete it
         return account;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    public void sendOneTimeCode(String email, Locale locale) {
+        Account account = mokAccountRepository.findByEmail(email).orElseThrow(AccountNotFoundException::new);
+        tokenService.deleteTokenOfType(account, TokenType.ONE_TIME_PASSWORD);
+        verifyAccount(account);
+        String oneTimePassword = authProvider.generateOneTimePassword(10);
+        tokenService.createOneTimePasswordToken(account, oneTimePassword);
+    }
+
+
+    private void verifyAccount(Account account) {
+        if (!account.isActive()) {
+            throw new AccountInactiveException();
+        }
+        if (!account.isVerified()) {
+            throw new AccountNotVerifiedException();
+        }
+        if (account.getBlockedTill() != null && account.getBlockedTill().isAfter(LocalDateTime.now())) {
+            throw new BlockedAccountExceptionBadRequest();
+        }
     }
 }

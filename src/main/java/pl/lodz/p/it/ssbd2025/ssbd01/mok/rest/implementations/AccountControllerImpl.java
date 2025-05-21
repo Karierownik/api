@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.AccountAttribute;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.LoginAttempt;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
@@ -19,7 +19,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFa
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountAttributeMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LocationMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LoginAttemptMapper;
@@ -46,7 +47,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<List<AccountOutputDTO>> findAll(String email, RoleName roleName) {
         List<Account> accounts = accountService.findAll(email, roleName);
@@ -54,7 +54,6 @@ public class AccountControllerImpl implements AccountController {
                 : ResponseEntity.ok(accounts.stream().map(AccountMapper.INSTANCE::toAccountOutputDTO).toList());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> createAccountWithRoles(AccountCreateWithRolesDTO accountCreateWithRolesDTO) {
         Account account = AccountMapper.INSTANCE.toAccount(accountCreateWithRolesDTO, "en");
@@ -63,7 +62,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> findById(UUID id) {
         Account account = accountService.findById(id);
@@ -71,7 +69,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().eTag(accountOutputDTO.obtainEtag()).body(accountOutputDTO);
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<AccountOutputSelfDTO> findSelf(){
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -80,7 +77,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().eTag(accountOutputSelfDTO.obtainEtag()).body(accountOutputSelfDTO);
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<List<LoginAttemptDTO>> findSelfLoginAttempts() {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -89,13 +85,21 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(LoginAttemptMapper.INSTANCE.mapToDTO(loginAttempts));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(UUID id) {
         return ResponseEntity.ok(LoginAttemptMapper.INSTANCE.mapToDTO(accountService.getLoginAttemptsByAccountId(id)));
     }
 
-    @PreAuthorize("isAuthenticated()")
+    @Override
+    public ResponseEntity<List<AccountAttributeDTO>> findSelfAttributes() {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<AccountAttribute> accountAttributes = accountService.getAccountAttributes(login);
+        List<AccountAttributeDTO> dtos = accountAttributes.stream()
+                .map(AccountAttributeMapper.INSTANCE::toAccountAttributeDto)
+                .toList();
+        return ResponseEntity.ok(dtos);
+    }
+
     @Override
     public ResponseEntity<Void> requestEmailUpdate(AccountUpdateEmailDTO accountUpdateEmailDTO) {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -117,7 +121,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> updateEmailByAdmin(UUID id, AccountUpdateEmailDTO accountUpdateEmailDTO) {
         accountService.updateEmailByAdmin(id, accountUpdateEmailDTO.newEmail());
@@ -140,7 +143,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @Override
     public ResponseEntity<Void> changePassword(UUID id, AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO) {
         accountService.changePassword(
@@ -149,7 +151,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<Void> changeSelfPassword(AccountChangeSelfPasswordDTO accountChangeSelfPasswordDTO) {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -162,7 +163,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> blockAccount(UUID id) {
         accountService.blockAccount(id);
@@ -176,14 +176,12 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<Void> unblockAccount(UUID id) {
         accountService.unblockAccount(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<Void> enable2fa() {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -191,7 +189,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<Void> disable2fa() {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -199,21 +196,18 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> addRoleToAccount(UUID id, RoleName roleName) {
         Account account = accountService.addRoleToAccount(id, roleName);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> removeRoleFromAccount(UUID id, RoleName roleName) {
         Account account = accountService.removeRoleFromAccount(id, roleName);
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputDTO(account));
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(String ifMatch, AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO) {
         String etag = accountUpdateSelfInfoDTO.obtainEtag();
@@ -228,7 +222,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputSelfDTO(updatedAccount));
     }
 
-    @PreAuthorize("isAuthenticated()")
     @Override
     public ResponseEntity<AccountOutputSelfDTO> changeLanguage(AccountUpdateLanguageDTO accountUpdateLanguageDTO) {
         String login = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -236,7 +229,6 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.ok(AccountMapper.INSTANCE.toAccountOutputSelfDTO(updatedAccount));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
     @Override
     public ResponseEntity<AccountOutputDTO> updateAnyAccountData(String ifMatch, AccountUpdateInfoDTO accountUpdateInfoDTO) {
         String etag = accountUpdateInfoDTO.obtainEtag();
@@ -264,4 +256,18 @@ public class AccountControllerImpl implements AccountController {
         return ResponseEntity.noContent().build();
     }
 
+
+    @Override
+    public ResponseEntity<Void> updateSelfAttribute(AccountAttributeDTO accountAttributeDTO) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        accountService.setAttribute(login, AccountAttributeMapper.INSTANCE.toAccountAttribute(accountAttributeDTO));
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> unblockAfterInactivity(String tokenId) {
+        UUID tokenUUID = Base64UUIDencoder.decode(tokenId);
+        accountService.unblockAfterInactivity(tokenUUID);
+        return ResponseEntity.noContent().build();
+    }
 }

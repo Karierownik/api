@@ -54,7 +54,7 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
 
     @BeforeEach
     void setup() {
-        RestAssured.filters(new RequestLoggingFilter(), new ResponseLoggingFilter());
+//        RestAssured.filters(new RequestLoggingFilter(), new ResponseLoggingFilter());
         RestAssured.port = port;
         testService.deleteAllInBatch();
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));

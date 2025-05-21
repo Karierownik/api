@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 
 @RequiredArgsConstructor
 @Service
+@Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final MOKAccountRepository accountRepository;
@@ -27,7 +28,6 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .username(foundAccount.getLogin())
                 .disabled(!foundAccount.isVerified())
                 .password(foundAccount.getPasswordHash())
-                .accountLocked(!foundAccount.isActive())
                 .accountLocked(!foundAccount.isActive() || (foundAccount.getBlockedTill() != null && foundAccount.getBlockedTill().isAfter(LocalDateTime.now())))
                 .roles()
                 .build();

@@ -16,8 +16,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -29,7 +30,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @OptimisticLockHandling
 @MethodCallLogged
-@Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
 public class TokenServiceImpl implements TokenService {
 
     private final TokenRepository tokenRepository;
@@ -38,6 +38,7 @@ public class TokenServiceImpl implements TokenService {
 
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createPasswordResetToken(Account account) {
         Token token = new Token(TokenType.PASSWORD_RESET, account, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
@@ -56,7 +57,7 @@ public class TokenServiceImpl implements TokenService {
         switch (token.getTokenType()) {
             case PASSWORD_RESET ->
                     mailService.sendPasswordResetMail(token.getAccount().getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
-            case ACTIVATE_ACCOUNT ->
+            case VERIFY_ACCOUNT ->
                     mailService.sendAccountCreatedVerificationMail(token.getAccount().getEmail(), accountLang, Base64UUIDencoder.encode(token.getId()));
             case CHANGE_EMAIL ->
                     mailService.sendEmailUpdateMail(token.getContent(), accountLang, Base64UUIDencoder.encode(token.getId()));
@@ -65,6 +66,7 @@ public class TokenServiceImpl implements TokenService {
         }
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createChangeEmailToken(Account account, String newEmail) {
         Token token = new Token(newEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusMinutes(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES));
@@ -76,6 +78,7 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES * 60));
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createRevokeEmailChangeToken(Account account, String oldEmail) {
         Token token = new Token(oldEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusHours(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS));
@@ -85,10 +88,11 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS * 60 * 60));
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createActivationToken(Account account) {
         Token token = tokenRepository.save(
-                new Token(TokenType.ACTIVATE_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS))
+                new Token(TokenType.VERIFY_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS))
         );
 
         Locale accountLang = Locale.forLanguageTag(account.getLanguage());
@@ -98,7 +102,7 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> tokenRepository.deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS * 60 * 60));
     }
 
-
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createTwoFactorAuthToken(Account account, String authCode) {
         tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH).ifPresent(tokenRepository::delete);
@@ -107,11 +111,6 @@ public class TokenServiceImpl implements TokenService {
         token.setContent(passwordEncoder.encode(authCode));
         tokenRepository.save(token);
         mailService.send2FAuthenticationCodeMail(account.getEmail(), Locale.forLanguageTag(account.getLanguage()), authCode);
-    }
-
-    @Override
-    public void createOneTimePasswordToken(Account account) {
-        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
@@ -124,6 +123,7 @@ public class TokenServiceImpl implements TokenService {
         return token;
     }
 
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void delete(Token token) {
         tokenRepository.delete(token);
@@ -135,14 +135,47 @@ public class TokenServiceImpl implements TokenService {
         return tokenRepository.findAllByAccount_Id(accountId);
     }
 
-    @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void deleteAll(List<Token> tokens) {
         tokenRepository.deleteAll(tokens);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void deleteTokenOfType(Account account, TokenType tokenType) {
         tokenRepository.getTokenByAccountAndTokenType(account, tokenType).ifPresent(tokenRepository::delete);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void createOneTimePasswordToken(Account account, @Sensitive String password) {
+        Token token = new Token(TokenType.ONE_TIME_PASSWORD, account, LocalDateTime.now().plusMinutes(ApplicationConsts.ONE_TIME_PASSWORD_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(password));
+        tokenRepository.save(token);
+
+        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
+        mailService.sendOneTimePasswordMail(account.getEmail(), accountLang, password);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void createUnblockAfterInactivityToken(Account account) {
+        tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.UNBLOCK_ACCOUNT).ifPresent(tokenRepository::delete);
+        Token token = new Token(TokenType.UNBLOCK_ACCOUNT, account, LocalDateTime.now().plusHours(ApplicationConsts.UNBLOCK_AFTER_INACTIVITY_EXPIRATION_HOURS));
+        tokenRepository.save(token);
+        mailService.sendAccountUnblockAfterInactivityMail(account.getEmail(), Locale.forLanguageTag(account.getLanguage()),
+                Base64UUIDencoder.encode(token.getId()));
+    }
+
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, transactionManager = "mokTransactionManager")
+    @Override
+    public Token findValidTokenByAccountIdAndTokenType(UUID accountId, TokenType type) {
+        Token token = tokenRepository.findByAccount_IdAndTokenType(accountId, type).orElseThrow(TokenNotFoundException::new);
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new TokenExpiredException();
+        }
+        return token;
     }
 }

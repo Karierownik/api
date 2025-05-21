@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateEmailDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
@@ -16,7 +15,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 
 import java.time.LocalDateTime;
 import java.util.Locale;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -68,7 +66,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value());
 
         verify(mailService).sendEmailRevokeMail(eq(oldEmail), any(Locale.class), any(String.class));
-        Account updated = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updated = testService.findByLogin(admin.getLogin());
         assertEquals(newEmail, updated.getEmail());
     }
 
@@ -98,8 +96,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotUpdateEmail_EmailAlreadyExistsException() {
-        accountService.createAccountWithRoles(new Account("intruz", "P@ssw0rd!", "existing@example.com", "Polak", "Maly", "PL"), Set.of(RoleName.MODERATOR));
-        Token token = new Token("existing@example.com", TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusMinutes(10));
+        Token token = new Token("candidate@gmail.com", TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusMinutes(10));
         testService.saveAndFlush(token);
 
         RestAssured.given()
@@ -124,7 +121,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        Account updated = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updated = testService.findByLogin(admin.getLogin());
         assertEquals(oldEmail, updated.getEmail());
     }
 
@@ -154,10 +151,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldRevokeEmailUpdate_EmailAlreadyExistsException() {
-        String conflictingEmail = "conflict@example.com";
-        accountService.createAccountWithRoles(new Account("intruz", "P@ssw0rd!", conflictingEmail, "Polak", "Maly", "PL"), Set.of(RoleName.MODERATOR));
-
-        Token token = new Token(conflictingEmail, TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusMinutes(10));
+        Token token = new Token("candidate@gmail.com", TokenType.CHANGE_EMAIL, admin, LocalDateTime.now().plusMinutes(10));
         testService.saveAndFlush(token);
 
         RestAssured.given()

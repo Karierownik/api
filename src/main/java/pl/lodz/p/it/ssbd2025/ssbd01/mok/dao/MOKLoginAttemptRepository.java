@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Transactional(propagation = Propagation.MANDATORY, transactionManager = "mokTransactionManager")
+@Transactional(propagation = Propagation.MANDATORY)
 public interface MOKLoginAttemptRepository extends Repository<LoginAttempt, UUID> {
     List<LoginAttempt> findLoginAttemptsByAccount_LoginOrderByTimeDesc(String login, Limit limit);
 

@@ -28,7 +28,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotSendPasswordResetMailWhenAccountNotVerifiedTest() {
-        Account testAdmin = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account testAdmin = testService.findByLogin(admin.getLogin());
         testAdmin.setVerified(false);
         testService.saveAndFlush(testAdmin);
 
@@ -50,7 +50,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotSendPasswordResetMailWhenAccountInactiveTest() {
-        Account testAdmin = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account testAdmin = testService.findByLogin(admin.getLogin());
         testAdmin.setActive(false);
         testService.saveAndFlush(testAdmin);
 
@@ -72,7 +72,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldNotSendPasswordResetMailWhenAccountBlockedTest() {
-        Account testAdmin = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account testAdmin = testService.findByLogin(admin.getLogin());
         testAdmin.setBlockedTill(LocalDateTime.now().plusDays(1));
         testService.saveAndFlush(testAdmin);
 
@@ -127,7 +127,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        Account updatedAccount = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(admin.getLogin());
 
         assertTrue(passwordEncoder.matches(newPassword, updatedAccount.getPasswordHash()));
     }
@@ -151,7 +151,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.BAD_REQUEST.value())
                 .body("message", containsString(I18n.TOKEN_EXPIRED_EXCEPTION));
 
-        Account updatedAccount = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(admin.getLogin());
 
         assertFalse(passwordEncoder.matches(newPassword, updatedAccount.getPasswordHash()));
     }
@@ -171,7 +171,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.NOT_FOUND.value())
                 .body("message", containsString(I18n.TOKEN_NOT_FOUND_EXCEPTION));
 
-        Account updatedAccount = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(admin.getLogin());
 
         assertFalse(passwordEncoder.matches(newPassword, updatedAccount.getPasswordHash()));
     }
@@ -199,7 +199,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.PASSWORD_HAVE_BEEN_USED_BEFORE_EXCEPTION));
 
-        Account updatedAccount = accountService.findByLogin(testAdmin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(testAdmin.getLogin());
         assertFalse(passwordEncoder.matches(newPassword, updatedAccount.getPasswordHash()));
         assertTrue(passwordEncoder.matches("P@ssword", updatedAccount.getPasswordHash()));
     }
@@ -222,7 +222,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.PASSWORD_HAVE_BEEN_USED_BEFORE_EXCEPTION));
 
-        Account updatedAccount = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches("P@ssw0rd!", updatedAccount.getPasswordHash()));
     }
 }

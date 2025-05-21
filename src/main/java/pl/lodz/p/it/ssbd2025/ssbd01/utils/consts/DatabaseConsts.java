@@ -38,6 +38,7 @@ public class DatabaseConsts {
     public static final String ACCOUNT_PASSWORD_HASHES_FK = "password_hash_fk";
     public static final String ACCOUNT_ID = "account_id";
     public static final String ACCOUNT_LAST_BLOCKED = "account_last_blocked";
+    public static final String ACCOUNT_BLOCKED_FOR_INACTIVITY = "blocked_for_inactivity";
 
     /* location */
     public static final String LOCATION_TABLE = "location";

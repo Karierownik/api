@@ -19,18 +19,17 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockExcepti
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountRoleNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AttributeNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKAccountRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLocationRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.MOKLoginAttemptRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.RoleRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountMapper;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -50,6 +49,8 @@ public class AccountServiceImpl implements AccountService {
     private final MOKLocationRepository mokLocationRepository;
     private final MailService mailService;
     private final MOKLoginAttemptRepository mOKLoginAttemptRepository;
+    private final MOKAccountAttributeRepository mokAccountAttributeRepository;
+    private final MOKAttributeRepository mOKAttributeRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
@@ -106,6 +107,7 @@ public class AccountServiceImpl implements AccountService {
         }
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
     @Override
     public List<Account> findAll(String email, RoleName roleName) {
         if (email != null && roleName != null) {
@@ -118,11 +120,18 @@ public class AccountServiceImpl implements AccountService {
         return mokAccountRepository.findAll();
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @Override
+    public List<AccountAttribute> getAccountAttributes(String login) {
+        return mokAccountAttributeRepository.findByAccount_Login(login);
+    }
+
     @Override
     public Account findById(UUID id) {
         return mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
     @Override
     public Optional<Account> findByLogin(String login) {
         return mokAccountRepository.findByLogin(login);
@@ -223,7 +232,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void updatePasswordWithToken(UUID tokenId, String password) {
+    public void updatePasswordWithToken(UUID tokenId, @Sensitive String password) {
         Token token = tokenService.getValidTokenOfType(tokenId, TokenType.PASSWORD_RESET);
 
         Account account = token.getAccount();
@@ -250,7 +259,7 @@ public class AccountServiceImpl implements AccountService {
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
     @Override
-    public void changePassword(UUID id, String newPassword) {
+    public void changePassword(UUID id, @Sensitive String newPassword) {
         Account account = mokAccountRepository.findById(id).orElseThrow(AccountNotFoundException::new);
         if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
             throw new PasswordHaveBeenUsedBeforeException();
@@ -268,7 +277,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
-    public void changePassword(String login, String oldPassword, String newPassword) {
+    public void changePassword(String login, @Sensitive String oldPassword, @Sensitive String newPassword) {
         Account account = mokAccountRepository.findByLogin(login)
                 .orElseThrow(AccountNotFoundException::new);
 
@@ -288,6 +297,28 @@ public class AccountServiceImpl implements AccountService {
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         mokAccountRepository.saveAndFlush(account);
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void changePassword(String login, @Sensitive String newPassword) {
+        Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
+        account.setPasswordChangeRequired(false);
+        // Check if new password is the same as current password
+        if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        // Check if new password was used before
+        if (account.getOldPasswordHashes().stream().anyMatch(oldPasswordHash -> passwordEncoder.matches(newPassword, oldPasswordHash))) {
+            throw new PasswordHaveBeenUsedBeforeException();
+        }
+
+        // Update password
+        account.getOldPasswordHashes().add(account.getPasswordHash());
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        mokAccountRepository.saveAndFlush(account);
+    }
+
 
     private void validateAccount(Account account) {
         if (!account.isActive()) {
@@ -380,7 +411,7 @@ public class AccountServiceImpl implements AccountService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void verifyEmail(UUID tokenUUID) {
-        Token token = tokenService.getValidTokenOfType(tokenUUID, TokenType.ACTIVATE_ACCOUNT);
+        Token token = tokenService.getValidTokenOfType(tokenUUID, TokenType.VERIFY_ACCOUNT);
         if (token.getAccount().isVerified()) {
             throw new TokenAlreadyUsedException();
         }
@@ -393,6 +424,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
     public void removeUnverifiedAccounts(int unverifiedDeletionHours) {
         List<Account> unverifiedAccounts = mokAccountRepository.findAllByVerified(false);
         for (Account account : unverifiedAccounts) {
@@ -417,6 +449,7 @@ public class AccountServiceImpl implements AccountService {
         }
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
     @Override
     public List<LoginAttempt> getLoginAttemptsByAccountId(UUID id) {
         return mOKLoginAttemptRepository.getLoginAttemptByAccount_Id(id, Limit.of(10));
@@ -438,8 +471,65 @@ public class AccountServiceImpl implements AccountService {
         return updateLang(lang, account);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
     @Override
     public List<Location> getAllLocations() {
         return mokLocationRepository.findAll();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "mokTransactionManager")
+    @Override
+    public Optional<Account> findByEmail(String email) {
+        return mokAccountRepository.findByEmail(email);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void setAttribute(String login, AccountAttribute attribute) {
+        String attributeName = attribute.getAttribute().getName();
+        String value = attribute.getValue();
+
+        Attribute foundAttribute = mOKAttributeRepository
+                .findByName(attributeName)
+                .orElseThrow(AttributeNotFoundException::new);
+
+        Account foundAccount = mokAccountRepository
+                .findByLogin(login)
+                .orElseThrow(AccountNotFoundException::new);
+
+        AccountAttributeId id = new AccountAttributeId(foundAccount.getId(), foundAttribute.getId());
+
+        Optional<AccountAttribute> existingAttributeOpt = mokAccountAttributeRepository.findById(id);
+
+        AccountAttribute accountAttribute = existingAttributeOpt
+                .map(existing -> {
+                    existing.setValue(value);
+                    return existing;
+                })
+                .orElseGet(() -> new AccountAttribute(foundAccount, foundAttribute, value));
+
+        mokAccountAttributeRepository.saveAndFlush(accountAttribute);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void unblockAfterInactivity(UUID tokenId) {
+        Token token = tokenService.getValidTokenOfType(tokenId, TokenType.UNBLOCK_ACCOUNT);
+        Account account = token.getAccount();
+        if (!account.isBlockedForInactivity()) {
+            throw new TokenAlreadyUsedException();
+        }
+        account.setBlockedForInactivity(false);
+        mokAccountRepository.saveAndFlush(account);
+        tokenService.delete(token);
+
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Override
+    public void blockInactiveAccounts(int withoutActivityBlockDays) {
+        mokAccountRepository
+                .findAllByLastSucessfulLoginIsBefore(LocalDateTime.now().minusDays(withoutActivityBlockDays))
+                .forEach(account -> account.setBlockedForInactivity(true));
     }
 }

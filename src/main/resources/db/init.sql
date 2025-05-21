@@ -4,6 +4,7 @@ create table account
     is_password_change_required boolean default false not null,
     two_factor_enabled          boolean default false not null,
     verified                    boolean default false not null,
+    blocked_for_inactivity      boolean default false not null,
     account_last_blocked        timestamp(6),
     blocked_till                timestamp(6),
     created_at                  timestamp(6)          not null,
@@ -196,8 +197,8 @@ create table token
     created_by  uuid,
     id          uuid         not null,
     modified_by uuid,
-    type        varchar(20)  not null check (type in ('ACTIVATE_ACCOUNT', 'PASSWORD_RESET', 'TWO_FACTOR_AUTH',
-                                                      'ONE_TIME_PASSWORD', 'CHANGE_EMAIL')),
+    type        varchar(20)  not null check (type in ('VERIFY_ACCOUNT', 'PASSWORD_RESET', 'TWO_FACTOR_AUTH',
+                                                      'ONE_TIME_PASSWORD', 'CHANGE_EMAIL', 'UNBLOCK_ACCOUNT')),
     content     varchar(128),
     primary key (id)
 );
@@ -324,35 +325,39 @@ VALUES ('cbbeca59-f0b1-48c3-85ce-ff20746bbca5', 0, NOW(), 'ADMIN'),
 
 -- Hasło: P@ssw0rd!
 INSERT INTO account (id, version, created_at, modified_at, login, password_hash, first_name, last_name, email, language,
-                     two_factor_enabled, active, verified, is_password_change_required, location_id, blocked_till)
+                     two_factor_enabled, active, verified, is_password_change_required, location_id, blocked_till, blocked_for_inactivity)
 VALUES ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', 0, NOW(), NULL, 'admin',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Admin', 'System', 'admin@example.com', 'en',
-        false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+        false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
        ('50ac23a1-a939-401d-9080-d8bcbc2fcf72', 0, NOW(), NULL, 'moderator',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Moderator', 'System', 'moderator@example.com',
-        'en', FALSE, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+        'en', FALSE, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
        ('42e1611e-322c-445d-890c-0b961933d4ef', 0, NOW(), NULL, 'jdoe',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'John', 'Doe', 'john.doe@example.com', 'en',
-        true, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+        true, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
        ('e8448ed4-ea54-452e-99ab-ae19a5f28e65', 0, NOW(), NULL, 'asmith',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Alice', 'Smith', 'alice.smith@example.com',
-        'pl', false, true, true, true, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+        'pl', false, true, true, true, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
        ('53fef3e2-699e-4339-a383-80bce8f6c6c5', 0, NOW(), NULL, 'bob',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Bob', 'Bom', 'bob.bom@example.com', 'en',
-        false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+        false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
        ('8a61ae3f-acf6-446a-8ba9-db576470b5a7', 0, NOW(), NULL, 'Maciek123',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Maciek', 'Kowal', 'kowalM@example.com', 'en',
-        false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+        false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
        ('e83f703a-1cdd-4334-991b-95f4e6bb7789', 0, NOW(), NULL, 'unverified1',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Adam', 'Niezweryfikowany',
-        'unverified1@example.com', 'pl', false, true, false, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL),
+        'unverified1@example.com', 'pl', false, true, false, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
        ('e8f11b85-853b-4f35-8581-82e6f4b92f8f', 0, '2025-03-30 13:10:11', NULL, 'unverified2',
         '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Łukasz', 'Niezweryfikowany',
-        'unverified2@example.com', 'en', false, true, false, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL);
+        'unverified2@example.com', 'en', false, true, true, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78', NULL, false),
+       ('22d944cc-b4c8-44ec-8a9b-95318bc8ab54', 0, '2025-03-30 13:10:11', NULL, 'blockedForInactivity',
+        '$2a$12$iFSTpnHyid0m0U.Ua81RZePxmtN3F14Mg4Wb1qRSnyLGG722Vy546', 'Łukasz', 'Zablokowany',
+        'blockedforinactivity@example.com', 'en', false, true, false, false, '7de62ad6-e1ca-441e-88bb-6f5559a03d78',
+        NULL, true);
 
 --- Verification token for unverified2 which is removed with the account
 INSERT INTO token (id, version, content, account_id, type, created_at, modified_at, expires_at)
-VALUES ('9d641872-cb74-4912-8bf6-2839d66c6e3e', 0, null, 'e8f11b85-853b-4f35-8581-82e6f4b92f8f', 'ACTIVATE_ACCOUNT',
+VALUES ('9d641872-cb74-4912-8bf6-2839d66c6e3e', 0, null, 'e8f11b85-853b-4f35-8581-82e6f4b92f8f', 'VERIFY_ACCOUNT',
         NOW(), NULL, '2026-03-30 13:10:11');
 
 INSERT INTO account_role (account_id, account_role_id)

@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountChangeSelfPasswordDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,7 +24,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         String oldPassword = "OldPassword123!";
         String newPassword = "NewPassword123!";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account account = testService.findByLogin(admin.getLogin());
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
         testService.saveAndFlush(account);
 
@@ -40,7 +39,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        Account updated = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updated = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(newPassword, updated.getPasswordHash()));
     }
 
@@ -50,7 +49,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         String wrongOldPassword = "WrongPassword!";
         String newPassword = "AnotherPassword123!";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account account = testService.findByLogin(admin.getLogin());
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
         testService.saveAndFlush(account);
 
@@ -64,7 +63,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value());
 
-        Account updated = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updated = testService.findByLogin(admin.getLogin());
         // Password should remain unchanged
         assertFalse(passwordEncoder.matches(newPassword, updated.getPasswordHash()));
         assertTrue(passwordEncoder.matches(oldPassword, updated.getPasswordHash()));
@@ -75,11 +74,9 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         String password = "ufocoreufocore";
         String password2 = "ufocoreufocore2";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
-        account.setPasswordHash(passwordEncoder.encode(password));
-        testService.saveAndFlush(account);
-
-        accountService.changePassword(admin.getId(), password2);
+        admin.getOldPasswordHashes().add(passwordEncoder.encode(password));
+        admin.setPasswordHash(passwordEncoder.encode(password2));
+        testService.saveAndFlush(admin);
 
         AccountChangeSelfPasswordDTO accountChangePasswordByAdminDTO = new AccountChangeSelfPasswordDTO(password2, password);
 
@@ -91,7 +88,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(password2, updatedUser.getPasswordHash()));
     }
 
@@ -100,7 +97,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         String oldPassword = "OldPassword123!";
         String newPassword = "NewPassword123!";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account account = testService.findByLogin(admin.getLogin());
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
         testService.saveAndFlush(account);
 
@@ -120,7 +117,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         String oldPassword = "OldPassword123!";
         String newPassword = "kom";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account account = testService.findByLogin(admin.getLogin());
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
         testService.saveAndFlush(account);
 
@@ -140,7 +137,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
         String oldPassword = "OldPassword123!";
         String newPassword = "                                  ";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account account = testService.findByLogin(admin.getLogin());
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
         testService.saveAndFlush(account);
 
@@ -158,7 +155,7 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
     void shouldNotChangePassword_NewPasswordTooLongTest() {
         String oldPassword = "OldPassword123!";
 
-        Account account = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account account = testService.findByLogin(admin.getLogin());
         account.setPasswordHash(passwordEncoder.encode(oldPassword));
         testService.saveAndFlush(account);
 

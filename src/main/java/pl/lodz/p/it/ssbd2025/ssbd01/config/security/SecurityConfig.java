@@ -1,6 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.config.security;
 
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +37,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
     private final CustomUserDetailsService customUserDetailsService;
 
     @Value("${frontend.server.url}")
@@ -56,17 +61,21 @@ public class SecurityConfig {
                         authorizeRequests
                                 .requestMatchers(
                                         "/api/accounts/register",
-                                        "/api/accounts/update-email",
-                                        "/api/accounts/revoke-email-update",
                                         "/api/accounts/{login}/reset-password",
                                         "/api/accounts/reset-password",
                                         "/api/accounts/verify-email",
+                                        "/api/accounts/inactivity-block",
                                         "/api/auth/login",
                                         "/api/auth/two-factor",
-                                        "/api/accounts/locations"
+                                        "/api/accounts/locations",
+                                        "/api/auth/password-change",
+                                        "/api/auth/code-login/request",
+                                        "/api/auth/code-login/verify"
 
                                 ).anonymous()
                                 .requestMatchers(
+                                        "/api/accounts/update-email",
+                                        "/api/accounts/revoke-email-update",
                                         "/swagger-ui/*",
                                         "/v3/api-docs/**",
                                         "/actuator/**")
@@ -84,6 +93,20 @@ public class SecurityConfig {
 
     private AuthenticationEntryPoint customAuthenticationEntryPoint() {
         return (request, response, authException) -> {
+            String clientIp = getClientIp(request);
+            String requestUri = (String) request.getAttribute(RequestDispatcher.FORWARD_REQUEST_URI);
+
+            // If forward URI is null (not forwarded), use the current request URI
+            if (requestUri == null) {
+                requestUri = request.getRequestURI();
+            }
+
+            String method = request.getMethod();
+
+            log.warn("Unauthorized access attempt - Endpoint: {} {}, IP: {}, Error: {}",
+                    method, requestUri, clientIp, authException.getMessage());
+
+
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.getWriter().write("""
                     {
@@ -91,6 +114,20 @@ public class SecurityConfig {
                     }
                     """);
         };
+    }
+
+    private String getClientIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("WL-Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+        return ip;
     }
 
     @Bean

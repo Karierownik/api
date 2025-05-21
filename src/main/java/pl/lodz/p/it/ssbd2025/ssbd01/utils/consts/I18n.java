@@ -45,6 +45,7 @@ public class I18n {
     public static final String INVALID_2FA_CODE = "invalid.2fa.code";
     public static final String INVALID_ONE_TIME_PASSWORD = "invalid.one.time.password";
     public static final String UNAUTHORIZED = "unauthorized";
+    public static final String ACCOUNT_BLOCKED_DUE_TO_INACTIVITY_CHECK_EMAIL_TO_ACTIVATE = "account.blocked.due.to.inactivity.check.email.to.activate";
 
 
     /* moop exceptions*/

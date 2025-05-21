@@ -169,4 +169,11 @@ public class MailServiceImpl implements MailService {
         String htmlBody = mailTemplateService.getOneTimePasswordHtml(locale, password);
         sendHtmlMessage(to, subject, htmlBody);
     }
+
+    @Override
+    public void sendAccountUnblockAfterInactivityMail(String to, Locale locale, String token) {
+        String subject = emailMessageSource.getMessage("account.unblock.after.inactivity.subject", null, locale);
+        String htmlBody = mailTemplateService.getAccountUnblockAfterInactivityHtml(locale, token);
+        sendHtmlMessage(to, subject, htmlBody);
+    }
 }

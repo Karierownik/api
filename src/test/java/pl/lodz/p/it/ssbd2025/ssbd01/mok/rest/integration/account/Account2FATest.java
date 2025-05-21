@@ -16,6 +16,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.TwoFactorCodeDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Token;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.TokenType;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
@@ -100,7 +101,10 @@ class Account2FATest extends AccountIntegrationTestBase{
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
-        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        Token token = new Token(TokenType.TWO_FACTOR_AUTH, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(twoFactorCode));
+        testService.saveAndFlush(token);
 
         TwoFactorCodeDTO twoFactorCodeDTO = new TwoFactorCodeDTO(twoFactorCode);
 
@@ -128,7 +132,10 @@ class Account2FATest extends AccountIntegrationTestBase{
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
-        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        Token token = new Token(TokenType.TWO_FACTOR_AUTH, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(twoFactorCode));
+        testService.saveAndFlush(token);
 
         TwoFactorCodeDTO twoFactorCodeDTO = new TwoFactorCodeDTO("wrong code");
 
@@ -150,7 +157,10 @@ class Account2FATest extends AccountIntegrationTestBase{
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
-        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        Token token = new Token(TokenType.TWO_FACTOR_AUTH, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(twoFactorCode));
+        testService.saveAndFlush(token);
 
         RestAssured.given()
                 .cookie(twoFactorCookie.getName(), twoFactorCookie.getValue())
@@ -171,7 +181,10 @@ class Account2FATest extends AccountIntegrationTestBase{
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
-        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        Token token = new Token(TokenType.TWO_FACTOR_AUTH, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(twoFactorCode));
+        testService.saveAndFlush(token);
 
         TwoFactorCodeDTO twoFactorCodeDTO = new TwoFactorCodeDTO("1");
 
@@ -194,7 +207,10 @@ class Account2FATest extends AccountIntegrationTestBase{
 
         Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(admin);
         String twoFactorCode = authProvider.getRandomNumber(8);
-        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
+
+        Token token = new Token(TokenType.TWO_FACTOR_AUTH, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES));
+        token.setContent(passwordEncoder.encode(twoFactorCode));
+        testService.saveAndFlush(token);
 
         TwoFactorCodeDTO twoFactorCodeDTO = new TwoFactorCodeDTO("1111111111");
 

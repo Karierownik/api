@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Transactional(propagation = Propagation.MANDATORY, transactionManager = "mokTransactionManager")
+@Transactional(propagation = Propagation.MANDATORY)
 public interface MOKLocationRepository extends Repository<Location, UUID> {
     Optional<Location> findByName(String name);
 

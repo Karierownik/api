@@ -1,8 +1,11 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
 import jakarta.validation.constraints.*;
+import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
 import java.util.Set;
 
@@ -16,6 +19,7 @@ public record AccountCreateWithRolesDTO (
     @NotBlank(message = ValidationConsts.ACCOUNT_PASSWORD_BLANK)
     @Size(min = ValidationConsts.ACCOUNT_PASSWORD_MIN_LENGTH, message = ValidationConsts.ACCOUNT_PASSWORD_TOO_SHORT)
     @Size(max = ValidationConsts.ACCOUNT_PASSWORD_MAX_LENGTH, message = ValidationConsts.ACCOUNT_PASSWORD_TOO_LONG)
+    @Sensitive
     String password,
 
     @NotBlank(message = ValidationConsts.ACCOUNT_EMAIL_BLANK)
@@ -25,14 +29,23 @@ public record AccountCreateWithRolesDTO (
     @NotBlank(message = ValidationConsts.ACCOUNT_FIRST_NAME_BLANK)
     @Size(min = ValidationConsts.ACCOUNT_FIRST_NAME_MIN_LENGTH, message = ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT)
     @Size(max = ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG)
+    @Sensitive
     String firstName,
 
     @NotBlank(message = ValidationConsts.ACCOUNT_LAST_NAME_BLANK)
     @Size(min = ValidationConsts.ACCOUNT_LAST_NAME_MIN_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT)
     @Size(max = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG)
+    @Sensitive
     String lastName,
 
     @NotEmpty(message = ValidationConsts.ROLE_NAMES_IS_EMPTY)
     @NotNull(message = ValidationConsts.ROLE_NAMES_IS_NULL)
     Set<RoleName> roleNames
-){}
+) implements SensitiveToString {
+    @SneakyThrows
+    @Override
+    public String toString() {
+        return sensitiveToString();
+    }
+}
+

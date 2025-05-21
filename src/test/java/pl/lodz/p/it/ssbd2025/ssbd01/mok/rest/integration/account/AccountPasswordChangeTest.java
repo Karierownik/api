@@ -16,9 +16,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
-public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
+class AccountPasswordChangeTest extends AccountIntegrationTestBase {
 
     @Autowired
     PasswordEncoder passwordEncoder;
@@ -36,7 +37,7 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.OK.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPasswordHash()));
 
         verify(mailService, times(1)).sendPasswordChangeMail(
@@ -50,7 +51,8 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotChangePassword_NewPasswordIsTheSameAsTheOldPasswordTest() {
         String newPassword = "ufocoreufocore";
-        accountService.changePassword(admin.getId(),newPassword);
+        admin.setPasswordHash(passwordEncoder.encode(newPassword));
+        testService.saveAndFlush(admin);
         AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO = new AccountChangePasswordByAdminDTO(newPassword);
 
         RestAssured.given()
@@ -61,10 +63,10 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPasswordHash()));
 
-        verify(mailService, times(1)).sendPasswordChangeMail(
+        verify(mailService, times(0)).sendPasswordChangeMail(
                 eq(admin.getEmail()),
                 eq(Locale.of(admin.getLanguage())),
                 eq(admin.getLogin()),
@@ -76,8 +78,9 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
     void shouldNotChangePassword_NewPasswordExistsInHistoryTest() {
         String password = "ufocoreufocore";
         String password2 = "ufocoreufocore2";
-        accountService.changePassword(admin.getId(), password);
-        accountService.changePassword(admin.getId(), password2);
+        admin.setPasswordHash(passwordEncoder.encode(password2));
+        admin.getOldPasswordHashes().add(passwordEncoder.encode(password));
+        testService.saveAndFlush(admin);
 
         AccountChangePasswordByAdminDTO accountChangePasswordByAdminDTO = new AccountChangePasswordByAdminDTO(password);
 
@@ -89,10 +92,10 @@ public class AccountPasswordChangeTest extends AccountIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.CONFLICT.value());
 
-        Account updatedUser = accountService.findByLogin(admin.getLogin()).orElseThrow(AccountNotFoundException::new);
+        Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(password2, updatedUser.getPasswordHash()));
 
-        verify(mailService, times(2)).sendPasswordChangeMail(
+        verify(mailService, times(0)).sendPasswordChangeMail(
                 eq(admin.getEmail()),
                 eq(Locale.of(admin.getLanguage())),
                 eq(admin.getLogin()),

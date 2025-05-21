@@ -11,12 +11,10 @@ import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountUpdateSelfInfoDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
-import java.util.Set;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
@@ -193,8 +191,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
         assertEquals("AFTER_ENDPOINT_CALL", patchResponse.jsonPath().getString("firstName"));
         assertEquals("AFTER_ENDPOINT_CALL", patchResponse.jsonPath().getString("lastName"));
 
-        Account updatedAccount = accountService.findByLogin(admin.getLogin())
-                .orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(admin.getLogin());
 
         assertEquals("AFTER_ENDPOINT_CALL", updatedAccount.getFirstName());
         assertEquals("AFTER_ENDPOINT_CALL", updatedAccount.getLastName());
@@ -430,12 +427,9 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldUpdateAnyAccountAndPersistChangesInDb() {
-        Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
-
         AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO(
-                createdUser.getId(),
-                createdUser.getVersion(),
+                candidate.getId(),
+                candidate.getVersion(),
                 "ADMIN_UPDATED_FIRST",
                 "ADMIN_UPDATED_LAST"
         );
@@ -453,19 +447,16 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
         Assertions.assertEquals("ADMIN_UPDATED_FIRST", response.jsonPath().getString("firstName"));
         Assertions.assertEquals("ADMIN_UPDATED_LAST", response.jsonPath().getString("lastName"));
 
-        Account updatedAccount = accountService.findByLogin(testLogin).orElseThrow(AccountNotFoundException::new);
+        Account updatedAccount = testService.findByLogin(candidate.getLogin());
         Assertions.assertEquals("ADMIN_UPDATED_FIRST", updatedAccount.getFirstName());
         Assertions.assertEquals("ADMIN_UPDATED_LAST", updatedAccount.getLastName());
     }
 
     @Test
     void shouldReturnUnauthorizedWhenUpdatingAnyAccountWithoutAuthCookie() {
-        Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
-
         AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO(
-                createdUser.getId(),
-                createdUser.getVersion(),
+                candidate.getId(),
+                candidate.getVersion(),
                 "NO_AUTH",
                 "NO_AUTH"
         );
@@ -481,12 +472,9 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldReturnPreconditionFailedWhenAnyAccountEtagDoesNotMatch() {
-        Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
-
         AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO(
-                createdUser.getId(),
-                createdUser.getVersion(),
+                candidate.getId(),
+                candidate.getVersion(),
                 "ADMIN_UPDATED_FIRST",
                 "ADMIN_UPDATED_LAST"
         );
@@ -505,12 +493,9 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldReturnConflictWhenAnyAccountVersionIsStale() {
-        Account account = new Account(testLogin, testPassword, testEmail, testFirstName, testLastName, "EN");
-        Account createdUser = accountService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
-
         AccountUpdateInfoDTO updateInfoDTO = new AccountUpdateInfoDTO(
-                createdUser.getId(),
-                createdUser.getVersion(),
+                candidate.getId(),
+                candidate.getVersion(),
                 "ADMIN_UPDATED_FIRST",
                 "ADMIN_UPDATED_LAST"
         );
