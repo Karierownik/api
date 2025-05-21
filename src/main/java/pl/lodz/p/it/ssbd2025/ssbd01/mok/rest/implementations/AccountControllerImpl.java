@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.implementations;
 
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Propagation;
@@ -34,7 +36,7 @@ import java.util.UUID;
 public class AccountControllerImpl implements AccountController {
 
     private final AccountService accountService;
-
+    private static final Logger log = LoggerFactory.getLogger(AccountControllerImpl.class);
     private static final String ACCOUNT_CREATE_URL = "%s/api/accounts/%s";
 
     @Override
@@ -243,6 +245,14 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<List<LocationOutputDTO>> findAllLocations() {
         return ResponseEntity.ok(accountService.getAllLocations().stream().map(LocationMapper.INSTANCE::toLocationOutputDTO).toList());
+    }
+
+    @Override
+    public ResponseEntity<Void> logRoleChange(RoleName role) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
+        String logMsg = "User " + login + " Changed role to " + role;
+        log.info(logMsg);
+        return ResponseEntity.noContent().build();
     }
 
     @Override

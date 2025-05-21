@@ -130,6 +130,10 @@ public interface AccountController {
     ResponseEntity<List<LocationOutputDTO>> findAllLocations();
 
     @PreAuthorize("isAuthenticated()")
+    @PostMapping(path = "log/role-change/{role}", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> logRoleChange(@PathVariable RoleName role);
+
+    @PreAuthorize("isAuthenticated()")
     @PostMapping(path = "/self/attribute")
     ResponseEntity<Void> updateSelfAttribute(@RequestBody @Valid AccountAttributeDTO accountAttributeDTO);
 
