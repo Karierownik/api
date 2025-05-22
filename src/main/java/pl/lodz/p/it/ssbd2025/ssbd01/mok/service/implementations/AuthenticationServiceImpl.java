@@ -10,7 +10,6 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.TransactionTimedOutException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -106,10 +105,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = {
-                    ObjectOptimisticLockingFailureException.class,
-                    TransactionTimedOutException.class
-            },
+            retryFor = ObjectOptimisticLockingFailureException.class,
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
