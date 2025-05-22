@@ -9,6 +9,7 @@ import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionTimedOutException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.*;
@@ -52,19 +53,26 @@ public class AccountServiceImpl implements AccountService {
     private final MOKAttributeRepository mOKAttributeRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
+    @Retryable(
+            retryFor = {
+                    TransactionTimedOutException.class,
+                    DataIntegrityViolationException.class,
+            },
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     @Override
     public Account createCandidateAccount(Account account, String locationName) {
 
         if (locationName != null && !locationName.isBlank()) {
             String unifiedLocationName = LocationFormatter.unifyLocationName(locationName);
-            Optional<Location> location = mokLocationRepository.findByName(unifiedLocationName);
-            if (location.isPresent()) {
-                account.setLocation(location.get());
-            } else {
-                Location newLocation = new Location(unifiedLocationName);
-                mokLocationRepository.saveAndFlush(newLocation);
-                account.setLocation(newLocation);
-            }
+            Location location = mokLocationRepository.findByName(unifiedLocationName)
+                    .orElseGet(() -> {
+                        Location newLocation = new Location(unifiedLocationName);
+                        // should throw DataIntegrityViolationException if name already exists
+                        return mokLocationRepository.saveAndFlush(newLocation);
+                    });
+            account.setLocation(location);
         }
 
         Account createdAccount = createAccount(account, Set.of(RoleName.CANDIDATE));
@@ -176,7 +184,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -199,7 +210,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -218,7 +232,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -247,7 +264,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -274,7 +294,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -297,7 +320,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -325,7 +351,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -364,7 +393,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -379,7 +411,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -394,7 +429,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -408,7 +446,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -430,7 +471,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -455,7 +499,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -488,7 +535,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -511,7 +561,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -525,7 +578,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -577,7 +633,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -596,7 +655,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Retryable(
-            retryFor = ObjectOptimisticLockingFailureException.class,
+            retryFor = {
+                    ObjectOptimisticLockingFailureException.class,
+                    TransactionTimedOutException.class
+            },
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
