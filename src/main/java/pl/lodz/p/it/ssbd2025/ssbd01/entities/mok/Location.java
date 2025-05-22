@@ -25,7 +25,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @AllArgsConstructor
 public class Location extends AbstractEntity {
 
-    @Column(name = DatabaseConsts.LOCATION_NAME, nullable = false, length = ValidationConsts.LOCATION_MAX_LENGTH)
+    @Column(name = DatabaseConsts.LOCATION_NAME, unique = true, nullable = false, length = ValidationConsts.LOCATION_MAX_LENGTH)
     private String name;
 
 }
