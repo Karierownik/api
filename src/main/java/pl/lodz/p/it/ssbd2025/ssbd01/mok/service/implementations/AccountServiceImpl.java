@@ -271,6 +271,7 @@ public class AccountServiceImpl implements AccountService {
 
         account.getOldPasswordHashes().add(account.getPasswordHash());
         account.setPasswordHash(passwordEncoder.encode(password));
+        account.setPasswordChangeRequired(false);
         mokAccountRepository.save(account);
         tokenService.delete(token);
     }
@@ -295,8 +296,7 @@ public class AccountServiceImpl implements AccountService {
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         account.setPasswordChangeRequired(true);
         mokAccountRepository.saveAndFlush(account);
-        Locale accountLang = Locale.forLanguageTag(account.getLanguage());
-        mailService.sendPasswordChangeMail(account.getEmail(), accountLang, account.getLogin(), newPassword);
+        tokenService.createPasswordResetToken(account);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
