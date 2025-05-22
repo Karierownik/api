@@ -23,9 +23,7 @@ public interface AuthenticationController {
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping(value = "logout")
-    ResponseEntity<Void> logout(@CookieValue(name = AuthConsts.AUTH_COOKIE_NAME, required = false) String authToken,
-                                @CookieValue(name = AuthConsts.AUTH_COOKIE_NAME, required = false) String refreshToken,
-                                HttpServletResponse response);
+    ResponseEntity<Void> logout(HttpServletResponse response);
 
     @PreAuthorize("isAnonymous()")
     @PostMapping(value = "two-factor", produces = MediaType.APPLICATION_JSON_VALUE)
