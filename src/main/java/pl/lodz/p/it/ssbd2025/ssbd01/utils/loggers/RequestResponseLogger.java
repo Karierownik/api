@@ -45,6 +45,7 @@ public class RequestResponseLogger extends OncePerRequestFilter {
     protected void beforeRequest(ContentCachingRequestWrapper request, StringBuilder msg) {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         msg.append("\n-- REQUEST --\n");
+        msg.append("IP address: ").append(request.getRemoteAddr()).append("\n");
         msg.append("User: ").append(securityContext.getAuthentication().getName()).append("\n");
         String queryString = request.getQueryString();
         msg.append(String.format("%s %s?%s", request.getMethod(), request.getRequestURI(), queryString!=null?queryString:"")).append("\n");
