@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
@@ -79,11 +80,8 @@ public class AuthenticationControllerImpl implements AuthenticationController {
     }
 
     @Override
-    public ResponseEntity<Void> logout(String authToken, String refreshToken, HttpServletResponse response) {
-        if (authToken == null && refreshToken == null) {
-            return ResponseEntity.ok().build();
-        }
-        String login = authProvider.extractLogin(authToken != null ? authToken : refreshToken);
+    public ResponseEntity<Void> logout(HttpServletResponse response) {
+        String login = SecurityContextHolder.getContext().getAuthentication().getName();
         Account account = accountService.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         Cookie authCookie = authProvider.createAuthCookie(account);
         Cookie refreshCookie = authProvider.createRefreshCookie(account);
