@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.AccountChangePasswordByAdminDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -40,10 +39,9 @@ class AccountPasswordChangeTest extends AccountIntegrationTestBase {
         Account updatedUser = testService.findByLogin(admin.getLogin());
         assertTrue(passwordEncoder.matches(newPassword, updatedUser.getPasswordHash()));
 
-        verify(mailService, times(1)).sendPasswordChangeMail(
+        verify(mailService, times(1)).sendPasswordResetMail(
                 eq(admin.getEmail()),
                 eq(Locale.of(admin.getLanguage())),
-                eq(admin.getLogin()),
                 any()
         );
     }

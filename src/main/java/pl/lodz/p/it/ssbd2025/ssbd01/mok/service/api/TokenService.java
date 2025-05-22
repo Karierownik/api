@@ -12,7 +12,7 @@ import java.util.UUID;
 @Service
 public interface TokenService {
 
-    @PreAuthorize("isAnonymous()")
+    @PreAuthorize("permitAll()")
     void createPasswordResetToken(Account account);
 
     @PreAuthorize("isAnonymous()")
