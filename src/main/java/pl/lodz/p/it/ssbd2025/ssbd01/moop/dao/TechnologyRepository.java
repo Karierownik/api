@@ -17,6 +17,8 @@ public interface TechnologyRepository extends Repository<Technology, UUID> {
 
     List<Technology> findAll();
 
+    List<Technology> findByNameContainingIgnoreCase(String name);
+
     Technology saveAndFlush(Technology technology);
 
     void delete(Technology technology);
