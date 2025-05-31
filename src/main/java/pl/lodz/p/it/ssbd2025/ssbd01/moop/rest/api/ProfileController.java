@@ -3,7 +3,9 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileAlreadyExistsException;
@@ -20,7 +22,7 @@ public interface ProfileController {
     //MOOP-1
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> createProfile(@RequestParam String login) throws
+    ResponseEntity<Void> createProfile(@AuthenticationPrincipal String login, @RequestBody ProfileCreateDTO profileCreateDTO) throws
             ProfileAccountNotFoundException,
             ProfileAlreadyExistsException;
 

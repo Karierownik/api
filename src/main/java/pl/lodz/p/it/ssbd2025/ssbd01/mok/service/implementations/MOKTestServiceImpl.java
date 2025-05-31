@@ -21,7 +21,7 @@ import java.util.UUID;
 @Service
 @Profile("test")
 @AllArgsConstructor
-public class TestServiceImpl {
+public class MOKTestServiceImpl {
 
     private final TokenService tokenService;
     MOKAccountRepository mokAccountRepository;

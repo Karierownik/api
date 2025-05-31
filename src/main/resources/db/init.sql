@@ -305,6 +305,8 @@ GRANT SELECT, INSERT ON public.job_application TO moop;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.job_offer TO moop;
 GRANT SELECT, INSERT, DELETE ON public.job_offer_technology TO moop;
 GRANT SELECT, INSERT ON public.location TO moop;
+GRANT SELECT ON public.account_role TO moop;
+GRANT SELECT ON public.role TO moop;
 GRANT SELECT, INSERT, UPDATE ON public.profile TO moop;
 GRANT SELECT, INSERT, DELETE ON public.profile_location TO moop;
 GRANT SELECT, INSERT, DELETE ON public.profile_technology TO moop;

@@ -67,13 +67,13 @@ public class SecurityConfig {
                                         "/api/accounts/inactivity-block",
                                         "/api/auth/login",
                                         "/api/auth/two-factor",
-                                        "/api/accounts/locations",
                                         "/api/auth/password-change",
                                         "/api/auth/code-login/request",
                                         "/api/auth/code-login/verify"
 
                                 ).anonymous()
                                 .requestMatchers(
+                                        "/api/accounts/locations",
                                         "/api/accounts/update-email",
                                         "/api/accounts/revoke-email-update",
                                         "/swagger-ui/*",

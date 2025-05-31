@@ -20,4 +20,6 @@ public interface TechnologyRepository extends Repository<Technology, UUID> {
     Technology saveAndFlush(Technology technology);
 
     void delete(Technology technology);
+
+    void deleteAllInBatch();
 }
