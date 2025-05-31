@@ -1,9 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.account;
 
 import io.restassured.RestAssured;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,13 +16,13 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.PostgresContainer;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations.TestServiceImpl;
+import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations.MOKTestServiceImpl;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations.MOOPTestServiceImpl;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 abstract class AccountIntegrationTestBase extends PostgresContainer {
-
     protected static final String BASE_URI = "/api/accounts";
     protected final String testLogin = "testLogin";
     protected final String testPassword = "testPassword123!";
@@ -44,9 +43,12 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
     @Autowired
     protected AccountService accountService;
     @Autowired
-    protected TestServiceImpl testService;
+    protected MOKTestServiceImpl testService;
     @Autowired
     protected PasswordEncoder passwordEncoder;
+
+    @Autowired
+    protected MOOPTestServiceImpl moopTestService;
 
 
     @MockitoBean
@@ -54,9 +56,11 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
 
     @BeforeEach
     void setup() {
-//        RestAssured.filters(new RequestLoggingFilter(), new ResponseLoggingFilter());
         RestAssured.port = port;
+        moopTestService.deleteProfileInBatch();
+        moopTestService.deleteTechnologyInBatch();
         testService.deleteAllInBatch();
+        moopTestService.deleteLocationsInBatch();
         admin.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
         moderator.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
         candidate.setPasswordHash(passwordEncoder.encode("P@ssw0rd!"));
@@ -87,5 +91,10 @@ abstract class AccountIntegrationTestBase extends PostgresContainer {
         adminAuthCookie = authProvider.createAuthCookie(admin);
         candidateAuthCookie = authProvider.createAuthCookie(candidate);
         moderatorAuthCookie = authProvider.createAuthCookie(moderator);
+    }
+
+    @AfterEach
+    void cleanup() {
+        testService.deleteAllInBatch();
     }
 }

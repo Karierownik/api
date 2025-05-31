@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,7 +15,11 @@ public interface MOOPLocationRepository extends Repository<Location, UUID> {
 
     Optional<Location> findById(UUID locationUuid);
 
+    List<Location> findAll();
+
     Location save(Location location);
 
     Location saveAndFlush(Location location);
+
+    void deleteAllInBatch();
 }

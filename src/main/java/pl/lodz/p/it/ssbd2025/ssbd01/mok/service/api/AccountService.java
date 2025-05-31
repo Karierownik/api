@@ -94,7 +94,7 @@ public interface AccountService {
     @PreAuthorize("isAuthenticated()")
     Account updateLang(String lang, String login);
 
-    @PreAuthorize("isAnonymous()")
+    @PreAuthorize("permitAll()")
     List<Location> getAllLocations();
 
     @PreAuthorize("isAnonymous()")

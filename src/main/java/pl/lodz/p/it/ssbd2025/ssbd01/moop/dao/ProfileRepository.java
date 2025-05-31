@@ -15,4 +15,6 @@ public interface ProfileRepository extends Repository<Profile, UUID> {
     Profile saveAndFlush(Profile profile);
 
     Optional<Profile> findById(UUID id);
+
+    void deleteAllInBatch();
 }

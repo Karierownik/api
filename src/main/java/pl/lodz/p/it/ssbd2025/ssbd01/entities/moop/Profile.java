@@ -35,6 +35,7 @@ public class Profile extends AbstractEntity {
             updatable = false)
     private Account account;
 
+    @Builder.Default
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = DatabaseConsts.PROFILE_TECHNOLOGY_TABLE,
@@ -63,6 +64,7 @@ public class Profile extends AbstractEntity {
     @Enumerated(value = EnumType.STRING)
     private EmploymentType employmentType;
 
+    @Builder.Default
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = DatabaseConsts.PROFILE_LOCATION_TABLE,
@@ -86,5 +88,4 @@ public class Profile extends AbstractEntity {
     @Column(name = DatabaseConsts.PROFILE_APPLICATION_LIMIT, nullable = false, updatable = false, columnDefinition = "integer default " + ApplicationConsts.APPLICATION_LIMIT)
     @Setter(AccessLevel.NONE)
     private int applicationLimit = ApplicationConsts.APPLICATION_LIMIT; // limit aplikacji na oferty pracy
-
 }
