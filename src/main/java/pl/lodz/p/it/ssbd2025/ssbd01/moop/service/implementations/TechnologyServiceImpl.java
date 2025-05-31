@@ -1,15 +1,28 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
 
 import java.util.List;
 import java.util.UUID;
 
+@Service
+@AllArgsConstructor
+@Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager")
 public class TechnologyServiceImpl implements TechnologyService {
+    private final TechnologyRepository technologyRepository;
+
     @Override
-    public List<Technology> getTechnologies() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public List<Technology> getTechnologies(String filter) {
+        if (filter == null || filter.isEmpty()) {
+            return technologyRepository.findAll();
+        }
+        return technologyRepository.findByNameContainingIgnoreCase(filter);
     }
 
     @Override

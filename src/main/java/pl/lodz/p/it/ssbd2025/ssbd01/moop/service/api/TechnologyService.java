@@ -11,7 +11,7 @@ import java.util.UUID;
 public interface TechnologyService {
 
     @PreAuthorize("permitAll()")
-    List<Technology> getTechnologies();
+    List<Technology> getTechnologies(String filter);
 
     @PreAuthorize("permitAll()")
     Technology getTechnologyById(UUID id);

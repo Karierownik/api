@@ -1,4 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology;
 
-public record TechnologyOutputDTO() {
+import java.util.UUID;
+
+public record TechnologyOutputDTO(
+        UUID id,
+        String name
+) {
 }
