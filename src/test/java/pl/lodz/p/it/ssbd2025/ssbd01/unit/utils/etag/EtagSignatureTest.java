@@ -2,7 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.unit.utils.etag;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.integration.PostgresContainer;
+import pl.lodz.p.it.ssbd2025.ssbd01.integration.PostgresContainer;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 
