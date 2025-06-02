@@ -1,10 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;

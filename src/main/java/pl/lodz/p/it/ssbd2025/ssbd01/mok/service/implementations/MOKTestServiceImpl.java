@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations;
 
+import jakarta.servlet.http.Cookie;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,8 +13,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AttributeNotFoundExc
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.RoleNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.TokenNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.*;
-import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,7 +25,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class MOKTestServiceImpl {
 
-    private final TokenService tokenService;
+    AuthProvider authProvider;
     MOKAccountRepository mokAccountRepository;
     MOKLoginAttemptRepository mokLoginAttemptRepository;
     MOKAccountAttributeRepository mokAccountAttributeRepository;
@@ -75,10 +77,6 @@ public class MOKTestServiceImpl {
         return mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
     }
 
-    public void createTwoFactorAuthToken(Account admin, String twoFactorCode) {
-        tokenService.createTwoFactorAuthToken(admin, twoFactorCode);
-    }
-
     public Account findAccountWithLocationByLogin(String login) {
         Account account = mokAccountRepository.findByLogin(login).orElseThrow(AccountNotFoundException::new);
         if (account.getLocation() != null) {
@@ -100,11 +98,58 @@ public class MOKTestServiceImpl {
         return tokenRepository.findByAccount_IdAndTokenType(accountId, tokenType).orElseThrow(TokenNotFoundException::new);
     }
 
-    public void createOneTimePasswordToken(Account moderator, String oneTimePassword) {
-        tokenService.createOneTimePasswordToken(moderator, oneTimePassword);
+
+    public Account createCandidate() {
+        Account candidate = new Account("candidate", passwordEncoder.encode("P@ssw0rd!"), "candidate@gmail.com", "candidate", "candidate", "PL");
+        candidate.setActive(true);
+        candidate.setVerified(true);
+        candidate.setBlockedTill(null);
+        Role role = findByRoleName(RoleName.CANDIDATE);
+        candidate.getRoles().add(role);
+        candidate = saveAndFlush(candidate);
+        return candidate;
     }
 
-    public void createUnblockAfterInactivityToken(Account admin) {
-        tokenService.createUnblockAfterInactivityToken(admin);
+    public Account createModerator() {
+        Account moderator = new Account("moderator", passwordEncoder.encode("P@ssw0rd!"), "moderator@gmail.com", "moderator", "moderator", "PL");
+        moderator.setActive(true);
+        moderator.setVerified(true);
+        moderator.setBlockedTill(null);
+        Role role = findByRoleName(RoleName.MODERATOR);
+        moderator.getRoles().add(role);
+        moderator = saveAndFlush(moderator);
+        return moderator;
+    }
+
+    public Account createAdmin() {
+        Account admin = new Account("admin", passwordEncoder.encode("P@ssw0rd!"), "admin@gmail.com", "admin", "admin", "PL");
+        admin.setActive(true);
+        admin.setVerified(true);
+        admin.setBlockedTill(null);
+        Role role = findByRoleName(RoleName.ADMIN);
+        admin.getRoles().add(role);
+        admin = saveAndFlush(admin);
+        return admin;
+    }
+
+    public Account create2FAAccount() {
+        Account twoFactorAccount = new Account("twoFactorAccount", passwordEncoder.encode("P@ssw0rd!"), "twoFactorAccount@gmail.com", "twoFactorAccount", "twoFactorAccount", "PL");
+        twoFactorAccount.setActive(true);
+        twoFactorAccount.setVerified(true);
+        twoFactorAccount.setBlockedTill(null);
+        twoFactorAccount.setTwoFactorEnabled(true);
+        Role role = findByRoleName(RoleName.CANDIDATE);
+        twoFactorAccount.getRoles().add(role);
+        twoFactorAccount = saveAndFlush(twoFactorAccount);
+        return twoFactorAccount;
+    }
+
+    public Cookie create2FACookie(Account account, int plusMinutes, String twoFactorCode) {
+        Cookie twoFactorCookie = authProvider.createTwoFactorAuthCookie(account);
+
+        Token token = new Token(TokenType.TWO_FACTOR_AUTH, account, LocalDateTime.now().plusMinutes(plusMinutes));
+        token.setContent(passwordEncoder.encode(twoFactorCode));
+        saveAndFlush(token);
+        return twoFactorCookie;
     }
 }

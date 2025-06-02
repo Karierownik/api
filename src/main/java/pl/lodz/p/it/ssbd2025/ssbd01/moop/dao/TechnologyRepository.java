@@ -21,6 +21,8 @@ public interface TechnologyRepository extends Repository<Technology, UUID> {
 
     Technology saveAndFlush(Technology technology);
 
+    <S extends Technology> List<S> saveAllAndFlush(Iterable<S> entities);
+
     void delete(Technology technology);
 
     void deleteAllInBatch();

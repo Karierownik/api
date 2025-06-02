@@ -29,14 +29,6 @@ public class MOOPTestServiceImpl {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
     }
 
-    public List<Technology> findAllTechnologies() {
-        return technologyRepository.findAll();
-    }
-
-    public List<Location> findAllLocations() {
-        return moopLocationRepository.findAll();
-    }
-
     public void deleteAllInBatch() {
         moopLocationRepository.deleteAllInBatch();
         technologyRepository.deleteAllInBatch();
@@ -62,6 +54,14 @@ public class MOOPTestServiceImpl {
 
     public Technology saveAndFlush(Technology technology) {
         return technologyRepository.saveAndFlush(technology);
+    }
+
+    public List<Technology> saveAllTechnologies(List<Technology> technologies) {
+        return technologyRepository.saveAllAndFlush(technologies);
+    }
+
+    public List<Location> saveAllLocations(List<Location> locations) {
+        return moopLocationRepository.saveAllAndFlush(locations);
     }
 
     public Location saveAndFlush(Location location) {

@@ -22,4 +22,6 @@ public interface MOOPLocationRepository extends Repository<Location, UUID> {
     Location saveAndFlush(Location location);
 
     void deleteAllInBatch();
+
+    <S extends Location> List<S> saveAllAndFlush(Iterable<S> entities);
 }
