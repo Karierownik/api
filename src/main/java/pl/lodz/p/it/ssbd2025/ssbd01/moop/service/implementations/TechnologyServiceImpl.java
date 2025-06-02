@@ -1,10 +1,13 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.TechnologyNameEmptyException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyNameAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
 
@@ -32,7 +35,17 @@ public class TechnologyServiceImpl implements TechnologyService {
 
     @Override
     public Technology createTechnology(Technology technology) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        if (technology == null || technology.getName() == null || technology.getName().isEmpty()) {
+            throw new TechnologyNameEmptyException();
+        }
+        technologyRepository.findByNameIgnoreCase(technology.getName()).ifPresent(t -> {
+            throw new TechnologyNameAlreadyExistsException();
+        });
+        try {
+            return technologyRepository.saveAndFlush(technology);
+        } catch (DataIntegrityViolationException e) {
+            throw new TechnologyNameAlreadyExistsException();
+        }
     }
 
     @Override
