@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 
@@ -11,4 +12,6 @@ public interface TechnologyMapper {
     TechnologyMapper INSTANCE = Mappers.getMapper(TechnologyMapper.class);
 
     TechnologyOutputDTO toTechnologyOutputDTO(Technology technology);
+
+    Technology toTechnology(TechnologyCreateDTO technologyCreateDTO);
 }

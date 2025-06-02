@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 
 @Transactional(transactionManager = "moopTransactionManager", propagation = Propagation.REQUIRES_NEW, readOnly = false)
@@ -27,6 +28,18 @@ public class MOOPTestServiceImpl {
 
     public Profile findByAccountLogin(String login) {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
+    }
+
+    public List<Technology> findAllTechnologies() {
+        return technologyRepository.findAll();
+    }
+
+    public Optional<Technology> findTechnologyByName(String name) {
+        return technologyRepository.findByName(name);
+    }
+
+    public List<Location> findAllLocations() {
+        return moopLocationRepository.findAll();
     }
 
     public void deleteAllInBatch() {

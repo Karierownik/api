@@ -56,4 +56,6 @@ public class I18n {
     public static final String PROFILE_TECHNOLOGY_NOT_FOUND_EXCEPTION = "profile.technology.not.found.exception";
     public static final String PROFILE_LOCATION_NOT_FOUND_EXCEPTION = "profile.technology.not.found.exception";
     public static final String PROFILE_LOCATION_ALREADY_EXIST_EXCEPTION = "profile.location.already.exist.exception";
+    public static final String TECHNOLOGY_NAME_ALREADY_EXISTS_EXCEPTION = "technology.name.already.exists.exception";
+    public static final String TECHNOLOGY_NAME_EMPTY_EXCEPTION = "technology.name.empty.exception";
 }

@@ -17,8 +17,6 @@ class AccountPasswordSelfChangeTest extends AccountIntegrationTestBase {
     @Autowired
     PasswordEncoder passwordEncoder;
 
-    // TODO: Add tests that check whether validation is working (sending empty/not fulfilling passwords)
-
     @Test
     void shouldChangeOwnPassword() {
         String oldPassword = "OldPassword123!";

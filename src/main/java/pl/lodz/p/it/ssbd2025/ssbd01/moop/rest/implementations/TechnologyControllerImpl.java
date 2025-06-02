@@ -1,24 +1,33 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyUpdateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.TechnologyController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.TechnologyMapper;
 
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
+@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public class TechnologyControllerImpl implements TechnologyController {
     private final TechnologyService technologyService;
+    private static final String TECHNOLOGY_CREATE_URL = "%s/api/technologies/%s";
 
     @Override
     public ResponseEntity<List<TechnologyOutputDTO>> getAllTechnologies(@RequestParam(required = false) String filter) {
@@ -32,8 +41,11 @@ public class TechnologyControllerImpl implements TechnologyController {
     }
 
     @Override
-    public ResponseEntity<TechnologyOutputDTO> createTechnology(TechnologyCreateDTO technologyCreateDTO) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<Void> createTechnology(TechnologyCreateDTO technologyCreateDTO) {
+        Technology technology = TechnologyMapper.INSTANCE.toTechnology(technologyCreateDTO);
+        Technology createdTechnology = technologyService.createTechnology(technology);
+        String rootURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+        return ResponseEntity.created(URI.create(TECHNOLOGY_CREATE_URL.formatted(rootURL, createdTechnology.getName()))).build();
     }
 
     @Override
