@@ -6,17 +6,22 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
 public interface JobOfferRepository extends Repository<JobOffer, UUID> {
     List<JobOffer> findAll();
 
-    JobOffer findById(UUID id);
+    Optional<JobOffer> findById(UUID id);
 
     JobOffer save(JobOffer jobOffer);
 
     JobOffer saveAndFlush(JobOffer jobOffer);
 
     void delete(JobOffer jobOffer);
+
+    <S extends JobOffer> List<S> saveAllAndFlush(Iterable<S> entities);
+
+    void deleteAllInBatch();
 }

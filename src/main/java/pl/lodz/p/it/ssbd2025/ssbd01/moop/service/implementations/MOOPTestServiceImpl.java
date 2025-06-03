@@ -5,12 +5,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPLocationRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +25,9 @@ public class MOOPTestServiceImpl {
     private final ProfileRepository profileRepository;
     private final MOOPLocationRepository moopLocationRepository;
     private final TechnologyRepository technologyRepository;
+    private final SpecialisationRepository specialisationRepository;
+    private final JobOfferRepository jobOfferRepository;
+    private final DomainRepository domainRepository;
 
     public Profile findByAccountLogin(String login) {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
@@ -81,4 +84,27 @@ public class MOOPTestServiceImpl {
         return moopLocationRepository.saveAndFlush(location);
     }
 
+    public List<Specialisation> saveAllSpecialisations(List<Specialisation> specialisations) {
+        return specialisationRepository.saveAllAndFlush(specialisations);
+    }
+
+    public List<JobOffer> saveAllJobOffers(List<JobOffer> jobOffers) {
+        return jobOfferRepository.saveAllAndFlush(jobOffers);
+    }
+
+    public List<JobOffer> findAllJobOffers() {
+        return jobOfferRepository.findAll();
+    }
+
+    public void deleteJobOffersInBatch() {
+        jobOfferRepository.deleteAllInBatch();
+    }
+
+    public void deleteDomainsInBatch() {
+        domainRepository.deleteAllInBatch();
+    }
+
+    public void deleteSpecialisationsInBatch() {
+        specialisationRepository.deleteAllInBatch();
+    }
 }

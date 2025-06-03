@@ -11,4 +11,6 @@ import java.util.UUID;
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
 public interface DomainRepository extends Repository<Domain, UUID> {
     Optional<Domain> findByName(String name);
+
+    void deleteAllInBatch();
 }

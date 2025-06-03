@@ -1,15 +1,23 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferController;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
 
 import java.util.List;
 import java.util.UUID;
 
+@RestController
+@AllArgsConstructor
 public class JobOfferControllerImpl implements JobOfferController {
+
+    private final JobOfferService jobOfferService;
+
     @Override
     public ResponseEntity<Void> applyForJobOffer() {
         throw new UnsupportedOperationException("Not supported yet.");
@@ -47,7 +55,8 @@ public class JobOfferControllerImpl implements JobOfferController {
 
     @Override
     public ResponseEntity<Void> deleteJobOffer(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        jobOfferService.deleteUnpublishedJobOffer(id);
+        return ResponseEntity.ok().build();
     }
 
     @Override

@@ -3,11 +3,13 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
+@MethodCallLogged
 public interface JobOfferService {
 
     @PreAuthorize("hasRole('CANDIDATE')")
@@ -29,12 +31,13 @@ public interface JobOfferService {
     JobOffer updateJobOffer(JobOffer jobOffer);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    void deleteJobOffer(UUID id);
+    void deleteUnpublishedJobOffer(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
     List<JobOffer> getUnverifiedJobOffers();
 
     @PreAuthorize("hasRole('MODERATOR')")
     void archiveJobOffer(UUID id);
+
 
 }

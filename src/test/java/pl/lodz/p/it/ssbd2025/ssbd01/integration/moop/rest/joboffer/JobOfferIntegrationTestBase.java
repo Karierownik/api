@@ -1,0 +1,58 @@
+package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.joboffer;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.integration.IntegrationTestBase;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
+    protected List<Technology> technologyList = new ArrayList<>();
+    protected List<Specialisation> specialisationList = new ArrayList<>();
+    protected List<JobOffer> jobOfferList = new ArrayList<>();
+
+    @Override
+    @BeforeEach
+    public void setup() {
+        super.setup();
+        BASE_URI = "/api/job-offers";
+        createInitialTechnologies();
+        createInitialSpecialisations();
+        createInitialJobOffers();
+    }
+
+    void createInitialTechnologies() {
+        List<Technology> technologies = List.of(
+                new Technology("Nie podoba", "Mi sie", 0),
+                new Technology("W jaki sposob", "inicjalizujemy", 1),
+                new Technology("Dane", "data processing engine", 3),
+                new Technology("MongoDB", "NoSql Document Database", 0)
+        );
+        technologyList = moopTestService.saveAllTechnologies(technologies);
+    }
+
+
+    void createInitialSpecialisations() {
+        List<Specialisation> specialisations = List.of(
+                new Specialisation("Ias", "Best specialisation", new Domain("I have no idea who domain is", "description"))
+        );
+        specialisationList = moopTestService.saveAllSpecialisations(specialisations);
+    }
+
+    void createInitialJobOffers() {
+        List<JobOffer> jobOffers = List.of(
+                new JobOffer("title", "companyName", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", "company@gmail.com", JobOfferState.PENDING, specialisationList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
+                new JobOffer("title", "companyName", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", "company@gmail.com", JobOfferState.PUBLISHED, specialisationList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
+                new JobOffer("title", "companyName", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", "company@gmail.com", JobOfferState.ARCHIVED, specialisationList.getFirst(), technologyList.stream().collect(Collectors.toSet()))
+        );
+
+        jobOfferList = moopTestService.saveAllJobOffers(jobOffers);
+    }
+}
