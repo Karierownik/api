@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileUpdateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
@@ -22,9 +24,7 @@ public interface ProfileController {
     //MOOP-1
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> createProfile(@AuthenticationPrincipal String login, @RequestBody ProfileCreateDTO profileCreateDTO) throws
-            ProfileAccountNotFoundException,
-            ProfileAlreadyExistsException;
+    ResponseEntity<Void> createProfile(@AuthenticationPrincipal String login, @RequestBody ProfileCreateDTO profileCreateDTO);
 
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @GetMapping(path = "/self",produces = MediaType.APPLICATION_JSON_VALUE)
@@ -39,7 +39,7 @@ public interface ProfileController {
     //MOOP-3
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @PatchMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ProfileOutputDTO> updateProfile(@RequestParam String login, @RequestBody ProfileUpdateDTO profileUpdateDTO);
+    ResponseEntity<ProfileOutputDTO> updateProfile(@RequestParam String login, @RequestBody @Valid ProfileUpdateDTO profileUpdateDTO);
 
     //MOOP-3
     @PreAuthorize("hasAnyRole('CANDIDATE')")

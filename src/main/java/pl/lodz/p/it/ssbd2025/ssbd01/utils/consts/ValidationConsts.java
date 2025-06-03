@@ -102,6 +102,10 @@ public class ValidationConsts {
     public static final int WORK_MODE_NAME_MIN_LENGTH = 2;
     public static final int WORK_MODE_NAME_MAX_LENGTH = 20;
 
+    /* profile */
+    public static final String PROFILE_TECHNOLOGIES_IS_NULL = "profile.technologies.is.null";
+    public static final String PROFILE_LOCATIONS_IS_NULL = "profile.locations.is.null";
+
     /* job offer */
 
     public static final int JOB_OFFER_TITLE_MIN_LENGTH = 2;

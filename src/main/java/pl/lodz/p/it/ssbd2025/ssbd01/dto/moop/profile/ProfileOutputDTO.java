@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.WorkMode;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 
 import java.util.List;
