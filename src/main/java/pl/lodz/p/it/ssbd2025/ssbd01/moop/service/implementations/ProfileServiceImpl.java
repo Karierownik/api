@@ -9,6 +9,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileLocationNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileTechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPLocationRepository;
@@ -58,7 +59,7 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     public Profile findByAccountLogin(String login) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileNotFoundException::new);
     }
 
     @Override

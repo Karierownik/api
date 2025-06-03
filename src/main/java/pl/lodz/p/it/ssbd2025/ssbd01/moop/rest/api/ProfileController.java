@@ -26,6 +26,10 @@ public interface ProfileController {
             ProfileAccountNotFoundException,
             ProfileAlreadyExistsException;
 
+    @PreAuthorize("hasAnyRole('CANDIDATE')")
+    @GetMapping(path = "/self",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ProfileOutputDTO> findSelfProfile(@AuthenticationPrincipal String login);
+
     //MOOP-2
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @GetMapping(path = "/me", produces = MediaType.APPLICATION_JSON_VALUE)

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileUpdateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.ProfileController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.ProfileService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.ProfileMapper;
@@ -21,6 +22,14 @@ public class ProfileControllerImpl implements ProfileController {
     public ResponseEntity<Void> createProfile(String login, ProfileCreateDTO profileCreateDTO) {
         profileService.createProfile(login, ProfileMapper.INSTANCE.toProfile(profileCreateDTO), profileCreateDTO.locations(), profileCreateDTO.technologies());
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<ProfileOutputDTO> findSelfProfile(String login) {
+        ProfileOutputDTO profile = ProfileMapper.INSTANCE.toProfileOutputDto(
+            profileService.findByAccountLogin(login)
+        );
+        return ResponseEntity.ok().eTag(profile.obtainEtag()).body(profile);
     }
 
     @Override
