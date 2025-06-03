@@ -30,7 +30,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
                 .body(createDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.NO_CONTENT.value());
+                .statusCode(HttpStatus.CREATED.value());
 
         assertDoesNotThrow(() -> {
             moopTestService.findByAccountLogin(candidate.getLogin());
@@ -39,6 +39,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
         Profile createdProfile = moopTestService.findByAccountLogin(candidate.getLogin());
         assertEquals(technologies.size(), createdProfile.getTechnologies().size());
         assertEquals(locations.size(), createdProfile.getPreferredLocations().size());
+        assertEquals(10, createdProfile.getApplicationLimit());
         assertEquals(EmploymentType.NO_PREFERENCE, createdProfile.getEmploymentType());
     }
 
@@ -53,7 +54,48 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
                 .body(createDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.NO_CONTENT.value());
+                .statusCode(HttpStatus.CREATED.value());
+
+        assertDoesNotThrow(() -> {
+            moopTestService.findByAccountLogin(candidate.getLogin());
+        });
+
+        Profile createdProfile = moopTestService.findByAccountLogin(candidate.getLogin());
+        assertEquals(EmploymentType.NO_PREFERENCE, createdProfile.getEmploymentType());
+    }
+
+    @Test
+    void shouldCreateProfile_EmptyLocationSet() {
+        ProfileCreateDTO createDTO = new ProfileCreateDTO(
+                Set.of(technologyList.getFirst().getId()), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of());
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .body(createDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.CREATED.value());
+
+        assertDoesNotThrow(() -> {
+            moopTestService.findByAccountLogin(candidate.getLogin());
+        });
+
+        Profile createdProfile = moopTestService.findByAccountLogin(candidate.getLogin());
+        assertEquals(EmploymentType.NO_PREFERENCE, createdProfile.getEmploymentType());
+    }
+    @Test
+    void shouldCreateProfile_EmptyTechnologySet() {
+        ProfileCreateDTO createDTO = new ProfileCreateDTO(
+                Set.of(), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of(locationList.getFirst().getId()));
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .body(createDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.CREATED.value());
 
         assertDoesNotThrow(() -> {
             moopTestService.findByAccountLogin(candidate.getLogin());
@@ -95,9 +137,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
                 .statusCode(HttpStatus.NOT_FOUND.value());
 
         String login = candidate.getLogin();
-        assertThrows(ProfileAccountNotFoundException.class, () -> {
-            moopTestService.findByAccountLogin(login);
-        });
+        assertThrows(ProfileAccountNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
     }
 
     @Test
@@ -114,8 +154,6 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
                 .statusCode(HttpStatus.NOT_FOUND.value());
 
         String login = candidate.getLogin();
-        assertThrows(ProfileAccountNotFoundException.class, () -> {
-            moopTestService.findByAccountLogin(login);
-        });
+        assertThrows(ProfileAccountNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
     }
 }

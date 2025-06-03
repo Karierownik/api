@@ -85,6 +85,7 @@ public class Profile extends AbstractEntity {
     )
     private Set<Location> preferredLocations = new HashSet<>();
 
+    @Builder.Default
     @Column(name = DatabaseConsts.PROFILE_APPLICATION_LIMIT, nullable = false, updatable = false, columnDefinition = "integer default " + ApplicationConsts.APPLICATION_LIMIT)
     @Setter(AccessLevel.NONE)
     private int applicationLimit = ApplicationConsts.APPLICATION_LIMIT; // limit aplikacji na oferty pracy
