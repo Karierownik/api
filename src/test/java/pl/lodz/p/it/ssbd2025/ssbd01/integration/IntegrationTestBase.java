@@ -45,11 +45,10 @@ public abstract class IntegrationTestBase extends PostgresContainer {
         moopTestService.deleteJobOffersInBatch();
         moopTestService.deleteProfileInBatch();
         moopTestService.deleteTechnologyInBatch();
-        testService.deleteAllInBatch();
-        moopTestService.deleteLocationsInBatch();
         moopTestService.deleteSpecialisationsInBatch();
         moopTestService.deleteDomainsInBatch();
-
+        testService.deleteAllInBatch();
+        moopTestService.deleteLocationsInBatch();
 
         admin = testService.createAdmin();
         candidate = testService.createCandidate();

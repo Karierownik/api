@@ -60,4 +60,14 @@ public class I18n {
     public static final String JOB_OFFER_HAVE_ALREADY_BEEN_PUBLISHED_EXCEPTION = "job.offer.have.already.been.published";
     public static final String TECHNOLOGY_NAME_ALREADY_EXISTS_EXCEPTION = "technology.name.already.exists.exception";
     public static final String TECHNOLOGY_NAME_EMPTY_EXCEPTION = "technology.name.empty.exception";
+
+
+    /* moop domain */
+    public static final String DOMAIN_NOT_FOUND_EXCEPTION = "domain.not.found.exception";
+
+    /* moop specialisation */
+    public static final String SPECIALISATION_ALREADY_EXISTS_EXCEPTION = "specialisation.already.exists.exception";
+    public static final String SPECIALISATION_EMPTY_NAME_EXCEPTION = "specialisation.empty.name.exception";
+    public static final String SPECIALISATION_EMPTY_DESCRIPTION_EXCEPTION = "specialisation.empty.description.exception";
+    public static final String SPECIALISATION_NOT_FOUND_EXCEPTION = "specialisation.not.found.exception";
 }

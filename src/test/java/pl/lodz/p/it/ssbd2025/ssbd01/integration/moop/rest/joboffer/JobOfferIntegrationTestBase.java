@@ -14,6 +14,8 @@ import java.util.stream.Collectors;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
+
+    protected List<Domain> domainList = new ArrayList<>();
     protected List<Technology> technologyList = new ArrayList<>();
     protected List<Specialisation> specialisationList = new ArrayList<>();
     protected List<JobOffer> jobOfferList = new ArrayList<>();
@@ -24,6 +26,7 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
         super.setup();
         BASE_URI = "/api/job-offers";
         createInitialTechnologies();
+        createInitialDomains();
         createInitialSpecialisations();
         createInitialJobOffers();
     }
@@ -38,10 +41,16 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
         technologyList = moopTestService.saveAllTechnologies(technologies);
     }
 
+    void createInitialDomains() {
+        List<Domain> domains = List.of(
+                new Domain("I have no idea who domain is", "description")
+        );
+        domainList = moopTestService.saveAllDomains(domains);
+    }
 
     void createInitialSpecialisations() {
         List<Specialisation> specialisations = List.of(
-                new Specialisation("Ias", "Best specialisation", new Domain("I have no idea who domain is", "description"))
+                new Specialisation("Ias", "Best specialisation", domainList.getFirst())
         );
         specialisationList = moopTestService.saveAllSpecialisations(specialisations);
     }
