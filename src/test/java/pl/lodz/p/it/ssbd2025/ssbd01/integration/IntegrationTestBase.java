@@ -42,10 +42,14 @@ public abstract class IntegrationTestBase extends PostgresContainer {
     @BeforeEach
     public void setup() {
         RestAssured.port = port;
+        moopTestService.deleteJobOffersInBatch();
         moopTestService.deleteProfileInBatch();
         moopTestService.deleteTechnologyInBatch();
         testService.deleteAllInBatch();
         moopTestService.deleteLocationsInBatch();
+        moopTestService.deleteSpecialisationsInBatch();
+        moopTestService.deleteDomainsInBatch();
+
 
         admin = testService.createAdmin();
         candidate = testService.createCandidate();

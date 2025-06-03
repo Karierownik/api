@@ -18,4 +18,8 @@ public interface SpecialisationRepository extends Repository<Specialisation, UUI
     void delete(Specialisation specialisation);
 
     List<Specialisation> findAll();
+
+    <S extends Specialisation> List<S> saveAllAndFlush(Iterable<S> entities);
+
+    void deleteAllInBatch();
 }
