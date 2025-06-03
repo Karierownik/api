@@ -32,7 +32,7 @@ public class Specialisation extends AbstractEntity {
     @Column(name = DatabaseConsts.SPECIALISATION_DESCRIPTION, nullable = false, length = ValidationConsts.SPECIALISATION_DESCRIPTION_MAX_LENGTH)
     private String description;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @ManyToOne
     @JoinColumn(name = DatabaseConsts.SPECIALISATION_DOMAIN_DOMAIN_ID, nullable = false,
                 referencedColumnName = DatabaseConsts.ID,
                 foreignKey = @ForeignKey(name = DatabaseConsts.SPECIALISATION_DOMAIN_DOMAIN_ID_FK))

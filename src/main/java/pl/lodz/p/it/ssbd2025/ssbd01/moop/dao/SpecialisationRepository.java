@@ -15,6 +15,8 @@ public interface SpecialisationRepository extends Repository<Specialisation, UUI
 
     Specialisation saveAndFlush(Specialisation specialisation);
 
+    Optional<Specialisation> findByNameIgnoreCase(String name);
+
     void delete(Specialisation specialisation);
 
     List<Specialisation> findAll();

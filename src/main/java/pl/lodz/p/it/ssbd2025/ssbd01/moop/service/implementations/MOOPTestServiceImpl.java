@@ -6,10 +6,12 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Domain;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.SpecialisationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 
 import java.util.List;
@@ -45,6 +47,10 @@ public class MOOPTestServiceImpl {
         return moopLocationRepository.findAll();
     }
 
+    public Specialisation findSpecialisationByName(String name) {
+        return specialisationRepository.findByNameIgnoreCase(name).orElseThrow(SpecialisationNotFoundException::new);
+    }
+
     public void deleteAllInBatch() {
         moopLocationRepository.deleteAllInBatch();
         technologyRepository.deleteAllInBatch();
@@ -78,6 +84,10 @@ public class MOOPTestServiceImpl {
 
     public List<Location> saveAllLocations(List<Location> locations) {
         return moopLocationRepository.saveAllAndFlush(locations);
+    }
+
+    public List<Domain> saveAllDomains(List<Domain> domains) {
+        return domainRepository.saveAllAndFlush(domains);
     }
 
     public Location saveAndFlush(Location location) {

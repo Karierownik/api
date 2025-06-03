@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -11,8 +12,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationUpdate
 import java.util.List;
 import java.util.UUID;
 
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
+
 @RestController
-@RequestMapping("/specialisations")
+@RequestMapping(APPLICATION_CONTEXT + "/specialisations")
 public interface SpecialisationController {
 
     //MOOP-18
@@ -22,8 +25,8 @@ public interface SpecialisationController {
 
     //MOOP-19
     @PreAuthorize("hasAnyRole('MODERATOR')")
-    @PostMapping()
-    ResponseEntity<SpecialisationOutputDTO> createSpecialisation(@RequestBody SpecialisationCreateDTO specialisationDTO);
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> createSpecialisation(@RequestBody SpecialisationCreateDTO specialisationDTO);
 
     //MOOP-20
     @PreAuthorize("hasAnyRole('MODERATOR')")
