@@ -32,8 +32,13 @@ public class SpecialisationControllerImpl implements SpecialisationController {
     private static final String SPECIALISATION_CREATE_URL = "%s/api/specialisations/%s";
 
     @Override
-    public ResponseEntity<List<SpecialisationOutputDTO>> getAllSpecialisations() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<List<SpecialisationOutputDTO>> getAllSpecialisations(String filter) {
+        return ResponseEntity.ok().body(
+                specialisationService.getSpecialisations(filter)
+                        .stream()
+                        .map(SpecialisationMapper.INSTANCE::toSpecialisationOutputDTO)
+                        .toList()
+        );
     }
 
     @Override

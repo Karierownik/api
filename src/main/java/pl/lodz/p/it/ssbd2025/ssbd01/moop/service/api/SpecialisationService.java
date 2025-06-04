@@ -11,7 +11,7 @@ import java.util.UUID;
 public interface SpecialisationService {
 
     @PreAuthorize("permitAll()")
-    List<Specialisation> getSpecialisations();
+    List<Specialisation> getSpecialisations(String filter);
 
     @PreAuthorize("permitAll()")
     Specialisation getSpecialisationById(UUID id);

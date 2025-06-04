@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface DomainService {
 
-    @PreAuthorize("hasRole('MODERATOR')")
+    @PreAuthorize("permitAll()")
     List<Domain> getDomains(String filter);
 }
