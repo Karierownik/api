@@ -1,4 +1,23 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation;
 
-public record SpecialisationOutputDTO() {
+import lombok.SneakyThrows;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
+
+import java.util.UUID;
+
+public record SpecialisationOutputDTO(
+        UUID id,
+        @Sensitive
+        String name,
+        @Sensitive
+        String description,
+        SpecialisationDomainOutputDTO domain
+) implements SensitiveToString {
+
+    @SneakyThrows
+    @Override
+    public String toString() {
+        return sensitiveToString();
+    }
 }

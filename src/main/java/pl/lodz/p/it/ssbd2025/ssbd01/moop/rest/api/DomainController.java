@@ -16,7 +16,7 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 public interface DomainController {
 
     //MOOP-19
-    @PreAuthorize("hasRole('MODERATOR')")
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("permitAll()")
+    @GetMapping(path = "all", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<DomainOutputDTO>> getAllTechnologies(@RequestParam(required = false) String filter);
 }

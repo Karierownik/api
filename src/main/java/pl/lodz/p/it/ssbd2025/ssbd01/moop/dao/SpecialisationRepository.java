@@ -24,4 +24,6 @@ public interface SpecialisationRepository extends Repository<Specialisation, UUI
     <S extends Specialisation> List<S> saveAllAndFlush(Iterable<S> entities);
 
     void deleteAllInBatch();
+
+    List<Specialisation> findByNameContainingIgnoreCase(String filter);
 }

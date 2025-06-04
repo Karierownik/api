@@ -18,7 +18,7 @@ public class DomainFetchTest extends DomainIntegrationTestBase {
         List<DomainOutputDTO> outputDTOList = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI)
+                .get(BASE_URI + "/all")
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -32,7 +32,7 @@ public class DomainFetchTest extends DomainIntegrationTestBase {
         List<DomainOutputDTO> outputDTOList = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "?filter=" + "One")
+                .get(BASE_URI + "/all?filter=" + "One")
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -40,27 +40,21 @@ public class DomainFetchTest extends DomainIntegrationTestBase {
                 });
 
         assertEquals(1, outputDTOList.size());
-        assertEquals(domainList.get(0).getName(), outputDTOList.get(0).name());
-        assertEquals(domainList.get(0).getDescription(), outputDTOList.get(0).description());
+        assertEquals(domainList.getFirst().getName(), outputDTOList.getFirst().name());
+        assertEquals(domainList.getFirst().getDescription(), outputDTOList.getFirst().description());
     }
 
     @Test
-    void shouldNotFetchDomains_NotAuthorized() {
-        RestAssured.given()
+    void shouldNotFetchDomains_Anonymous() {
+        List<DomainOutputDTO> outputDTOList = RestAssured.given()
                 .contentType(ContentType.JSON)
-                .get(BASE_URI)
+                .get(BASE_URI + "/all")
                 .then()
-                .statusCode(HttpStatus.UNAUTHORIZED.value());
-    }
-
-    @Test
-    void shouldNotFetchDomains_Forbidden() {
-        RestAssured.given()
-                .contentType(ContentType.JSON)
-                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
-                .get(BASE_URI)
-                .then()
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body().as(new TypeRef<>() {
+                });
+        assertEquals(domainList.size(), outputDTOList.size());
     }
 }
 

@@ -26,8 +26,11 @@ public class SpecialisationServiceImpl implements SpecialisationService {
     private final DomainRepository domainRepository;
 
     @Override
-    public List<Specialisation> getSpecialisations() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public List<Specialisation> getSpecialisations(String filter) {
+        if (filter == null || filter.isEmpty()) {
+            return specialisationRepository.findAll();
+        }
+        return specialisationRepository.findByNameContainingIgnoreCase(filter);
     }
 
     @Override
