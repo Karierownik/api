@@ -89,8 +89,8 @@ public class ValidationConsts {
 
     public static final int TECHNOLOGY_NAME_MIN_LENGTH = 2;
     public static final int TECHNOLOGY_NAME_MAX_LENGTH = 50;
-
     public static final int TECHNOLOGY_DESCRIPTION_MAX_LENGTH = 128;
+    public static final int TECHNOLOGY_IMAGE_URL_MAX_LENGTH = 300;
 
     /* employment type*/
 

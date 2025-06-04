@@ -37,4 +37,7 @@ public class Technology extends AbstractEntity {
     @Column(name = DatabaseConsts.TECHNOLOGY_JOB_OFFER_COUNT, nullable = false, columnDefinition = "integer default 0 CHECK (job_offer_count >= 0)")
     private int jobOfferCount = 0;
 
+    @Column(name = DatabaseConsts.TECHNOLOGY_IMAGE_URL, nullable = true, length = ValidationConsts.TECHNOLOGY_IMAGE_URL_MAX_LENGTH)
+    private String imageUrl;
+
 }
