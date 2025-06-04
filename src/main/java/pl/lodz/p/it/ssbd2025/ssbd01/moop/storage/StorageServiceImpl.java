@@ -3,7 +3,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.storage;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BadFileTypeException;
@@ -25,9 +24,6 @@ public class StorageServiceImpl implements StorageService {
         this.minioClient = minioClient;
     }
 
-    @Value("${minio.url}")
-    private String minioUrl;
-
     private String uploadFile(String bucketName, MultipartFile file) {
         String fileName = generateFileName();
         try (InputStream is = file.getInputStream()) {
@@ -37,7 +33,7 @@ public class StorageServiceImpl implements StorageService {
                             .object(fileName).stream(is, file.getSize(), -1)
                             .contentType(file.getContentType())
                             .build());
-            return minioUrl + "/" + bucketName + "/" + fileName;
+            return "/" + bucketName + "/" + fileName;
         } catch (Exception e) {
             throw new ImageUploadException();
         }
