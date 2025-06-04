@@ -20,7 +20,7 @@ public interface SpecialisationController {
 
     //MOOP-18
     @PreAuthorize("permitAll()")
-    @GetMapping(path = "all", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<SpecialisationOutputDTO>> getAllSpecialisations(@RequestParam(required = false) String filter);
 
     //MOOP-19

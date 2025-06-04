@@ -29,7 +29,6 @@ public interface TechnologyController {
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> createTechnology(@RequestBody TechnologyCreateDTO technologyCreateDTO);
 
-
     //MOOP-16
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @GetMapping("/{id}")
