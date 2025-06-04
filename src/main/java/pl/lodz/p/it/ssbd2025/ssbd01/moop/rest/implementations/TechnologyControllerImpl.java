@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
@@ -61,5 +62,14 @@ public class TechnologyControllerImpl implements TechnologyController {
     @Override
     public ResponseEntity<Void> deleteTechnology(UUID id) {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public ResponseEntity<TechnologyOutputDTO> uploadTechnologyImage(UUID id, MultipartFile file) {
+        Technology technology = technologyService.uploadTechnologyImage(id, file);
+        System.out.println(technology);
+        System.out.println(technology.getImageUrl());
+        return ResponseEntity.ok()
+                .body(TechnologyMapper.INSTANCE.toTechnologyOutputDTO(technology));
     }
 }

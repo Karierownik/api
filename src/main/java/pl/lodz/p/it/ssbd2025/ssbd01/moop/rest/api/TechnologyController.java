@@ -4,6 +4,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
@@ -43,4 +44,9 @@ public interface TechnologyController {
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @DeleteMapping("/{id}")
     ResponseEntity<Void> deleteTechnology(@PathVariable UUID id);
+
+    @PreAuthorize("hasAnyRole('MODERATOR')")
+    @PostMapping(value = "/{id}/upload")
+    ResponseEntity<TechnologyOutputDTO> uploadTechnologyImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file);
+
 }
