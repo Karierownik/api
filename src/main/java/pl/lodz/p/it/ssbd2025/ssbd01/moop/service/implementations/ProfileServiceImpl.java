@@ -71,8 +71,8 @@ public class ProfileServiceImpl implements ProfileService {
         if (!profileToUpdate.equalsVersion(profile)) {
             throw new AppOptimisticLockException();
         }
-        if (profile.getPreferredLocations() != null) {
-            profileToUpdate.setPreferredLocations(profile.getPreferredLocations());
+        if (profile.getPreferredWorkMode() != null) {
+            profileToUpdate.setPreferredWorkMode(profile.getPreferredWorkMode());
         }
         if (profile.getEmploymentType() != null) {
             profileToUpdate.setEmploymentType(profile.getEmploymentType());

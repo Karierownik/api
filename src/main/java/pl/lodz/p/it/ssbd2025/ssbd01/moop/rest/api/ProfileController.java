@@ -34,7 +34,7 @@ public interface ProfileController {
 
     //MOOP-3
     @PreAuthorize("hasAnyRole('CANDIDATE')")
-    @PatchMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ProfileOutputDTO> updateProfile(
             @AuthenticationPrincipal String login,
             @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,

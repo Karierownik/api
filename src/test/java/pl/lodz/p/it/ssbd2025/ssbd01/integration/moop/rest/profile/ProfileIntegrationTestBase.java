@@ -42,6 +42,5 @@ public abstract class ProfileIntegrationTestBase extends IntegrationTestBase {
                 new Location("Stawiszyn")
         );
         locationList = moopTestService.saveAllLocations(locations);
-
     }
 }
