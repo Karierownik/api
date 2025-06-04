@@ -132,6 +132,6 @@ public class SpecialisationCreateTest extends SpecialisationIntegrationTestBase 
                 .body(createDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.UNAUTHORIZED.value());
+                .statusCode(HttpStatus.FORBIDDEN.value());
     }
 }
