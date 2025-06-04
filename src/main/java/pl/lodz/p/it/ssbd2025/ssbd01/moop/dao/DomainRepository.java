@@ -19,4 +19,8 @@ public interface DomainRepository extends Repository<Domain, UUID> {
     <S extends Domain> List<S> saveAllAndFlush(Iterable<S> entities);
 
     void deleteAllInBatch();
+
+    List<Domain> findAll();
+
+    List<Domain> findByNameContainingIgnoreCase(String name);
 }
