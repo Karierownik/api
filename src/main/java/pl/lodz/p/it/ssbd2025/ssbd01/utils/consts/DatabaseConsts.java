@@ -2,7 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 
 public class DatabaseConsts {
 
-
     private DatabaseConsts() {
     }
 
@@ -122,6 +121,7 @@ public class DatabaseConsts {
     public static final String TECHNOLOGY_NAME = "name";
     public static final String TECHNOLOGY_DESCRIPTION = "description";
     public static final String TECHNOLOGY_JOB_OFFER_COUNT = "job_offer_count";
+    public static final String TECHNOLOGY_IMAGE_URL = "image_url";
 
 
     /* specialisation */

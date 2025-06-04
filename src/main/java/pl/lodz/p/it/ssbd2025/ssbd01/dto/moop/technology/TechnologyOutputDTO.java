@@ -4,6 +4,9 @@ import java.util.UUID;
 
 public record TechnologyOutputDTO(
         UUID id,
-        String name
+        String name,
+        String description,
+        int jobOfferCount,
+        String imageUrl
 ) {
 }
