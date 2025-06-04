@@ -58,6 +58,10 @@ public class I18n {
     public static final String JOB_OFFER_HAVE_ALREADY_BEEN_PUBLISHED_EXCEPTION = "job.offer.have.already.been.published";
     public static final String TECHNOLOGY_NAME_ALREADY_EXISTS_EXCEPTION = "technology.name.already.exists.exception";
     public static final String TECHNOLOGY_NAME_EMPTY_EXCEPTION = "technology.name.empty.exception";
+    public static final String BAD_FILETYPE = "bad.filetype";
+    public static final String NO_FILE_SELECTED_EXCEPTION = "no.file.selected.exception";
+    public static final String IMAGE_UPLOAD_EXCEPTION = "image.upload.exception";
+    public static final String IMAGE_DELETE_EXCEPTION = "image.delete.exception";
 
 
     /* moop domain */
