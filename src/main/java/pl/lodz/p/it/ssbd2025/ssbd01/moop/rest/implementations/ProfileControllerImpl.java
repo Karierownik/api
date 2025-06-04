@@ -7,15 +7,13 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileUpdateDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.ProfileController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.ProfileService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.ProfileMapper;
 
 import java.net.URI;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -53,27 +51,16 @@ public class ProfileControllerImpl implements ProfileController {
     }
 
     @Override
-    public ResponseEntity<ProfileOutputDTO> updateProfile(String login, ProfileUpdateDTO profileUpdateDTO) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public ResponseEntity<ProfileOutputDTO> addTechnology(String login, UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public ResponseEntity<ProfileOutputDTO> addLocation(String login, UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public ResponseEntity<Void> deleteTechnology(String login, UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public ResponseEntity<Void> deleteLocation(String login, UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<ProfileOutputDTO> updateProfile(String login, String ifMatch, ProfileUpdateDTO profileUpdateDTO) {
+        if (!profileUpdateDTO.obtainEtag().equals(ifMatch.replace("\"", ""))) {
+            throw new PreconditionFailedException();
+        }
+        Profile updatedProfile = profileService.updateProfile(
+                login,
+                ProfileMapper.INSTANCE.toProfile(profileUpdateDTO),
+                profileUpdateDTO.locations(),
+                profileUpdateDTO.technologies()
+        );
+        return ResponseEntity.ok().body(ProfileMapper.INSTANCE.toProfileOutputDto(updatedProfile));
     }
 }

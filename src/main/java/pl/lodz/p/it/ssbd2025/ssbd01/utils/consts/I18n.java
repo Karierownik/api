@@ -53,8 +53,6 @@ public class I18n {
     public static final String PROFILE_NOT_FOUND_EXCEPTION = "profile.not.found.exception";
     public static final String PROFILE_ALREADY_EXIST_EXCEPTION = "profile.already.exist.exception";
     public static final String PROFILE_TECHNOLOGY_ALREADY_EXISTS_EXCEPTION = "profile.technology.already.exists.exception";
-    public static final String PROFILE_TECHNOLOGY_NOT_FOUND_EXCEPTION = "profile.technology.not.found.exception";
-    public static final String PROFILE_LOCATION_NOT_FOUND_EXCEPTION = "profile.technology.not.found.exception";
     public static final String PROFILE_LOCATION_ALREADY_EXIST_EXCEPTION = "profile.location.already.exist.exception";
     public static final String JOB_OFFER_NOT_FOUND_EXCEPTION = "job.offer.not.found.exception";
     public static final String JOB_OFFER_HAVE_ALREADY_BEEN_PUBLISHED_EXCEPTION = "job.offer.have.already.been.published";
@@ -70,4 +68,8 @@ public class I18n {
     public static final String SPECIALISATION_EMPTY_NAME_EXCEPTION = "specialisation.empty.name.exception";
     public static final String SPECIALISATION_EMPTY_DESCRIPTION_EXCEPTION = "specialisation.empty.description.exception";
     public static final String SPECIALISATION_NOT_FOUND_EXCEPTION = "specialisation.not.found.exception";
+
+    /* moop location */
+    public static final String LOCATION_NOT_FOUND_EXCEPTION = "location.not.found.exception";
+    public static final String TECHNOLOGY_NOT_FOUND_EXCEPTION = "technology.not.found.exception";
 }

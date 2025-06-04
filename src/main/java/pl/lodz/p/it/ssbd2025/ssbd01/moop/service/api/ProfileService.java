@@ -18,17 +18,5 @@ public interface ProfileService {
     Profile findByAccountLogin(String login);
 
     @PreAuthorize("hasRole('CANDIDATE')")
-    Profile updateProfile(Profile profile);
-
-    @PreAuthorize("hasRole('CANDIDATE')")
-    Profile addTechnology(String login, UUID technologyUuid);
-
-    @PreAuthorize("hasRole('CANDIDATE')")
-    Profile addLocation(String login, UUID locationUuid);
-
-    @PreAuthorize("hasRole('CANDIDATE')")
-    void deleteTechnology(String login, UUID technologyUuid);
-
-    @PreAuthorize("hasRole('CANDIDATE')")
-    void deleteLocation(String login, UUID locationUuid);
+    Profile updateProfile(String login, Profile profile, Set<UUID> locationsIds, Set<UUID> technologiesIds);
 }

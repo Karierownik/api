@@ -6,11 +6,12 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileLocationNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.LocationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileTechnologyNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPLocationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
@@ -20,6 +21,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -41,12 +43,12 @@ public class ProfileServiceImpl implements ProfileService {
         profile.setAccount(account);
         for (UUID locationId : locationsIds) {
             profile.getPreferredLocations().add(
-                    moopLocationRepository.findById(locationId).orElseThrow(ProfileLocationNotFoundException::new)
+                    moopLocationRepository.findById(locationId).orElseThrow(LocationNotFoundException::new)
             );
         }
         for (UUID technologyId : technologiesIds) {
             profile.getTechnologies().add(
-                    technologyRepository.findById(technologyId).orElseThrow(ProfileTechnologyNotFoundException::new)
+                    technologyRepository.findById(technologyId).orElseThrow(TechnologyNotFoundException::new)
             );
         }
         return profileRepository.saveAndFlush(profile);
@@ -63,27 +65,30 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
-    public Profile updateProfile(Profile profile) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public Profile addTechnology(String login, UUID technologyUuid) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public Profile addLocation(String login, UUID locationUuid) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public void deleteTechnology(String login, UUID technologyUuid) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public void deleteLocation(String login, UUID locationUuid) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public Profile updateProfile(String login, Profile profile, Set<UUID> locationsIds, Set<UUID> technologiesIds) {
+        Profile profileToUpdate = profileRepository.findProfileByAccountLogin(login)
+                .orElseThrow(ProfileNotFoundException::new);
+        if (!profileToUpdate.equalsVersion(profile)) {
+            throw new AppOptimisticLockException();
+        }
+        if (profile.getPreferredLocations() != null) {
+            profileToUpdate.setPreferredLocations(profile.getPreferredLocations());
+        }
+        if (profile.getEmploymentType() != null) {
+            profileToUpdate.setEmploymentType(profile.getEmploymentType());
+        }
+        profileToUpdate.setTechnologies(
+                technologiesIds.stream()
+                        .map(id -> technologyRepository.findById(id)
+                                .orElseThrow(TechnologyNotFoundException::new))
+                        .collect(Collectors.toSet())
+        );
+        profileToUpdate.setPreferredLocations(
+                locationsIds.stream()
+                        .map(id -> moopLocationRepository.findById(id)
+                                .orElseThrow(LocationNotFoundException::new))
+                        .collect(Collectors.toSet())
+        );
+        return profileRepository.saveAndFlush(profileToUpdate);
     }
 }
