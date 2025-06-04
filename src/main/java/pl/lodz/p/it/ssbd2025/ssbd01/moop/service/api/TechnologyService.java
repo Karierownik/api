@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 
 import java.util.List;
@@ -24,4 +25,8 @@ public interface TechnologyService {
 
     @PreAuthorize("hasRole('MODERATOR')")
     void deleteTechnology(UUID id);
+
+    @PreAuthorize("hasRole('MODERATOR')")
+    Technology uploadTechnologyImage(UUID id, MultipartFile file);
+
 }
