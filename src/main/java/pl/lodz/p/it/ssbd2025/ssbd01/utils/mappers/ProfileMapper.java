@@ -1,11 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.WorkMode;
@@ -43,6 +42,12 @@ public interface ProfileMapper {
     }
 
     ProfileOutputDTO toProfileOutputDto(Profile profile);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "preferredWorkMode", source = "preferredWorkMode")
+    @Mapping(target = "employmentType", source = "employmentType")
+    @Mapping(target = "version", source = "version")
+    Profile toProfile(ProfileUpdateDTO profileUpdateDTO);
 }
 
 
