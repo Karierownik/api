@@ -16,6 +16,7 @@ import java.util.UUID;
 
 @Service
 @AllArgsConstructor
+@Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = false)
 public class JobOfferServiceImpl implements JobOfferService {
 
     private final JobOfferRepository jobOfferRepository;
@@ -35,9 +36,10 @@ public class JobOfferServiceImpl implements JobOfferService {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
     @Override
-    public JobOffer getJobOffer(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public JobOffer findJobOfferById(UUID id) {
+        return jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
     }
 
     @Override

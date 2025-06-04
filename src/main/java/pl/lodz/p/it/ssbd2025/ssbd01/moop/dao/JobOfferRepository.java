@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,11 @@ import java.util.UUID;
 public interface JobOfferRepository extends Repository<JobOffer, UUID> {
     List<JobOffer> findAll();
 
+    @Query("""
+        SELECT j FROM JobOffer j
+        LEFT JOIN FETCH j.technologies
+        LEFT JOIN FETCH j.location WHERE j.id=:id
+        """)
     Optional<JobOffer> findById(UUID id);
 
     JobOffer save(JobOffer jobOffer);

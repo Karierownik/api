@@ -76,6 +76,7 @@ public class SecurityConfig {
                                         "/api/accounts/locations",
                                         "/api/accounts/update-email",
                                         "/api/accounts/revoke-email-update",
+                                        "/api/job-offers/{id}",
                                         "/swagger-ui/*",
                                         "/v3/api-docs/**",
                                         "/actuator/**")

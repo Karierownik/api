@@ -29,7 +29,7 @@ class JobOfferDeleteTest extends JobOfferIntegrationTestBase {
         RestAssured.given()
                 .delete(BASE_URI + "/" + jobOffer.getId())
                 .then()
-                .statusCode(HttpStatus.UNAUTHORIZED.value());
+                .statusCode(HttpStatus.FORBIDDEN.value());
 
         assertThat(moopTestService.findAllJobOffers().size()).isEqualTo(3);
     }

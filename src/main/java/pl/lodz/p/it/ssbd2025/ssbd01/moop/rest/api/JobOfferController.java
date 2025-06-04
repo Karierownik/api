@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
@@ -39,7 +40,7 @@ public interface JobOfferController {
     //MOOP-9
     @PreAuthorize("permitAll()")
     @GetMapping("/{id}")
-    ResponseEntity<JobOfferOutputDTO> getJobOfferById(@PathVariable UUID id);
+    ResponseEntity<JobOfferDetailsOutputDTO> findJobOfferById(@PathVariable UUID id);
 
     //MOOP-10
     @PreAuthorize("hasAnyRole('MODERATOR')")
