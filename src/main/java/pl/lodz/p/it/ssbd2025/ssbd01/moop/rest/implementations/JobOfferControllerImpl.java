@@ -2,18 +2,24 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferUpdateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
 import java.util.List;
 import java.util.UUID;
 
 @RestController
 @AllArgsConstructor
+@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager", readOnly = true)
 public class JobOfferControllerImpl implements JobOfferController {
 
     private final JobOfferService jobOfferService;
@@ -34,8 +40,10 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<JobOfferOutputDTO> getJobOfferById(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<JobOfferDetailsOutputDTO> findJobOfferById(UUID id) {
+        JobOffer foundJobOffer = jobOfferService.findJobOfferById(id);
+        JobOfferDetailsOutputDTO outputDTO =  JobOfferMapper.INSTANCE.toJobOfferDetailsOutputDto(foundJobOffer);
+        return ResponseEntity.ok().eTag(outputDTO.obtainEtag()).body(outputDTO);
     }
 
     @Override

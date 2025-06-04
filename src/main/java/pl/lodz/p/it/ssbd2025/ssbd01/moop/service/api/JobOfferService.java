@@ -22,7 +22,7 @@ public interface JobOfferService {
     List<JobOffer> getJobOffers();
 
     @PreAuthorize("permitAll()")
-    JobOffer getJobOffer(UUID id);
+    JobOffer findJobOfferById(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
     JobOffer createJobOffer(JobOffer jobOffer);
