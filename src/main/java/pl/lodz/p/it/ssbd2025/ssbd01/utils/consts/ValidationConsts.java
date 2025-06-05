@@ -69,7 +69,7 @@ public class ValidationConsts {
     public static final int SPECIALISATION_NAME_MIN_LENGTH = 2;
     public static final int SPECIALISATION_NAME_MAX_LENGTH = 50;
 
-    public static final int SPECIALISATION_DESCRIPTION_MAX_LENGTH = 128;
+    public static final int SPECIALISATION_DESCRIPTION_MAX_LENGTH = 400;
 
     /* Attribute */
     public static final int ATTRIBUTE_NAME_MIN_LENGTH = 2;
