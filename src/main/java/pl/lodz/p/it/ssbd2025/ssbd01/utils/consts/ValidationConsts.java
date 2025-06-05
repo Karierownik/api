@@ -87,10 +87,18 @@ public class ValidationConsts {
 
     /* technology */
 
-    public static final int TECHNOLOGY_NAME_MIN_LENGTH = 2;
+    public static final int TECHNOLOGY_NAME_MIN_LENGTH = 1;
+    public static final int TECHNOLOGY_DESCRIPTION_MIN_LENGTH = 10;
     public static final int TECHNOLOGY_NAME_MAX_LENGTH = 50;
     public static final int TECHNOLOGY_DESCRIPTION_MAX_LENGTH = 400;
     public static final int TECHNOLOGY_IMAGE_URL_MAX_LENGTH = 300;
+    public static final String TECHNOLOGY_NAME_BLANK = "technology.name.blank";
+    public static final String TECHNOLOGY_DESCRIPTION_BLANK = "technology.description.blank";
+    public static final String TECHNOLOGY_NAME_TOO_SHORT = "technology.name.too.short";
+    public static final String TECHNOLOGY_DESCRIPTION_TOO_SHORT = "technology.description.too.short";
+    public static final String TECHNOLOGY_NAME_TOO_LONG = "technology.name.too.long";
+    public static final String TECHNOLOGY_DESCRIPTION_TOO_LONG = "technology.description.too.long";
+
 
     /* employment type*/
 
