@@ -71,7 +71,7 @@ create table job_offer
     company_email     varchar(50),
     company_name      varchar(50),
     job_title         varchar(50)  not null,
-    content           varchar(255) not null,
+    content varchar(2048) not null,
     origin_url        varchar(255),
     primary key (id)
 );
@@ -375,66 +375,3 @@ VALUES ('6ef852c8-1466-4765-8bea-af45b6ae2b8c', 'cbbeca59-f0b1-48c3-85ce-ff20746
        ('22d944cc-b4c8-44ec-8a9b-95318bc8ab54', '94f061d9-4e03-408f-9055-5e95a85e12d7');
 
 ;
-
-INSERT INTO technology (id, version, created_at, modified_at, name, description)
-VALUES ('f5759cb6-034f-4585-89d0-bfb4019d62cd', 0, NOW(), NULL, 'Java',
-        'obiektowy, wieloplatformowy, wydajny, bezpieczny'),
-       ('55a99416-9e4c-4ffe-806b-65dc889f20ae', 0, NOW(), NULL, 'Spring',
-        'modularny, elastyczny, kontenerowy, ułatwiający'),
-       ('49643781-0139-44a0-b6f4-54fffcf46861', 0, NOW(), NULL, 'JavaScript',
-        'dynamiczny, wszechstronny, event-driven, lekki'),
-       ('ff5688b8-5b1c-4d27-b606-ffa655a5c8a8', 0, NOW(), NULL, 'React',
-        'komponentowy, deklaratywny, interaktywny, wydajny');
-
-INSERT INTO domain (created_at, version, id, name, description)
-VALUES ('2025-05-01 08:00:00.000000', 1, 'd1111111-1111-1111-1111-111111111111',
-        'Development', 'Covers all roles related to software, hardware, and IT services');
-
-INSERT INTO specialisation (created_at, modified_at, version, domain_id, id, name, description)
-VALUES ('2025-06-01 09:00:00.000000', '2025-06-01 10:00:00.000000', 1,
-        'd1111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-        'Software Engineering', 'Specialisation in software development and architecture');
-
-INSERT INTO specialisation (version, domain_id, id, name, description, created_at)
-VALUES (0, 'd1111111-1111-1111-1111-111111111111', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-         'Data Science', 'Specialisation in data analysis, machine learning and AI', '2025-06-01 09:00:00.000000');
-
-INSERT INTO specialisation (created_at, modified_at, version, domain_id, id, name, description)
-VALUES ('2025-06-01 09:00:00.000000', '2025-06-01 10:00:00.000000', 1,
-        'd1111111-1111-1111-1111-111111111111', 'cccccccc-cccc-cccc-cccc-cccccccccccc',
-        'Infrastructure', 'Specialisation in development and management of IT infrastructure');
-
-
-INSERT INTO job_offer (id, version, created_at, modified_at, job_title, content, state, employment_type,
-                       expertise_area, work_mode, company_email, company_name, specialisation_id,
-                       origin_url, location_id)
-VALUES('11111111-1111-1111-1111-111111111111', 0, '2025-06-01 09:00:00.000000', '2025-06-01 10:00:00.000000',
-    'Frontend Developer', 'Develop user interfaces using React and TypeScript.', 'PUBLISHED', 'FULL_TIME',
-    'ENGINEERING', 'REMOTE', 'jobs@webtech.io', 'WebTech Ltd.', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-    'https://webtech.io/careers/frontend', '7de62ad6-e1ca-441e-88bb-6f5559a03d78'),
-      ('22222222-2222-2222-2222-222222222222', 0, '2025-06-02 08:30:00.000000', '2025-06-02 09:15:00.000000',
-       'Backend Developer', 'Build scalable backend services with Java and Spring Boot.', 'PUBLISHED', 'FULL_TIME',
-       'ENGINEERING', 'HYBRID', 'jobs@backendcorp.com', 'BackendCorp', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-       'https://backendcorp.com/jobs/backend', '7de62ad6-e1ca-441e-88bb-6f5559a03d78'),
-      ('33333333-3333-3333-3333-333333333333', 0, '2025-06-03 10:00:00.000000', '2025-06-03 11:00:00.000000',
-       'Data Analyst', 'Analyze business data and build reports.', 'PUBLISHED', 'PART_TIME',
-       'DATA_SCIENCE', 'LOCAL', 'careers@analyticsplus.com', 'Analytics Plus', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-       'https://analyticsplus.com/careers/data-analyst', '7de62ad6-e1ca-441e-88bb-6f5559a03d78'),
-      ('44444444-4444-4444-4444-444444444444', 0, '2025-06-04 09:00:00.000000', '2025-06-04 09:30:00.000000',
-       'UX Designer', 'Design intuitive interfaces and user flows.', 'PUBLISHED', 'FULL_TIME',
-       'DESIGN', 'REMOTE', 'ux@creativelabs.com', 'Creative Labs', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-       'https://creativelabs.com/jobs/ux-designer', '7de62ad6-e1ca-441e-88bb-6f5559a03d78'),
-      ('55555555-5555-5555-5555-555555555555', 0, '2025-06-05 08:00:00.000000', '2025-06-05 08:45:00.000000',
-       'DevOps Engineer', 'Maintain CI/CD pipelines and infrastructure.', 'PUBLISHED', 'FULL_TIME',
-       'DEVOPS', 'HYBRID', 'hiring@devoptim.com', 'DevOptim', 'cccccccc-cccc-cccc-cccc-cccccccccccc',
-       'https://devoptim.com/careers/devops', '7de62ad6-e1ca-441e-88bb-6f5559a03d78');
-
-
-
-INSERT INTO job_offer_technology (job_offer_id, technology_id)
-VALUES ('11111111-1111-1111-1111-111111111111', 'ff5688b8-5b1c-4d27-b606-ffa655a5c8a8'),
-       ('22222222-2222-2222-2222-222222222222', 'f5759cb6-034f-4585-89d0-bfb4019d62cd'),
-       ('22222222-2222-2222-2222-222222222222', '55a99416-9e4c-4ffe-806b-65dc889f20ae'),
-       ('33333333-3333-3333-3333-333333333333', '49643781-0139-44a0-b6f4-54fffcf46861'),
-       ('44444444-4444-4444-4444-444444444444', '49643781-0139-44a0-b6f4-54fffcf46861'),
-       ('55555555-5555-5555-5555-555555555555', '55a99416-9e4c-4ffe-806b-65dc889f20ae');
