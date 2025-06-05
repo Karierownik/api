@@ -98,6 +98,8 @@ public class TechnologyServiceImpl implements TechnologyService {
         Technology technology = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
         if (technology.getImageUrl() != null) {
             storageService.removeFile(technology.getImageUrl());
+            technology.setImageUrl(null);
+            technologyRepository.saveAndFlush(technology);
         }
     }
 }
