@@ -34,8 +34,8 @@ public interface JobOfferController {
 
     //MOOP-6 -> MOOP-8
     @PreAuthorize("permitAll()")
-    @GetMapping()
-    ResponseEntity<List<JobOfferOutputDTO>> getPublishedJobOffers();
+    @GetMapping("/published")
+    ResponseEntity<List<JobOfferOutputDTO>> findAllPublishedJobOffers(@RequestParam(value = "title", required = false) String title);
 
     //MOOP-9
     @PreAuthorize("permitAll()")

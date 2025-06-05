@@ -42,7 +42,7 @@ public class JobOffer extends AbstractEntity {
     private String content;
 
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.JOB_OFFER_LOCATION_ID,
             referencedColumnName = DatabaseConsts.ID,
             foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_LOCATION_ID_FK)

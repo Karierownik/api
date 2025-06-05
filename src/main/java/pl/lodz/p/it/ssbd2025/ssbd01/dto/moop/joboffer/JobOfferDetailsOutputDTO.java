@@ -2,7 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer;
 
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
 
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public record JobOfferDetailsOutputDTO(
@@ -18,5 +18,5 @@ public record JobOfferDetailsOutputDTO(
         String expertiseArea,
         String companyEmail,
         String specialisationName,
-        List<String> technologies
+        Set<String> technologies
 ) implements EtagSignature {}
