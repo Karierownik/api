@@ -44,11 +44,9 @@ public class SpecialisationServiceImpl implements SpecialisationService {
         if (specialisation.getName() == null || specialisation.getName().isEmpty()) {
             throw new SpecialisationEmptyNameException();
         }
-        specialisationRepository.findByNameIgnoreCase(specialisation.getName())
-                .ifPresent(s -> {
-                    throw new SpecialisationAlreadyExistException();
-                }
-        );
+        if (specialisationRepository.findByNameIgnoreCase(specialisation.getName()).isPresent()) {
+            throw new SpecialisationAlreadyExistException();
+        }
         if (specialisation.getDescription() == null || specialisation.getDescription().isEmpty()) {
             throw new SpecialisationEmptyDescriptionException();
         }
