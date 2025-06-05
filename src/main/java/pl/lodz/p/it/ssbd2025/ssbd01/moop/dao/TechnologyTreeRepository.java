@@ -14,7 +14,7 @@ import java.util.UUID;
 public interface TechnologyTreeRepository extends Repository<Domain, UUID> {
 
     @Query("""
-             SELECT d.id as domainId, d.name as domainName,
+             SELECT d.id as domainId, d.name as domainName, d.description as domainDescription,
              s.id as specializationId, s.name as specializationName,
              s.description as specializationDescription,
              t.id as technologyId, t.name as technologyName,

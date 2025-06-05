@@ -17,6 +17,7 @@ public interface TechnologyTreeMapper {
 
     @Mapping(target = "id", source = "domainId")
     @Mapping(target = "name", source = "domainName")
+    @Mapping(target = "description", source = "domainDescription")
     @Mapping(target = "specialisations", ignore = true)
     TreeDomainDTO toDomainDTO(TechnologyTreeProjection projection);
 

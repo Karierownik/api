@@ -7,6 +7,8 @@ public interface TechnologyTreeProjection {
 
     String getDomainName();
 
+    String getDomainDescription();
+
     UUID getSpecializationId();
 
     String getSpecializationName();
