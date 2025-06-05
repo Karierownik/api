@@ -17,5 +17,7 @@ public interface TechnologyTreeProjection {
 
     String getTechnologyDescription();
 
+    String getTechnologyImageUrl();
+
     String getTechnologyName();
 }

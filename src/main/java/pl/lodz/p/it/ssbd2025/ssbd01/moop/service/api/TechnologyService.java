@@ -29,4 +29,7 @@ public interface TechnologyService {
     @PreAuthorize("hasRole('MODERATOR')")
     Technology uploadTechnologyImage(UUID id, MultipartFile file);
 
+    @PreAuthorize("hasRole('MODERATOR')")
+    void removeTechnologyImage(UUID id);
+
 }
