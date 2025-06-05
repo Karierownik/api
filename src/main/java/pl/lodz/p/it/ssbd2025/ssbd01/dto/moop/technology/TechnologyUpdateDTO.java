@@ -1,4 +1,14 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology;
 
-public record TechnologyUpdateDTO() {
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
+
+import java.util.UUID;
+
+public record TechnologyUpdateDTO(
+        @Etaggable UUID id,
+        String name,
+        String description,
+        @Etaggable Long version
+) implements EtagSignature {
 }

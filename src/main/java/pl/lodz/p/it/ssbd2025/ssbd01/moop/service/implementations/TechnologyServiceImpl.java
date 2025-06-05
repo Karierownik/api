@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.TechnologyNameEmptyException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyNameAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
@@ -34,8 +35,9 @@ public class TechnologyServiceImpl implements TechnologyService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     public Technology getTechnologyById(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
     }
 
     @Override
@@ -54,8 +56,21 @@ public class TechnologyServiceImpl implements TechnologyService {
     }
 
     @Override
-    public Technology updateTechnology(Technology technology) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    public Technology updateTechnology(UUID id, Technology technology) {
+        Technology technology1 = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
+
+        if (!technology1.getVersion().equals(technology.getVersion())) {
+            throw new AppOptimisticLockException();
+        }
+
+        technology1.setName(technology.getName());
+        technology1.setDescription(technology.getDescription());
+        try {
+            return technologyRepository.saveAndFlush(technology1);
+        } catch (DataIntegrityViolationException e) {
+            throw new TechnologyNameAlreadyExistsException();
+        }
     }
 
     @Override

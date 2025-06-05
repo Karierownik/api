@@ -21,7 +21,7 @@ public interface TechnologyService {
     Technology createTechnology(Technology technology);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    Technology updateTechnology(Technology technology);
+    Technology updateTechnology(UUID id, Technology technology);
 
     @PreAuthorize("hasRole('MODERATOR')")
     void deleteTechnology(UUID id);
