@@ -22,6 +22,9 @@ public interface JobOfferService {
     List<JobOffer> getJobOffers();
 
     @PreAuthorize("permitAll()")
+    List<JobOffer> findAllPublishedJobOffers(String title);
+
+    @PreAuthorize("permitAll()")
     JobOffer findJobOfferById(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")

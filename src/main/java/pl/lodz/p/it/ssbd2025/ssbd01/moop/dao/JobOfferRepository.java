@@ -21,6 +21,12 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
         """)
     Optional<JobOffer> findById(UUID id);
 
+    @Query(value = """
+        SELECT j FROM JobOffer j
+         WHERE j.state = 'PUBLISHED' AND (:title is null or LOWER(j.title) LIKE LOWER(CONCAT('%', CAST(:title as string ), '%')))
+        """)
+    List<JobOffer> findAllPublishedByTitle(String title);
+
     JobOffer save(JobOffer jobOffer);
 
     JobOffer saveAndFlush(JobOffer jobOffer);

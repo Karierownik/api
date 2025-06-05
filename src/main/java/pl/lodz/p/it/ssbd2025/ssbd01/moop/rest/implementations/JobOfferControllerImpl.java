@@ -35,8 +35,13 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<List<JobOfferOutputDTO>> getPublishedJobOffers() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<List<JobOfferOutputDTO>> findAllPublishedJobOffers(String title) {
+        List<JobOffer> jobOffers = jobOfferService.findAllPublishedJobOffers(title);
+        List<JobOfferOutputDTO> outputDTOs = jobOffers.stream().map(
+                JobOfferMapper.INSTANCE::toJobOfferOutputDto
+        ).toList();
+        if (jobOffers.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(outputDTOs);
     }
 
     @Override

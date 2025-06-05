@@ -36,6 +36,11 @@ public class JobOfferServiceImpl implements JobOfferService {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
+    @Override
+    public List<JobOffer> findAllPublishedJobOffers(String title) {
+        return jobOfferRepository.findAllPublishedByTitle(title);
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
     @Override
     public JobOffer findJobOfferById(UUID id) {
