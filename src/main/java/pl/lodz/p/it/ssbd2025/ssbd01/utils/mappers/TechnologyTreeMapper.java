@@ -43,6 +43,10 @@ public interface TechnologyTreeMapper {
                     id -> toDomainDTO(projection)
             );
 
+            if (projection.getSpecializationId() == null) {
+                continue;
+            }
+
             TreeSpecialisationDTO specDTO = specMap.computeIfAbsent(
                     projection.getSpecializationId(),
                     id -> {
@@ -51,6 +55,10 @@ public interface TechnologyTreeMapper {
                         return newSpec;
                     }
             );
+
+            if (projection.getTechnologyId() == null) {
+                continue;
+            }
 
             if (specDTO.technologies().stream()
                     .noneMatch(t -> t.id().equals(projection.getTechnologyId()))) {
