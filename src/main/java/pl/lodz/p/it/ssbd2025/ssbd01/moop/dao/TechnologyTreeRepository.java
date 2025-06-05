@@ -18,7 +18,7 @@ public interface TechnologyTreeRepository extends Repository<Domain, UUID> {
              s.id as specializationId, s.name as specializationName,
              s.description as specializationDescription,
              t.id as technologyId, t.name as technologyName,
-             t.description as technologyDescription
+             t.description as technologyDescription,t.imageUrl as technologyImageUrl
              FROM Domain d
              LEFT JOIN Specialisation s ON s.domain.id = d.id
              LEFT JOIN JobOffer jo ON jo.specialisation.id = s.id

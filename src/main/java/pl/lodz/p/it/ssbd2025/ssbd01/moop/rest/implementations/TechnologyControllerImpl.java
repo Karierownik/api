@@ -77,9 +77,13 @@ public class TechnologyControllerImpl implements TechnologyController {
     @Override
     public ResponseEntity<TechnologyOutputDTO> uploadTechnologyImage(UUID id, MultipartFile file) {
         Technology technology = technologyService.uploadTechnologyImage(id, file);
-        System.out.println(technology);
-        System.out.println(technology.getImageUrl());
         return ResponseEntity.ok()
                 .body(TechnologyMapper.INSTANCE.toTechnologyOutputDTO(technology));
+    }
+
+    @Override
+    public ResponseEntity<Void> removeTechnologyImage(UUID id) {
+        technologyService.removeTechnologyImage(id);
+        return ResponseEntity.noContent().build();
     }
 }

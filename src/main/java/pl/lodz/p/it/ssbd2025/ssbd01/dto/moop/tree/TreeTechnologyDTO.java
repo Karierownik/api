@@ -6,6 +6,7 @@ public record TreeTechnologyDTO(
         UUID id,
         String name,
         String description,
+        String imageUrl,
         int jobOfferCount
 ) {
 

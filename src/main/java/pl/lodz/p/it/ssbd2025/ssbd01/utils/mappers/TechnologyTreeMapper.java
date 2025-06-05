@@ -29,6 +29,7 @@ public interface TechnologyTreeMapper {
     @Mapping(target = "id", source = "technologyId")
     @Mapping(target = "name", source = "technologyName")
     @Mapping(target = "description", source = "technologyDescription")
+    @Mapping(target = "imageUrl", source = "technologyImageUrl")
     TreeTechnologyDTO toTechnologyDTO(TechnologyTreeProjection projection);
 
 

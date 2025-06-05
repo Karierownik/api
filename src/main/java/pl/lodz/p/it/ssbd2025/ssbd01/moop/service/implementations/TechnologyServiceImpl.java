@@ -92,4 +92,12 @@ public class TechnologyServiceImpl implements TechnologyService {
         );
         return technology;
     }
+
+    @Override
+    public void removeTechnologyImage(UUID id) {
+        Technology technology = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
+        if (technology.getImageUrl() != null) {
+            storageService.removeFile(technology.getImageUrl());
+        }
+    }
 }

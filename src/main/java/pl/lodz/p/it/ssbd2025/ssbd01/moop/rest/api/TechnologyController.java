@@ -49,4 +49,8 @@ public interface TechnologyController {
     @PostMapping(value = "/{id}/upload")
     ResponseEntity<TechnologyOutputDTO> uploadTechnologyImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file);
 
+    @PreAuthorize("hasAnyRole('MODERATOR')")
+    @DeleteMapping(value = "/{id}/image")
+    ResponseEntity<Void> removeTechnologyImage(@PathVariable UUID id);
+
 }
