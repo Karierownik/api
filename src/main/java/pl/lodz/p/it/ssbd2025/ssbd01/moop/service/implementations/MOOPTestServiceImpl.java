@@ -5,17 +5,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Domain;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.SpecialisationNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 
 @Transactional(transactionManager = "moopTransactionManager", propagation = Propagation.REQUIRES_NEW, readOnly = false)
@@ -116,5 +114,9 @@ public class MOOPTestServiceImpl {
 
     public void deleteSpecialisationsInBatch() {
         specialisationRepository.deleteAllInBatch();
+    }
+
+    public Technology findTechnologyById(UUID id) {
+        return technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
     }
 }

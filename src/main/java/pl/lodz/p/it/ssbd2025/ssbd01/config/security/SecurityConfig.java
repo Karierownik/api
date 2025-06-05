@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -73,14 +74,17 @@ public class SecurityConfig {
 
                                 ).anonymous()
                                 .requestMatchers(
+                                        HttpMethod.GET,
                                         "/api/accounts/locations",
-                                        "/api/accounts/update-email",
-                                        "/api/accounts/revoke-email-update",
                                         "/api/job-offers/{id}",
                                         "/api/domains",
                                         "/api/specialisations",
                                         "/api/technologies",
-                                        "/api/tree",
+                                        "/api/tree"
+                                ).permitAll()
+                                .requestMatchers(
+                                        "/api/accounts/update-email",
+                                        "/api/accounts/revoke-email-update",
                                         "/swagger-ui/*",
                                         "/v3/api-docs/**",
                                         "/actuator/**")
