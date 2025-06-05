@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,8 +36,8 @@ public interface TechnologyController {
     ResponseEntity<TechnologyOutputForUpdateDTO> getTechnologyForUpdate(@PathVariable UUID id);
 
     @PreAuthorize("hasAnyRole('MODERATOR')")
-    @PatchMapping("/{id}")
-    ResponseEntity<TechnologyOutputDTO> updateTechnology(@PathVariable UUID id, @RequestBody TechnologyUpdateDTO technologyUpdateDTO);
+    @PatchMapping()
+    ResponseEntity<TechnologyOutputDTO> updateTechnology(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch, @RequestBody TechnologyUpdateDTO technologyUpdateDTO);
 
 
     //MOOP-17

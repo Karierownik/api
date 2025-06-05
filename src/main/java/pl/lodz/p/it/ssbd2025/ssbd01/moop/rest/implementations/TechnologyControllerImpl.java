@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.TechnologyController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
@@ -51,12 +52,21 @@ public class TechnologyControllerImpl implements TechnologyController {
 
     @Override
     public ResponseEntity<TechnologyOutputForUpdateDTO> getTechnologyForUpdate(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        Technology technology = technologyService.getTechnologyById(id);
+        TechnologyOutputForUpdateDTO technologyOutputForUpdateDTO = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technology);
+        return ResponseEntity.ok().eTag(technologyOutputForUpdateDTO.obtainEtag()).body(technologyOutputForUpdateDTO);
     }
 
     @Override
-    public ResponseEntity<TechnologyOutputDTO> updateTechnology(UUID id, TechnologyUpdateDTO technologyUpdateDTO) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<TechnologyOutputDTO> updateTechnology(String ifMatch, TechnologyUpdateDTO technologyUpdateDTO) {
+        String etag = technologyUpdateDTO.obtainEtag();
+
+        if (!etag.equals(ifMatch.replace("\"", ""))) {
+            throw new PreconditionFailedException();
+        }
+        Technology technology = technologyService.updateTechnology(technologyUpdateDTO.id(), TechnologyMapper.INSTANCE.toTechnology(technologyUpdateDTO));
+
+        return ResponseEntity.ok(TechnologyMapper.INSTANCE.toTechnologyOutputDTO(technology));
     }
 
     @Override
