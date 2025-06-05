@@ -84,7 +84,7 @@ class TechnologyCreateTest extends TechnologyIntegrationTestBase {
                 .body(technologyCreateDTO)
                 .post(BASE_URI)
                 .then()
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
 
         assertTrue(moopTestService.findTechnologyByName(technologyName).isEmpty());
     }
