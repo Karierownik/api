@@ -23,6 +23,7 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
 
     @Query(value = """
         SELECT j FROM JobOffer j
+        LEFT JOIN FETCH j.technologies
          WHERE j.state = 'PUBLISHED' AND (:title is null or LOWER(j.title) LIKE LOWER(CONCAT('%', CAST(:title as string ), '%')))
         """)
     List<JobOffer> findAllPublishedByTitle(String title);
