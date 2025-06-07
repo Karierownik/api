@@ -28,4 +28,6 @@ public interface TechnologyRepository extends Repository<Technology, UUID> {
     void delete(Technology technology);
 
     void deleteAllInBatch();
+
+    void deleteById(UUID id);
 }

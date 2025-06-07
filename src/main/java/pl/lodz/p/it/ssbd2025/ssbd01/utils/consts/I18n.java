@@ -83,5 +83,6 @@ public class I18n {
 
     /* moop job offer*/
     public static final String JOB_OFFER_WITH_SPECIALISATION_EXISTS_EXCEPTION = "job.offer.with.specialisation.exists.exception";
+    public static final String JOB_OFFER_WITH_TECHNOLOGY_EXISTS_EXCEPTION = "job.offer.with.technology.exists.exception";
 
 }

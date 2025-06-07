@@ -10,8 +10,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.TechnologyNameEmptyException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOffersWithTechnologyExists;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyNameAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
@@ -25,6 +27,7 @@ import java.util.UUID;
 public class TechnologyServiceImpl implements TechnologyService {
     private final TechnologyRepository technologyRepository;
     private final StorageService storageService;
+    private final JobOfferRepository jobOfferRepository;
 
     @Override
     public List<Technology> getTechnologies(String filter) {
@@ -74,8 +77,12 @@ public class TechnologyServiceImpl implements TechnologyService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     public void deleteTechnology(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        if (jobOfferRepository.countJobOffersByTechnologies_Id(id) > 0) {
+            throw new JobOffersWithTechnologyExists();
+        }
+        technologyRepository.deleteById(id);
     }
 
     @Override
