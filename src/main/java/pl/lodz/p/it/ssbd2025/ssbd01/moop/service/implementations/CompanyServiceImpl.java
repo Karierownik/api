@@ -6,12 +6,15 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.CompanyAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.CompanyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.CompanyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.CompanyService;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
 import java.util.List;
@@ -23,6 +26,7 @@ import java.util.UUID;
 @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
 public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
+    private final StorageService storageService;
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
@@ -71,4 +75,40 @@ public class CompanyServiceImpl implements CompanyService {
         }
         return companyRepository.findByNameContainingIgnoreCase(filter);
     }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    public Company uploadImage(UUID id, MultipartFile file) {
+        Company company = companyRepository.findById(id).orElseThrow(CompanyNotFoundException::new);
+        if (file == null || file.isEmpty()) {
+            throw new NoFileSelectedException();
+        }
+        if (company.getImageUrl() != null) {
+            storageService.removeFile(company.getImageUrl());
+        }
+        company.setImageUrl(
+                storageService.uploadCompanyImage(file)
+        );
+        companyRepository.saveAndFlush(company);
+        return company;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    public void removeImage(UUID id) {
+        Company company = companyRepository.findById(id).orElseThrow(CompanyNotFoundException::new);
+        if (company.getImageUrl() != null) {
+            storageService.removeFile(company.getImageUrl());
+            company.setImageUrl(null);
+            companyRepository.saveAndFlush(company);
+        }
+    }
+
+
+
+
+
 }
+
+
+

@@ -7,6 +7,6 @@ public record CompanyOutputDTO(
         UUID id,
         String name,
         String email,
-        String imgUrl
+        String imageUrl
 ) {
 }

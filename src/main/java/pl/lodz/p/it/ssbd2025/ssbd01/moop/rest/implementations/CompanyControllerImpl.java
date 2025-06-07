@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
@@ -64,5 +65,18 @@ public class CompanyControllerImpl implements CompanyController {
                 CompanyMapper.INSTANCE.toCompany(companyUpdateDTO)
         );
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<CompanyOutputDTO> uploadCompanyImage(UUID id, MultipartFile file) {
+        Company company = companyService.uploadImage(id, file);
+        return ResponseEntity.ok()
+                .body(CompanyMapper.INSTANCE.toCompanyOutputDTO(company));
+    }
+
+    @Override
+    public ResponseEntity<Void> removeCompanyImage(UUID id) {
+        companyService.removeImage(id);
+        return ResponseEntity.noContent().build();
     }
 }
