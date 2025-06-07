@@ -37,4 +37,6 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
     <S extends JobOffer> List<S> saveAllAndFlush(Iterable<S> entities);
 
     void deleteAllInBatch();
+
+    int countJobOffersBySpecialisation_Id(UUID id);
 }

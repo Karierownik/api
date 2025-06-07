@@ -8,9 +8,11 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.SpecialisationEmptyDescriptionException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.SpecialisationEmptyNameException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOffersWithSpecialisationExists;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.SpecialisationAlreadyExistException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.DomainNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.DomainRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.SpecialisationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.SpecialisationService;
 
@@ -24,6 +26,7 @@ public class SpecialisationServiceImpl implements SpecialisationService {
 
     private final SpecialisationRepository specialisationRepository;
     private final DomainRepository domainRepository;
+    private final JobOfferRepository jobOfferRepository;
 
     @Override
     public List<Specialisation> getSpecialisations(String filter) {
@@ -63,8 +66,12 @@ public class SpecialisationServiceImpl implements SpecialisationService {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public void deleteSpecialisation(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        if (jobOfferRepository.countJobOffersBySpecialisation_Id(id) > 0) {
+            throw new JobOffersWithSpecialisationExists();
+        }
+        specialisationRepository.deleteById(id);
     }
 }

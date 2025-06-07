@@ -63,6 +63,7 @@ public class SpecialisationControllerImpl implements SpecialisationController {
 
     @Override
     public ResponseEntity<Void> deleteSpecialisation(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        specialisationService.deleteSpecialisation(id);
+        return ResponseEntity.ok().build();
     }
 }

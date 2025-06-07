@@ -138,4 +138,7 @@ public class MOOPTestServiceImpl {
         return technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
     }
 
+    public List<Specialisation> findAllSpecialisations() {
+        return specialisationRepository.findAll();
+    }
 }
