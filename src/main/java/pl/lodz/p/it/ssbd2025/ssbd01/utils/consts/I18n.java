@@ -80,4 +80,7 @@ public class I18n {
     /* moop location */
     public static final String LOCATION_NOT_FOUND_EXCEPTION = "location.not.found.exception";
 
+    /* moop job offer*/
+    public static final String JOB_OFFER_WITH_SPECIALISATION_EXISTS_EXCEPTION = "job.offer.with.specialisation.exists.exception";
+
 }

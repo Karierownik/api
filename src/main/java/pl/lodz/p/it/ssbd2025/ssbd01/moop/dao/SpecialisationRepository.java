@@ -26,4 +26,6 @@ public interface SpecialisationRepository extends Repository<Specialisation, UUI
     void deleteAllInBatch();
 
     List<Specialisation> findByNameContainingIgnoreCase(String filter);
+
+    void deleteById(UUID id);
 }

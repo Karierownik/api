@@ -3,11 +3,12 @@ package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.specialisation;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Domain;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.integration.IntegrationTestBase;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -16,6 +17,8 @@ public class SpecialisationIntegrationTestBase extends IntegrationTestBase {
 
     protected List<Domain> domainList = new ArrayList<>();
     protected List<Specialisation> specialisationList = new ArrayList<>();
+    protected List<Technology> technologyList = new ArrayList<>();
+    protected List<Company> companyList = new ArrayList<>();
 
     @Override
     @BeforeEach
@@ -24,6 +27,28 @@ public class SpecialisationIntegrationTestBase extends IntegrationTestBase {
         BASE_URI += "/specialisations";
         createInitialDomains();
         createInitialSpecialisations();
+        createInitialTechnologies();
+        createInitialCompanies();
+        createInitialJobOffers();
+    }
+
+    void createInitialCompanies() {
+        List<Company> companies = List.of(
+                new Company("Godhead Heavy Industries", null, "handler@godhead.eu"),
+                new Company("Karl & Heinrich", null, "handler@godhead.eu"),
+                new Company("Cruelty Squad", null, "handler@godhead.eu")
+        );
+        companyList = moopTestService.saveAllCompanies(companies);
+    }
+
+    void createInitialTechnologies() {
+        List<Technology> technologies = List.of(
+                new Technology("Nie podoba", "Mi sie", 0, null),
+                new Technology("W jaki sposob", "inicjalizujemy", 1, null),
+                new Technology("Dane", "data processing engine", 3, null),
+                new Technology("MongoDB", "NoSql Document Database", 0, null)
+        );
+        technologyList = moopTestService.saveAllTechnologies(technologies);
     }
 
     void createInitialSpecialisations() {
@@ -42,5 +67,12 @@ public class SpecialisationIntegrationTestBase extends IntegrationTestBase {
                 new Domain("DomainThree", "Description for Domain3")
         );
         domainList = moopTestService.saveAllDomains(domains);
+    }
+
+    void createInitialJobOffers() {
+        List<JobOffer> jobOffers = List.of(
+                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getLast(), companyList.getFirst(), new HashSet<>(technologyList))
+        );
+        moopTestService.saveAllJobOffers(jobOffers);
     }
 }
