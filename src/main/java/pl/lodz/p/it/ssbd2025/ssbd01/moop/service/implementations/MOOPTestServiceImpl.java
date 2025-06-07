@@ -42,6 +42,10 @@ public class MOOPTestServiceImpl {
         return technologyRepository.findByName(name);
     }
 
+    public Optional<Company> findCompanyByName(String name) {
+        return companyRepository.findByName(name);
+    }
+
     public List<Location> findAllLocations() {
         return moopLocationRepository.findAll();
     }
@@ -133,4 +137,5 @@ public class MOOPTestServiceImpl {
     public Technology findTechnologyById(UUID id) {
         return technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
     }
+
 }

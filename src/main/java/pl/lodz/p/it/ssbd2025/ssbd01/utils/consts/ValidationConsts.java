@@ -69,6 +69,9 @@ public class ValidationConsts {
     public static final int COMPANY_NAME_MIN_LENGTH = 2;
     public static final int COMPANY_NAME_MAX_LENGTH = 80;
     public static final int COMPANY_IMGURL_MAX_LENGTH = 128;
+    public static final String COMPANY_EMAIL_BLANK = "company.email.blank";
+    public static final String COMPANY_EMAIL_INVALID_FORMAT = "company.email.invalid.format";
+    public static final String COMPANY_NAME_BLANK = "company.name.blank";
 
     /* specialisation */
 
