@@ -3,6 +3,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.technology;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyUpdateDTO;
@@ -17,7 +19,7 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
     void shouldUpdateTechnology() {
         TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
 
-        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowyOpis", technology.version());
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowy prawidłowy opis", technology.version());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -35,7 +37,7 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
     void shouldNotUpdateTechnology_Forbidden() {
         TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
 
-        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowyOpis", technology.version());
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowy prawidłowy opis", technology.version());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -60,7 +62,7 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
     void shouldNotUpdateTechnology_Unauthorized() {
         TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
 
-        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowyOpis", technology.version());
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowy prawidłowy opis", technology.version());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -75,7 +77,7 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
     void shouldNotUpdateTechnology_WithoutIfMatch() {
         TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
 
-        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowyOpis", technology.version());
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowy prawidłowy opis", technology.version());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -90,7 +92,7 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
     void shouldNotUpdateTechnology_PreconditionFailed() {
         TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
 
-        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowyOpis", technology.version());
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), "nowaNazwa", "nowy prawidłowy opis", technology.version());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -106,7 +108,7 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
     void shouldNotUpdateTechnology_NameAlreadyExists() {
         TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
 
-        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), technologyList.getLast().getName(), "nowyOpis", technology.version());
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), technologyList.getLast().getName(), "nowy prawidłowy opis", technology.version());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -125,7 +127,7 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
         Technology technology = technologyList.getFirst();
         TechnologyOutputForUpdateDTO technologyDTO = new TechnologyOutputForUpdateDTO(technology.getId(), technology.getName(), technology.getDescription(), technology.getVersion() - 1);
 
-        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.getId(), "nowaNazwa", "nowyOpis", technologyDTO.version());
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.getId(), "nowaNazwa", "nowy prawidłowy opis", technologyDTO.version());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -137,5 +139,31 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value());
 
         assertEquals(technology.getName(), moopTestService.findTechnologyById(technology.getId()).getName());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "'', description",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, description",
+            "name, 'aaaaaaa'",
+            "test-test, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "'',''",
+            "'     ','description'",
+            "name, '                         '"
+    })
+    void shouldNotUpdateTechnology_ValidationFailed(String name, String description) {
+        TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
+
+        TechnologyUpdateDTO technologyUpdateDTO = new TechnologyUpdateDTO(technology.id(), name, description, technology.version());
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .header("If-Match", technology.obtainEtag())
+                .body(technologyUpdateDTO)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
     }
 }

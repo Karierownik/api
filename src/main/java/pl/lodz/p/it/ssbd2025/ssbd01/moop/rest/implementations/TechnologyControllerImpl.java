@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
@@ -58,7 +59,7 @@ public class TechnologyControllerImpl implements TechnologyController {
     }
 
     @Override
-    public ResponseEntity<TechnologyOutputDTO> updateTechnology(String ifMatch, TechnologyUpdateDTO technologyUpdateDTO) {
+    public ResponseEntity<TechnologyOutputDTO> updateTechnology(String ifMatch, @Valid TechnologyUpdateDTO technologyUpdateDTO) {
         String etag = technologyUpdateDTO.obtainEtag();
 
         if (!etag.equals(ifMatch.replace("\"", ""))) {
