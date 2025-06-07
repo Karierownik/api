@@ -75,7 +75,9 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_LOCATION_ID = "location_id";
     public static final String JOB_OFFER_LOCATION_ID_FK = "location_id_fk";
 
-    public static final String JOB_OFFER_COMPANY_EMAIL = "company_email";
+    public static final String JOB_OFFER_COMPANY_ID = "company_id";
+    public static final String JOB_OFFER_COMPANY_ID_FK = "company_id_fk";
+
 
     public static final String JOB_OFFER_TECHNOLOGY_TABLE = "job_offer_technology";
     public static final String JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID = "technology_id";
@@ -138,6 +140,12 @@ public class DatabaseConsts {
     public static final String DOMAIN_NAME = "name";
     public static final String DOMAIN_DESCRIPTION = "description";
 
+
+    /* company */
+    public static final String COMPANY_TABLE = "company";
+    public static final String COMPANY_NAME = "name";
+    public static final String COMPANY_IMGURL = "img_url";
+    public static final String COMPANY_EMAIL = "email";
 
     /* employment type*/
 

@@ -21,6 +21,8 @@ public class DatabaseIndexConsts {
     public static final String TOKEN_MODIFIED_BY_INDEX = "token_modified_by_index";
     public static final String DOMAIN_CREATED_BY_INDEX = "domain_created_by_index";
     public static final String DOMAIN_MODIFIED_BY_INDEX = "domain_modified_by_index";
+    public static final String COMPANY_CREATED_BY_INDEX = "company_created_by_index";
+    public static final String COMPANY_MODIFIED_BY_INDEX = "company_modified_by_index";
     public static final String JOB_APPLICATION_ACCOUNT_ID_INDEX = "job_application_account_id_index";
     public static final String JOB_APPLICATION_JOB_OFFER_ID_INDEX = "job_application_job_offer_id_index";
     public static final String JOB_APPLICATION_CREATED_BY_INDEX = "job_application_created_by_index";

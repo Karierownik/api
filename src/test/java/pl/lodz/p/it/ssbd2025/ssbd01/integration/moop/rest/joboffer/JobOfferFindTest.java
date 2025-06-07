@@ -28,7 +28,6 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
         assertThat(foundJobOfferDTO).isNotNull();
         assertEquals(foundJobOfferDTO.id(), jobOffer.getId());
         assertEquals(foundJobOfferDTO.title(), jobOffer.getTitle());
-        assertEquals(foundJobOfferDTO.companyName(), jobOffer.getCompanyName());
         assertEquals(foundJobOfferDTO.content(), jobOffer.getContent());
         assertEquals(foundJobOfferDTO.locationName(), jobOffer.getLocation().getName());
         assertEquals(foundJobOfferDTO.workMode(), jobOffer.getWorkMode().name());
