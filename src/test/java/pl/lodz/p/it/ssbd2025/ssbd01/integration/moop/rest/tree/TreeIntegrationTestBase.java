@@ -18,16 +18,27 @@ public abstract class TreeIntegrationTestBase extends IntegrationTestBase {
     protected List<Domain> domainList = new ArrayList<>();
     protected List<Specialisation> specialisationList = new ArrayList<>();
     protected List<JobOffer> jobOfferList = new ArrayList<>();
+    protected List<Company> companyList = new ArrayList<>();
 
     @Override
     @BeforeEach
     public void setup() {
         super.setup();
         BASE_URI = "/api/tree";
+        createInitialCompanies();
         createInitialDomains();
         createInitialSpecialisations();
         createInitialTechnologies();
         createInitialJobOffers();
+    }
+
+    void createInitialCompanies() {
+        List<Company> companies = List.of(
+                new Company("Godhead Heavy Industries", null, "handler@godhead.eu"),
+                new Company("Karl & Heinrich", null, "handler@godhead.eu"),
+                new Company("Cruelty Squad", null, "handler@godhead.eu")
+        );
+        companyList = moopTestService.saveAllCompanies(companies);
     }
 
     void createInitialDomains() {
@@ -60,9 +71,9 @@ public abstract class TreeIntegrationTestBase extends IntegrationTestBase {
 
     void createInitialJobOffers() {
         List<JobOffer> jobOffers = List.of(
-                new JobOffer("title", "companyName", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", "company@gmail.com", JobOfferState.PENDING, specialisationList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
-                new JobOffer("title", "companyName", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", "company@gmail.com", JobOfferState.PUBLISHED, specialisationList.get(1), technologyList.stream().collect(Collectors.toSet())),
-                new JobOffer("title", "companyName", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", "company@gmail.com", JobOfferState.ARCHIVED, specialisationList.get(1), technologyList.stream().collect(Collectors.toSet()))
+                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
+                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.get(1), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
+                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.get(1), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()))
         );
 
         jobOfferList = moopTestService.saveAllJobOffers(jobOffers);

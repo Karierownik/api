@@ -28,6 +28,7 @@ public class MOOPTestServiceImpl {
     private final SpecialisationRepository specialisationRepository;
     private final JobOfferRepository jobOfferRepository;
     private final DomainRepository domainRepository;
+    private final CompanyRepository companyRepository;
 
     public Profile findByAccountLogin(String login) {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
@@ -50,6 +51,7 @@ public class MOOPTestServiceImpl {
     }
 
     public void deleteAllInBatch() {
+        companyRepository.deleteAllInBatch();
         moopLocationRepository.deleteAllInBatch();
         technologyRepository.deleteAllInBatch();
         profileRepository.deleteAllInBatch();
@@ -61,6 +63,10 @@ public class MOOPTestServiceImpl {
 
     public void deleteTechnologyInBatch() {
         technologyRepository.deleteAllInBatch();
+    }
+
+    public void deleteCompanyInBatch() {
+        companyRepository.deleteAllInBatch();
     }
 
     public void deleteProfileInBatch() {
@@ -76,12 +82,20 @@ public class MOOPTestServiceImpl {
         return technologyRepository.saveAndFlush(technology);
     }
 
+    public Company saveAndFlush(Company company) {
+        return companyRepository.saveAndFlush(company);
+    }
+
     public List<Technology> saveAllTechnologies(List<Technology> technologies) {
         return technologyRepository.saveAllAndFlush(technologies);
     }
 
     public List<Location> saveAllLocations(List<Location> locations) {
         return moopLocationRepository.saveAllAndFlush(locations);
+    }
+
+    public List<Company> saveAllCompanies(List<Company> companies) {
+        return companyRepository.saveAllAndFlush(companies);
     }
 
     public List<Domain> saveAllDomains(List<Domain> domains) {

@@ -1,7 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -34,9 +33,6 @@ public class JobOffer extends AbstractEntity {
     @Column(name = DatabaseConsts.JOB_OFFER_JOB_TITLE, nullable = false, length = ValidationConsts.JOB_OFFER_TITLE_MAX_LENGTH)
     private String title;
 
-    @Column(name = DatabaseConsts.JOB_OFFER_COMPANY_NAME, length = ValidationConsts.JOB_OFFER_COMPANY_NAME_MAX_LENGTH)
-    private String companyName;
-
     @NotNull
     @Column(name = DatabaseConsts.JOB_OFFER_CONTENT, nullable = false)
     private String content;
@@ -63,10 +59,6 @@ public class JobOffer extends AbstractEntity {
     @Column(name = DatabaseConsts.JOB_OFFER_EXPERTISE_AREA, length = ValidationConsts.JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH)
     private String expertiseArea;
 
-    @Email
-    @Column(name = DatabaseConsts.JOB_OFFER_COMPANY_EMAIL, length = ValidationConsts.EMAIL_MAX_LENGTH)
-    private String companyEmail;
-
     @Column(name = DatabaseConsts.JOB_OFFER_STATE, nullable = false, length = ValidationConsts.JOB_OFFER_STATE_MAX_LENGTH)
     @Enumerated(value = EnumType.STRING)
     private JobOfferState state;
@@ -76,6 +68,12 @@ public class JobOffer extends AbstractEntity {
             referencedColumnName = DatabaseConsts.ID,
             foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID_FK))
     private Specialisation specialisation;
+
+    @ManyToOne
+    @JoinColumn(name = DatabaseConsts.JOB_OFFER_COMPANY_ID, nullable = false,
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_COMPANY_ID_FK))
+    private Company company;
 
     @ManyToMany
     @JoinTable(

@@ -64,6 +64,12 @@ public class ValidationConsts {
     public static final String DOMAIN_NAME_TOO_SHORT = "domain.name.too.short";
     public static final String DOMAIN_NAME_TOO_LONG = "domain.name.too.long";
 
+
+    /* company */
+    public static final int COMPANY_NAME_MIN_LENGTH = 2;
+    public static final int COMPANY_NAME_MAX_LENGTH = 80;
+    public static final int COMPANY_IMGURL_MAX_LENGTH = 128;
+
     /* specialisation */
 
     public static final int SPECIALISATION_NAME_MIN_LENGTH = 2;
