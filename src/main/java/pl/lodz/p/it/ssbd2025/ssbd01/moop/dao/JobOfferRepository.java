@@ -39,4 +39,6 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
     void deleteAllInBatch();
 
     int countJobOffersBySpecialisation_Id(UUID id);
+
+    int countJobOffersByTechnologies_Id(UUID id);
 }

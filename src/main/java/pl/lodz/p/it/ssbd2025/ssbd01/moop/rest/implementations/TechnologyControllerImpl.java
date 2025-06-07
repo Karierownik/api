@@ -72,7 +72,8 @@ public class TechnologyControllerImpl implements TechnologyController {
 
     @Override
     public ResponseEntity<Void> deleteTechnology(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        technologyService.deleteTechnology(id);
+        return ResponseEntity.ok().build();
     }
 
     @Override
