@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
@@ -17,6 +18,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.CompanyMapper;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -40,6 +42,15 @@ public class CompanyControllerImpl implements CompanyController {
     public ResponseEntity<CompanySignedOutputDTO> findSignedCompany(UUID id) {
         CompanySignedOutputDTO companySignedOutputDTO = CompanyMapper.INSTANCE.toCompanySignedOutputDTO(companyService.findById(id));
         return ResponseEntity.ok().eTag(companySignedOutputDTO.obtainEtag()).body(companySignedOutputDTO);
+    }
+
+    @Override
+    public ResponseEntity<List<CompanyOutputDTO>> findAll(String filter) {
+        return ResponseEntity.ok(
+                companyService.findCompanies(filter)
+                        .stream()
+                        .map(CompanyMapper.INSTANCE::toCompanyOutputDTO).toList()
+        );
     }
 
     @Override

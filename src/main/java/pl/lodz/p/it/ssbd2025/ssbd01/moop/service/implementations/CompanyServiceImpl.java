@@ -14,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.CompanyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.CompanyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -61,5 +62,13 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Company findById(UUID id) {
         return companyRepository.findById(id).orElseThrow(CompanyNotFoundException::new);
+    }
+
+    @Override
+    public List<Company> findCompanies(String filter) {
+        if (filter == null || filter.isEmpty()) {
+            return companyRepository.findAll();
+        }
+        return companyRepository.findByNameContainingIgnoreCase(filter);
     }
 }

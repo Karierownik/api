@@ -80,6 +80,7 @@ public class SecurityConfig {
                                         "/api/job-offers/published",
                                         "/api/domains",
                                         "/api/specialisations",
+                                        "/api/companies",
                                         "/api/technologies",
                                         "/api/tree"
                                 ).permitAll()

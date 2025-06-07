@@ -14,6 +14,8 @@ public interface CompanyRepository extends Repository<Company, UUID> {
 
     Optional<Company> findByNameIgnoreCase(String name);
 
+    List<Company> findByNameContainingIgnoreCase(String name);
+
     Optional<Company> findByName(String name);
 
     Optional<Company> findById(UUID id);
