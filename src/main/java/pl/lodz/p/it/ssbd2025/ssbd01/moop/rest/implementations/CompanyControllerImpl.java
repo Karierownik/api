@@ -7,13 +7,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.CompanyController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.CompanyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.CompanyMapper;
 
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -30,5 +34,24 @@ public class CompanyControllerImpl implements CompanyController {
         );
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(COMPANY_CREATE_URL.formatted(rootUrl, company.getId()))).build();
+    }
+
+    @Override
+    public ResponseEntity<CompanySignedOutputDTO> findSignedCompany(UUID id) {
+        CompanySignedOutputDTO companySignedOutputDTO = CompanyMapper.INSTANCE.toCompanySignedOutputDTO(companyService.findById(id));
+        return ResponseEntity.ok().eTag(companySignedOutputDTO.obtainEtag()).body(companySignedOutputDTO);
+    }
+
+    @Override
+    public ResponseEntity<Void> updateCompany(UUID id, String ifMatch, CompanyUpdateDTO companyUpdateDTO) {
+        if (!companyUpdateDTO.obtainEtag().equals(ifMatch.replace("\"", ""))) {
+            throw new PreconditionFailedException();
+        }
+
+        companyService.updateCompany(
+                id,
+                CompanyMapper.INSTANCE.toCompany(companyUpdateDTO)
+        );
+        return ResponseEntity.ok().build();
     }
 }

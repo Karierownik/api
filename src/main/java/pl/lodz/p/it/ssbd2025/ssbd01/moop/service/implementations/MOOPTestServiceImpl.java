@@ -46,6 +46,10 @@ public class MOOPTestServiceImpl {
         return companyRepository.findByName(name);
     }
 
+    public Optional<Company> findCompanyById(UUID id) {
+        return companyRepository.findById(id);
+    }
+
     public List<Location> findAllLocations() {
         return moopLocationRepository.findAll();
     }
