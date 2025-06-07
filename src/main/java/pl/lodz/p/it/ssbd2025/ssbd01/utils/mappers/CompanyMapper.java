@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
@@ -14,6 +15,8 @@ public interface CompanyMapper {
     Company toCompany(CompanyCreateDTO companyCreateDTO);
 
     Company toCompany(CompanyUpdateDTO companyUpdateDTO);
+
+    CompanyOutputDTO toCompanyOutputDTO(Company company);
 
     CompanySignedOutputDTO toCompanySignedOutputDTO(Company company);
 
