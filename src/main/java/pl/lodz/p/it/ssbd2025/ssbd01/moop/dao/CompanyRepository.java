@@ -22,7 +22,7 @@ public interface CompanyRepository extends Repository<Company, UUID> {
 
     void deleteAllInBatch();
 
-    Company saveAndFlush(Company entity);
+    Company saveAndFlush(Company company);
 
     List<Company> findAll();
 }

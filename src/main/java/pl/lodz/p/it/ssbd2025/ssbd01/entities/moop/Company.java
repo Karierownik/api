@@ -15,17 +15,18 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
+@Getter
+@Setter
 @Table(name = DatabaseConsts.COMPANY_TABLE,
         indexes = {
                 @Index(name = DatabaseIndexConsts.COMPANY_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
                 @Index(name = DatabaseIndexConsts.COMPANY_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
         })
-@Getter
-@Setter
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
 public class Company extends AbstractEntity {
+
     @Column(name = DatabaseConsts.COMPANY_NAME, unique = true, nullable = false, length = ValidationConsts.COMPANY_NAME_MAX_LENGTH)
     private String name;
 
