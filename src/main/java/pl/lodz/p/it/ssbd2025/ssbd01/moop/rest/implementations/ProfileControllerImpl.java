@@ -33,7 +33,7 @@ public class ProfileControllerImpl implements ProfileController {
                     ProfileMapper.INSTANCE.toProfile(profileCreateDTO),
                     locations,
                     technologies);
-    String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+        String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(PROFILE_CREATE_URL.formatted(rootUrl,createdProfile.getId()))).build();
     }
 

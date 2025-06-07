@@ -69,6 +69,8 @@ public class I18n {
     /* moop domain */
     public static final String DOMAIN_NOT_FOUND_EXCEPTION = "domain.not.found.exception";
 
+    public static final String COMPANY_ALREADY_EXISTS_EXCEPTION = "company.already.exists.exception";
+
     /* moop specialisation */
     public static final String SPECIALISATION_ALREADY_EXISTS_EXCEPTION = "specialisation.already.exists.exception";
     public static final String SPECIALISATION_EMPTY_NAME_EXCEPTION = "specialisation.empty.name.exception";
