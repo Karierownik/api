@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
@@ -38,4 +39,11 @@ public interface CompanyController {
             @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
             @Valid @RequestBody CompanyUpdateDTO companyUpdateDTO);
 
+    @PreAuthorize("hasAnyRole('MODERATOR')")
+    @PostMapping(value = "/{id}/upload")
+    ResponseEntity<CompanyOutputDTO> uploadCompanyImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file);
+
+    @PreAuthorize("hasAnyRole('MODERATOR')")
+    @DeleteMapping(value = "/{id}/image")
+    ResponseEntity<Void> removeCompanyImage(@PathVariable UUID id);
 }

@@ -10,6 +10,6 @@ public record CompanySignedOutputDTO(
         @Etaggable Long version,
         String name,
         String email,
-        String imgUrl
+        String imageUrl
 ) implements EtagSignature {
 }
