@@ -1,25 +1,21 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferUpdateDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.List;
 import java.util.UUID;
 
 import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
 
-@RestController
+
 @RequestMapping(APPLICATION_CONTEXT + "/job-offers")
-@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager")
-@MethodCallLogged
 public interface JobOfferController {
 
     //MOOP-4
@@ -44,8 +40,8 @@ public interface JobOfferController {
 
     //MOOP-10
     @PreAuthorize("hasAnyRole('MODERATOR')")
-    @PostMapping
-    ResponseEntity<JobOfferOutputDTO> createJobOffer(@RequestBody JobOfferCreateDTO jobOfferCreateDTO);
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> createJobOffer(@RequestBody JobOfferCreateDTO jobOfferCreateDTO);
 
     //MOOP-11
     @PreAuthorize("hasAnyRole('MODERATOR')")

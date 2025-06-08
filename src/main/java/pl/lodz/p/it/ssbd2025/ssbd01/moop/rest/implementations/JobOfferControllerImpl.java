@@ -1,10 +1,11 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
@@ -12,16 +13,20 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@AllArgsConstructor
-@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager", readOnly = true)
+@RequiredArgsConstructor
+@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public class JobOfferControllerImpl implements JobOfferController {
 
+    private static final String JOB_OFFER_CREATE_URL = "%s/api/job-offers/%s";
     private final JobOfferService jobOfferService;
 
     @Override
@@ -52,8 +57,15 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<JobOfferOutputDTO> createJobOffer(JobOfferCreateDTO jobOfferCreateDTO) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<Void> createJobOffer(JobOfferCreateDTO jobOfferCreateDTO) {
+        JobOffer jobOffer = JobOfferMapper.INSTANCE.toJobOffer(jobOfferCreateDTO);
+        JobOffer createdJobOffer = jobOfferService.createJobOffer(jobOffer,
+                jobOfferCreateDTO.technologyIds(),
+                jobOfferCreateDTO.specializationId(),
+                jobOfferCreateDTO.locationId(),
+                jobOfferCreateDTO.companyId());
+        String rootURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+        return ResponseEntity.created(URI.create(JOB_OFFER_CREATE_URL.formatted(rootURL, createdJobOffer.getId()))).build();
     }
 
     @Override

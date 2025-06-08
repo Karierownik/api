@@ -6,6 +6,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -28,7 +29,7 @@ public interface JobOfferService {
     JobOffer findJobOfferById(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    JobOffer createJobOffer(JobOffer jobOffer);
+    JobOffer createJobOffer(JobOffer jobOffer, Set<UUID> technologyIds, UUID specialisationId, UUID locationId, UUID companyId);
 
     @PreAuthorize("hasRole('MODERATOR')")
     JobOffer updateJobOffer(JobOffer jobOffer);

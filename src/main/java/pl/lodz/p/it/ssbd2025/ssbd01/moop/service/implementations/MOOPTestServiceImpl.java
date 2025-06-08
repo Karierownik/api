@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobOfferNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.SpecialisationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
@@ -29,6 +30,7 @@ public class MOOPTestServiceImpl {
     private final JobOfferRepository jobOfferRepository;
     private final DomainRepository domainRepository;
     private final CompanyRepository companyRepository;
+    private final JobOfferHashRepository jobOfferHashRepository;
 
     public Profile findByAccountLogin(String login) {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
@@ -58,6 +60,15 @@ public class MOOPTestServiceImpl {
         return specialisationRepository.findByNameIgnoreCase(name).orElseThrow(SpecialisationNotFoundException::new);
     }
 
+    public JobOffer findJobOfferByTitle(String title) {
+        return jobOfferRepository.findByTitleWithTechnologies(title)
+                .orElseThrow(JobOfferNotFoundException::new);
+    }
+
+    public boolean existsJobOfferHashByContent(String content) {
+        return jobOfferHashRepository.existsJobOfferHashByContent(content);
+    }
+
     public void deleteAllInBatch() {
         companyRepository.deleteAllInBatch();
         moopLocationRepository.deleteAllInBatch();
@@ -81,6 +92,9 @@ public class MOOPTestServiceImpl {
         profileRepository.deleteAllInBatch();
     }
 
+    public void deleteJobOfferHashInBatch() {
+        jobOfferHashRepository.deleteAllInBatch();
+    }
 
     public Profile saveAndFlush(Profile profile) {
         return profileRepository.saveAndFlush(profile);

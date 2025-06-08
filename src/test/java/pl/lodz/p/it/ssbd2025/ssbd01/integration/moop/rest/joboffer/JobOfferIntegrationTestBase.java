@@ -20,6 +20,7 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
     protected List<Specialisation> specialisationList = new ArrayList<>();
     protected List<JobOffer> jobOfferList = new ArrayList<>();
     protected List<Company> companyList = new ArrayList<>();
+    protected List<Location> locationList = new ArrayList<>();
 
     @Override
     @BeforeEach
@@ -27,6 +28,7 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
         super.setup();
         BASE_URI = "/api/job-offers";
         createInitialCompanies();
+        createInitialLocations();
         createInitialTechnologies();
         createInitialDomains();
         createInitialSpecialisations();
@@ -41,6 +43,15 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
                 new Company("Cruelty Squad", null, "handler@godhead.eu")
         );
         companyList = moopTestService.saveAllCompanies(companies);
+    }
+
+    void createInitialLocations() {
+        List<Location> locations = List.of(
+                new Location("Krakow"),
+                new Location("Warszawa"),
+                new Location("Wroclaw")
+        );
+        locationList = moopTestService.saveAllLocations(locations);
     }
 
     void createInitialTechnologies() {

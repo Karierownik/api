@@ -59,7 +59,6 @@ public class I18n {
     public static final String TECHNOLOGY_NAME_ALREADY_EXISTS_EXCEPTION = "technology.name.already.exists.exception";
     public static final String TECHNOLOGY_NAME_EMPTY_EXCEPTION = "technology.name.empty.exception";
     public static final String TECHNOLOGY_NOT_FOUND_EXCEPTION = "technology.not.found.exception";
-    public static final String COMPANY_NOT_FOUND_EXCEPTION = "company.not.found.exception";
 
     public static final String BAD_FILETYPE = "bad.filetype";
     public static final String NO_FILE_SELECTED_EXCEPTION = "no.file.selected.exception";
@@ -84,5 +83,9 @@ public class I18n {
     /* moop job offer*/
     public static final String JOB_OFFER_WITH_SPECIALISATION_EXISTS_EXCEPTION = "job.offer.with.specialisation.exists.exception";
     public static final String JOB_OFFER_WITH_TECHNOLOGY_EXISTS_EXCEPTION = "job.offer.with.technology.exists.exception";
+    public static final String DUPLICATED_JOB_OFFER_EXCEPTION = "duplicated.job.offer.exception";
+
+    /* moop company */
+    public static final String COMPANY_NOT_FOUND_EXCEPTION = "company.not.found.exception";
 
 }

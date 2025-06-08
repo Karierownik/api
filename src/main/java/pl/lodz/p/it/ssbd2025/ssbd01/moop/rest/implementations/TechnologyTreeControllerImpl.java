@@ -15,7 +15,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager")
+@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager", readOnly = true)
 @MethodCallLogged
 public class TechnologyTreeControllerImpl implements TechnologyTreeController {
     private final TechnologyTreeService technologyTreeService;

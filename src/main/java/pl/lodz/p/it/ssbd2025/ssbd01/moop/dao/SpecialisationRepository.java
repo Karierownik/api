@@ -13,6 +13,8 @@ import java.util.UUID;
 public interface SpecialisationRepository extends Repository<Specialisation, UUID> {
     Optional<Specialisation> findByName(String name);
 
+    Optional<Specialisation> findById(UUID specialisationId);
+
     Specialisation saveAndFlush(Specialisation specialisation);
 
     Optional<Specialisation> findByNameIgnoreCase(String name);

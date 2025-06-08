@@ -4,14 +4,17 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOfferState;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.DuplicatedJobOfferException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferHaveAlreadyBeenPublishedException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobOfferNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -20,6 +23,11 @@ import java.util.UUID;
 public class JobOfferServiceImpl implements JobOfferService {
 
     private final JobOfferRepository jobOfferRepository;
+    private final TechnologyRepository technologyRepository;
+    private final SpecialisationRepository specialisationRepository;
+    private final MOOPLocationRepository moopLocationRepository;
+    private final CompanyRepository companyRepository;
+    private final JobOfferHashRepository jobOfferHashRepository;
 
     @Override
     public void applyForJobOffer(String login, UUID jobOfferId) {
@@ -48,8 +56,33 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Override
-    public JobOffer createJobOffer(JobOffer jobOffer) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public JobOffer createJobOffer(JobOffer jobOffer, Set<UUID> technologyIds, UUID specialisationId, UUID locationId, UUID companyId) {
+
+        String hashContent = JobOfferHashGenerator.generateHash(jobOffer.getTitle(), jobOffer.getContent());
+        if (jobOfferHashRepository.existsJobOfferHashByContent(hashContent)) {
+            throw new DuplicatedJobOfferException();
+        }
+        JobOfferHash jobOfferHash = new JobOfferHash();
+        jobOfferHash.setContent(hashContent);
+        jobOfferHashRepository.save(jobOfferHash);
+
+        Specialisation specialisation = specialisationRepository.findById(specialisationId).orElseThrow(SpecialisationNotFoundException::new);
+        Location location = moopLocationRepository.findById(locationId).orElseThrow(LocationNotFoundException::new);
+        Company company = companyRepository.findById(companyId).orElseThrow(CompanyNotFoundException::new);
+
+        jobOffer.setSpecialisation(specialisation);
+        jobOffer.setLocation(location);
+        jobOffer.setCompany(company);
+
+        for (UUID technologyId : technologyIds) {
+            Technology technology = technologyRepository.findById(technologyId)
+                    .orElseThrow(TechnologyNotFoundException::new);
+            jobOffer.getTechnologies().add(technology);
+            technology.setJobOfferCount(technology.getJobOfferCount() + 1);
+        }
+
+        jobOffer.setState(JobOfferState.PUBLISHED);
+        return jobOfferRepository.saveAndFlush(jobOffer);
     }
 
     @Override
