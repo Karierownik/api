@@ -61,7 +61,7 @@ public interface JobOfferController {
     //MOOP-22
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @GetMapping("/unverified")
-    ResponseEntity<List<JobOfferOutputDTO>> getUnverifiedJobOffers();
+    ResponseEntity<List<JobOfferOutputDTO>> findUnverifiedJobOffers();
 
     //MOOP-24
     @PreAuthorize("hasAnyRole('MODERATOR')")

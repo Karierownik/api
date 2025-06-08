@@ -75,7 +75,7 @@ public class JobOffer extends AbstractEntity {
             foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_COMPANY_ID_FK))
     private Company company;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = DatabaseConsts.JOB_OFFER_TECHNOLOGY_TABLE,
             joinColumns = @JoinColumn(

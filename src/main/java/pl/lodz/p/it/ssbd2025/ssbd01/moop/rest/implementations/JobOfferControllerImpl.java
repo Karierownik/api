@@ -85,8 +85,8 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<List<JobOfferOutputDTO>> getUnverifiedJobOffers() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<List<JobOfferOutputDTO>> findUnverifiedJobOffers() {
+        return ResponseEntity.ok(jobOfferService.findUnverifiedJobOffers().stream().map(JobOfferMapper.INSTANCE::toJobOfferOutputDto).toList());
     }
 
     @Override

@@ -60,6 +60,7 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests( authorizeRequests ->
                         authorizeRequests
+                                .requestMatchers("/api/job-offers/unverified").authenticated()
                                 .requestMatchers(
                                         "/api/accounts/register",
                                         "/api/accounts/{login}/reset-password",
@@ -71,7 +72,6 @@ public class SecurityConfig {
                                         "/api/auth/password-change",
                                         "/api/auth/code-login/request",
                                         "/api/auth/code-login/verify"
-
                                 ).anonymous()
                                 .requestMatchers(
                                         HttpMethod.GET,

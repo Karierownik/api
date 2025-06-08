@@ -1,13 +1,17 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.joboffer;
 
 import io.restassured.RestAssured;
+import io.restassured.common.mapper.TypeRef;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,5 +47,47 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.NOT_FOUND.value())
                 .body("message", Matchers.equalTo(I18n.JOB_OFFER_NOT_FOUND_EXCEPTION));
+    }
+
+    @Test
+    void shouldFindUnverifiedJobOffersTest() {
+        List<JobOfferOutputDTO> response = RestAssured.given()
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<>() {
+                });
+
+        assertThat(response)
+                .isNotNull()
+                .hasSize(1)
+                .contains(JobOfferMapper.INSTANCE.toJobOfferOutputDto(jobOfferList.getFirst()));
+    }
+
+    @Test
+    void shouldNotFindUnverifiedJobOffersTest_Unauthorized() {
+        RestAssured.given()
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
+
+    }
+
+    @Test
+    void shouldNotFindUnverifiedJobOffersTest_Forbidden() {
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+
+        RestAssured.given()
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
     }
 }
