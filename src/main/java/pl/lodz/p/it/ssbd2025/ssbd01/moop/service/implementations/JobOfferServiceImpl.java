@@ -102,8 +102,9 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Override
-    public List<JobOffer> getUnverifiedJobOffers() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
+    public List<JobOffer> findUnverifiedJobOffers() {
+        return jobOfferRepository.findAllByState(JobOfferState.PENDING);
     }
 
     @Override

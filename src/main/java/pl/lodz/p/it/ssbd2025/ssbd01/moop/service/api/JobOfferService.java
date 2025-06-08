@@ -38,7 +38,7 @@ public interface JobOfferService {
     void deleteUnpublishedJobOffer(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    List<JobOffer> getUnverifiedJobOffers();
+    List<JobOffer> findUnverifiedJobOffers();
 
     @PreAuthorize("hasRole('MODERATOR')")
     void archiveJobOffer(UUID id);

@@ -21,11 +21,13 @@ public interface JobOfferMapper {
     @Mapping(source = "technologies", target = "technologies", qualifiedByName = "mapTechnologies")
     @Mapping(source = "specialisation.name", target = "specialisationName")
     @Mapping(source = "location.name", target = "locationName")
+    @Mapping(source = "company.name", target = "companyName")
     JobOfferDetailsOutputDTO toJobOfferDetailsOutputDto(JobOffer jobOffer);
 
     @Mapping(source = "technologies", target = "technologies", qualifiedByName = "mapTechnologies")
     @Mapping(source = "specialisation.name", target = "specialisationName")
     @Mapping(source = "location.name", target = "locationName")
+    @Mapping(source = "company.name", target = "companyName")
     JobOfferOutputDTO toJobOfferOutputDto(JobOffer jobOffer);
 
     @Named("mapTechnologies")

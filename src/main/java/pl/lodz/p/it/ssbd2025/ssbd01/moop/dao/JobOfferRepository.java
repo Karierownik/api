@@ -5,6 +5,7 @@ import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOfferState;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,4 +45,7 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
     int countJobOffersBySpecialisation_Id(UUID id);
 
     int countJobOffersByTechnologies_Id(UUID id);
+
+    List<JobOffer> findAllByState(JobOfferState jobOfferState);
+
 }
