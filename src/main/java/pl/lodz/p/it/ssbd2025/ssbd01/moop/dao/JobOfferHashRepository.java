@@ -12,7 +12,11 @@ import java.util.UUID;
 public interface JobOfferHashRepository extends Repository<JobOfferHash, UUID> {
     List<JobOfferHash> findAll();
 
+    boolean existsJobOfferHashByContent(String content);
+
     JobOfferHash save(JobOfferHash jobOfferHash);
 
     JobOfferHash saveAndFlush(JobOfferHash jobOfferHash);
+
+    void deleteAllInBatch();
 }

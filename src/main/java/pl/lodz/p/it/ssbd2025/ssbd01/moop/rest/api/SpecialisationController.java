@@ -14,7 +14,6 @@ import java.util.UUID;
 
 import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
 
-@RestController
 @RequestMapping(APPLICATION_CONTEXT + "/specialisations")
 public interface SpecialisationController {
 

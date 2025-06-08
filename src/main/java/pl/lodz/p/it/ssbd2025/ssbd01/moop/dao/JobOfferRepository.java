@@ -21,6 +21,9 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
         """)
     Optional<JobOffer> findById(UUID id);
 
+    @Query("SELECT j FROM JobOffer j LEFT JOIN FETCH j.technologies WHERE j.title = :title")
+    Optional<JobOffer> findByTitleWithTechnologies(String title);
+
     @Query(value = """
         SELECT j FROM JobOffer j
         LEFT JOIN FETCH j.technologies

@@ -2,6 +2,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileCreateDTO;
@@ -11,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.ProfileController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.ProfileService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.ProfileMapper;
 
 import java.net.URI;
@@ -19,6 +22,8 @@ import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
+@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public class ProfileControllerImpl implements ProfileController {
     private final ProfileService profileService;
 

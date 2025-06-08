@@ -134,7 +134,7 @@ public class ValidationConsts {
     public static final int LOCATION_MAX_LENGTH = 20;
 
     public static final int JOB_OFFER_EXPERTISE_AREA_MIN_LENGTH = 2;
-    public static final int JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH = 20;
+    public static final int JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH = 50;
 
     public static final int JOB_OFFER_STATE_MAX_LENGTH = 20;
 
