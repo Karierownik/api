@@ -12,8 +12,8 @@ class TechnologyCreateTest extends TechnologyIntegrationTestBase {
 
     @Test
     void shouldCreateTechnology() {
-        String technologyName = ".NET";
-        String description = "Garbage";
+        String technologyName = "JavaScript";
+        String description = "Garbage Shit";
         TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO(technologyName, description);
 
         RestAssured.given()
@@ -87,5 +87,70 @@ class TechnologyCreateTest extends TechnologyIntegrationTestBase {
                 .statusCode(HttpStatus.UNAUTHORIZED.value());
 
         assertTrue(moopTestService.findTechnologyByName(technologyName).isEmpty());
+    }
+
+    @Test
+    void shouldNotCreateTechnology_NullNameTest() {
+        TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO(null, "Description");
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(technologyCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateTechnology_NameTooLongTest() {
+        TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO("a".repeat(51), "Description");
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(technologyCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateTechnology_EmptyDescriptionTest() {
+        TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO("Technology", "");
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(technologyCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateTechnology_DescriptionTooLongTest() {
+        TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO("Technology", "a".repeat(401));
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(technologyCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotCreateTechnology_DescriptionTooShortTest() {
+        TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO("Technology", "a".repeat(9));
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(technologyCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
     }
 }

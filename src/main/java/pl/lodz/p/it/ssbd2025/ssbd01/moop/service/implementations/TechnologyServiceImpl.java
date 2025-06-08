@@ -8,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.TechnologyNameEmptyException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOffersWithTechnologyExists;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyNameAlreadyExistsException;
@@ -45,17 +44,10 @@ public class TechnologyServiceImpl implements TechnologyService {
 
     @Override
     public Technology createTechnology(Technology technology) {
-        if (technology == null || technology.getName() == null || technology.getName().isEmpty()) {
-            throw new TechnologyNameEmptyException();
-        }
         technologyRepository.findByNameIgnoreCase(technology.getName()).ifPresent(t -> {
             throw new TechnologyNameAlreadyExistsException();
         });
-        try {
-            return technologyRepository.saveAndFlush(technology);
-        } catch (DataIntegrityViolationException e) {
-            throw new TechnologyNameAlreadyExistsException();
-        }
+        return technologyRepository.saveAndFlush(technology);
     }
 
     @Override

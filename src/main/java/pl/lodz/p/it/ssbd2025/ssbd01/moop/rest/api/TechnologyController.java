@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public interface TechnologyController {
     //MOOP-15
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> createTechnology(@RequestBody TechnologyCreateDTO technologyCreateDTO);
+    ResponseEntity<Void> createTechnology(@Valid @RequestBody TechnologyCreateDTO technologyCreateDTO);
 
     //MOOP-16
     @PreAuthorize("hasAnyRole('MODERATOR')")
