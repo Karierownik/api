@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,6 +22,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class JobApplication extends AbstractEntity {
 
     @NotNull

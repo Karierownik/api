@@ -10,10 +10,10 @@ import java.util.UUID;
 
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
 public interface JobApplicationRepository extends Repository<JobApplication, UUID> {
-    List<JobApplication> findJobApplicationsByAccountLogin(String login);
-    List<JobApplication> findJobApplicationsByAccountId(UUID id);
-    List<JobApplication> findJobApplicationsByJobOfferId(UUID id);
-
     JobApplication saveAndFlush(JobApplication jobApplication);
+
+    List<JobApplication> findAllJobApplicationsByAccountLogin(String login);
+
+    void deleteAllInBatch();
 }
 
