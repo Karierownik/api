@@ -1,4 +1,17 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication;
 
-public record JobOfferApplicationOutputDTO() {
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+public record JobOfferApplicationOutputDTO(
+        UUID accountID,
+
+        UUID jobOfferID,
+
+        String cvFilePath,
+
+        String emailToSendTo,
+
+        LocalDateTime createdAt
+) {
 }

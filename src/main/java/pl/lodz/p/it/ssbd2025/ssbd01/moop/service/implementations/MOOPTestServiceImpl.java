@@ -4,8 +4,10 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobOfferNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.SpecialisationNotFoundException;
@@ -31,6 +33,8 @@ public class MOOPTestServiceImpl {
     private final DomainRepository domainRepository;
     private final CompanyRepository companyRepository;
     private final JobOfferHashRepository jobOfferHashRepository;
+    private final JobApplicationRepository jobApplicationRepository;
+    private final MOOPAccountRepository mOOPAccountRepository;
 
     public Profile findByAccountLogin(String login) {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
@@ -158,5 +162,17 @@ public class MOOPTestServiceImpl {
 
     public List<Specialisation> findAllSpecialisations() {
         return specialisationRepository.findAll();
+    }
+
+    public JobApplication createJobOfferApplicationForCandidate(JobOffer jobOffer, Account account) {
+        return jobApplicationRepository.saveAndFlush(new JobApplication(
+                mOOPAccountRepository.findByLogin(account.getLogin()).orElseThrow(AccountNotFoundException::new),
+                jobOfferRepository.findById(jobOffer.getId()).orElseThrow(JobOfferNotFoundException::new),
+                "cvPath",
+                "email@email.com"));
+    }
+
+    public void deleteJobApplicationsInBatch() {
+        jobApplicationRepository.deleteAllInBatch();
     }
 }
