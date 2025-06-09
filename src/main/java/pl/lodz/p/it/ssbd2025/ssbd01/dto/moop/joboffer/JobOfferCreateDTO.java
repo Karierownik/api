@@ -15,7 +15,7 @@ public record JobOfferCreateDTO(
         EmploymentType employmentType,
         String originURL,
         String expertiseArea,
-        UUID specializationId,
+        UUID specialisationId,
         Set<UUID> technologyIds
 ) {
 }

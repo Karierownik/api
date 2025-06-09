@@ -61,7 +61,7 @@ public class JobOfferControllerImpl implements JobOfferController {
         JobOffer jobOffer = JobOfferMapper.INSTANCE.toJobOffer(jobOfferCreateDTO);
         JobOffer createdJobOffer = jobOfferService.createJobOffer(jobOffer,
                 jobOfferCreateDTO.technologyIds(),
-                jobOfferCreateDTO.specializationId(),
+                jobOfferCreateDTO.specialisationId(),
                 jobOfferCreateDTO.locationId(),
                 jobOfferCreateDTO.companyId());
         String rootURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
