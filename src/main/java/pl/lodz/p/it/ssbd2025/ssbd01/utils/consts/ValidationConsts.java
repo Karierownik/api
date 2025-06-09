@@ -135,18 +135,24 @@ public class ValidationConsts {
     public static final String PROFILE_LOCATIONS_IS_NULL = "profile.locations.is.null";
 
     /* job offer */
-
+    public static final String JOB_OFFER_TITLE_BLANK = "job.offer.title.blank";
+    public static final String JOB_OFFER_CONTENT_BLANK = "job.offer.content.blank";
     public static final int JOB_OFFER_TITLE_MIN_LENGTH = 2;
+    public static final String JOB_OFFER_TITLE_TOO_SHORT = "job.offer.title.too.short";
     public static final int JOB_OFFER_TITLE_MAX_LENGTH = 50;
-    public static final int JOB_OFFER_COMPANY_NAME_MIN_LENGTH = 2;
-    public static final int JOB_OFFER_COMPANY_NAME_MAX_LENGTH = 50;
-
-    public static final int LOCATION_MIN_LENGTH = 2;
+    public static final String JOB_OFFER_TITLE_TOO_LONG = "job.offer.title.too.long";
+    public static final int JOB_OFFER_CONTENT_MIN_LENGTH = 400;
+    public static final String JOB_OFFER_CONTENT_TOO_SHORT = "job.offer.content.too.short";
+    public static final int JOB_OFFER_CONTENT_MAX_LENGTH = 20480;
+    public static final String JOB_OFFER_CONTENT_TOO_LONG = "job.offer.content.too.long";
+    public static final String JOB_OFFER_COMPANY_NULL = "job.offer.company.null";
     public static final int LOCATION_MAX_LENGTH = 20;
-
-    public static final int JOB_OFFER_EXPERTISE_AREA_MIN_LENGTH = 2;
+    public static final String JOB_OFFER_ORIGIN_URL_INVALID = "job.offer.origin.url.invalid";
     public static final int JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH = 50;
+    public static final String JOB_OFFER_EXPERTISE_AREA_TOO_LONG = "job.offer.expertise.area.too.long";
 
+    public static final String JOB_OFFER_SPECIALISATION_NULL = "job.offer.specialisation.null";
+    public static final String JOB_OFFER_TECHNOLOGIES_NULL = "job.offer.technologies.null";
     public static final int JOB_OFFER_STATE_MAX_LENGTH = 20;
 
     /* login attempt */
