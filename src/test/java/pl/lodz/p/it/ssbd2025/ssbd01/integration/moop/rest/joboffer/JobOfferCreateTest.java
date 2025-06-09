@@ -42,7 +42,7 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
         assertEquals(jobOfferCreateDTO.employmentType(), foundJobOffer.getEmploymentType());
         assertNull(foundJobOffer.getOriginUrl());
         assertEquals(jobOfferCreateDTO.expertiseArea(), foundJobOffer.getExpertiseArea());
-        assertEquals(jobOfferCreateDTO.specializationId(), foundJobOffer.getSpecialisation().getId());
+        assertEquals(jobOfferCreateDTO.specialisationId(), foundJobOffer.getSpecialisation().getId());
         assertEquals(jobOfferCreateDTO.technologyIds().size(), foundJobOffer.getTechnologies().size());
         assertEquals(JobOfferState.PUBLISHED, foundJobOffer.getState());
 
