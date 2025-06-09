@@ -67,12 +67,14 @@ public class JobOfferServiceImpl implements JobOfferService {
         jobOfferHashRepository.save(jobOfferHash);
 
         Specialisation specialisation = specialisationRepository.findById(specialisationId).orElseThrow(SpecialisationNotFoundException::new);
-        Location location = moopLocationRepository.findById(locationId).orElseThrow(LocationNotFoundException::new);
-        Company company = companyRepository.findById(companyId).orElseThrow(CompanyNotFoundException::new);
-
         jobOffer.setSpecialisation(specialisation);
-        jobOffer.setLocation(location);
+        Company company = companyRepository.findById(companyId).orElseThrow(CompanyNotFoundException::new);
         jobOffer.setCompany(company);
+
+        if (locationId != null) {
+            Location location = moopLocationRepository.findById(locationId).orElseThrow(LocationNotFoundException::new);
+            jobOffer.setLocation(location);
+        }
 
         for (UUID technologyId : technologyIds) {
             Technology technology = technologyRepository.findById(technologyId)

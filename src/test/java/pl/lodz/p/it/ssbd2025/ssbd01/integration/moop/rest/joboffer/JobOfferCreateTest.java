@@ -66,7 +66,11 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
 
         return new JobOfferCreateDTO(
                 "DevOps Engineer",
-                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
                 companyId,
                 locationId,
                 WorkMode.HYBRID,
@@ -111,7 +115,11 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
     void shouldNotCreateJobOffer_SpecialisationNotFoundTest() {
         JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
                 "DevOps Engineer",
-                "Invalid specialisation test.",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
                 companyList.getFirst().getId(),
                 locationList.getFirst().getId(),
                 WorkMode.HYBRID,
@@ -137,7 +145,11 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
     void shouldNotCreateJobOffer_LocationNotFoundTest() {
         JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
                 "DevOps Engineer",
-                "Invalid location test.",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
                 companyList.getFirst().getId(),
                 UUID.randomUUID(), // nieistniejący locationId
                 WorkMode.HYBRID,
@@ -163,7 +175,11 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
     void shouldNotCreateJobOffer_CompanyNotFoundTest() {
         JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
                 "DevOps Engineer",
-                "Invalid company test.",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
                 UUID.randomUUID(), // nieistniejący companyId
                 locationList.getFirst().getId(),
                 WorkMode.HYBRID,
@@ -191,7 +207,11 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
 
         JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
                 "DevOps Engineer",
-                "Invalid technology test.",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
                 companyList.getFirst().getId(),
                 locationList.getFirst().getId(),
                 WorkMode.HYBRID,
@@ -235,6 +255,122 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value());
 
         assertThat(moopTestService.findAllJobOffers()).hasSize(4); // 3 existing + 1 created
+    }
+
+    @Test
+    void shouldNotCrateJobOffer_EmptyTitleTest() {
+        JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
+                "",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
+                companyList.getFirst().getId(),
+                locationList.getFirst().getId(),
+                WorkMode.HYBRID,
+                EmploymentType.NO_PREFERENCE,
+                "",
+                "Architecture & Development",
+                specialisationList.getFirst().getId(),
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+        );
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(jobOfferCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        assertThat(moopTestService.findAllJobOffers()).hasSize(3);
+    }
+
+    @Test
+    void shouldNotCreateJobOffer_ContentTooShortTest() {
+        JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
+                "DevOps Engineer",
+                "We are looking for a DevOps Engineer to join our team.",
+                companyList.getFirst().getId(),
+                locationList.getFirst().getId(),
+                WorkMode.HYBRID,
+                EmploymentType.NO_PREFERENCE,
+                "",
+                "Architecture & Development",
+                specialisationList.getFirst().getId(),
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+        );
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(jobOfferCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        assertThat(moopTestService.findAllJobOffers()).hasSize(3);
+    }
+
+    @Test
+    void shouldNotCreateJobOffer_CompanyIdNullTest() {
+        JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
+                "DevOps Engineer",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
+                null, // companyId is null
+                locationList.getFirst().getId(),
+                WorkMode.HYBRID,
+                EmploymentType.NO_PREFERENCE,
+                "",
+                "Architecture & Development",
+                specialisationList.getFirst().getId(),
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+        );
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(jobOfferCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        assertThat(moopTestService.findAllJobOffers()).hasSize(3);
+    }
+
+    @Test
+    void shouldNotCreateJobOffer_InvalidOriginUrlTest() {
+        JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
+                "DevOps Engineer",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
+                companyList.getFirst().getId(),
+                locationList.getFirst().getId(),
+                WorkMode.HYBRID,
+                EmploymentType.NO_PREFERENCE,
+                "invalid-url", // invalid URL
+                "Architecture & Development",
+                specialisationList.getFirst().getId(),
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+        );
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(jobOfferCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        assertThat(moopTestService.findAllJobOffers()).hasSize(3);
     }
 
 }

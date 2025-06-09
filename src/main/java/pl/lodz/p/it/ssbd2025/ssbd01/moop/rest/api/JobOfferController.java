@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,7 +42,7 @@ public interface JobOfferController {
     //MOOP-10
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> createJobOffer(@RequestBody JobOfferCreateDTO jobOfferCreateDTO);
+    ResponseEntity<Void> createJobOffer(@Valid @RequestBody JobOfferCreateDTO jobOfferCreateDTO);
 
     //MOOP-11
     @PreAuthorize("hasAnyRole('MODERATOR')")
