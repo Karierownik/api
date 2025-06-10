@@ -71,9 +71,9 @@ public abstract class JobApplicationIntegrationTestBase extends IntegrationTestB
 
     void createInitialJobOffers() {
         List<JobOffer> jobOffers = List.of(
-                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
-                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
-                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()))
+                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
+                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet())),
+                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()))
         );
 
         jobOfferList = moopTestService.saveAllJobOffers(jobOffers);

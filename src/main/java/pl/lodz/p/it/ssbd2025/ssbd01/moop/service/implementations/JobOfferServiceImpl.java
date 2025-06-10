@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -83,6 +84,9 @@ public class JobOfferServiceImpl implements JobOfferService {
             technology.setJobOfferCount(technology.getJobOfferCount() + 1);
         }
 
+        if (jobOffer.getExpirationDate() == null) {
+            jobOffer.setExpirationDate(LocalDate.now().plusDays(30));
+        }
         jobOffer.setState(JobOfferState.PUBLISHED);
         return jobOfferRepository.saveAndFlush(jobOffer);
     }

@@ -150,10 +150,10 @@ public class ValidationConsts {
     public static final String JOB_OFFER_ORIGIN_URL_INVALID = "job.offer.origin.url.invalid";
     public static final int JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH = 50;
     public static final String JOB_OFFER_EXPERTISE_AREA_TOO_LONG = "job.offer.expertise.area.too.long";
-
     public static final String JOB_OFFER_SPECIALISATION_NULL = "job.offer.specialisation.null";
     public static final String JOB_OFFER_TECHNOLOGIES_NULL = "job.offer.technologies.null";
     public static final int JOB_OFFER_STATE_MAX_LENGTH = 20;
+    public static final String JOB_OFFER_EXPIRATION_DATE_PAST = "job.offer.expiration.date.past";
 
     /* login attempt */
 
