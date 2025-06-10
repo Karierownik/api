@@ -9,6 +9,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
 
@@ -45,6 +46,7 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
         assertEquals(jobOfferCreateDTO.specialisationId(), foundJobOffer.getSpecialisation().getId());
         assertEquals(jobOfferCreateDTO.technologyIds().size(), foundJobOffer.getTechnologies().size());
         assertEquals(JobOfferState.PUBLISHED, foundJobOffer.getState());
+        assertEquals(jobOfferCreateDTO.expirationDate(), foundJobOffer.getExpirationDate());
 
         //check if job offer counter increased
         Technology technology1 = moopTestService.findTechnologyById(technologyList.get(0).getId());
@@ -78,7 +80,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture",
                 specialisationId,
-                technologies
+                technologies,
+                LocalDate.now().plusDays(5)
         );
     }
 
@@ -127,7 +130,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture & Development",
                 UUID.randomUUID(), // nieistniejący specjalisationId
-                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId()),
+                null
         );
 
         RestAssured.given()
@@ -157,7 +161,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture & Development",
                 specialisationList.getFirst().getId(),
-                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId()),
+                null
         );
 
         RestAssured.given()
@@ -187,7 +192,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture & Development",
                 specialisationList.getFirst().getId(),
-                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId()),
+                null
         );
 
         RestAssured.given()
@@ -219,7 +225,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture & Development",
                 specialisationList.getFirst().getId(),
-                Set.of(technologyList.getFirst().getId(), invalidTechnologyId) // jedna z technologii nie istnieje
+                Set.of(technologyList.getFirst().getId(), invalidTechnologyId),
+                null
         );
 
         RestAssured.given()
@@ -273,7 +280,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture & Development",
                 specialisationList.getFirst().getId(),
-                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId()),
+                null
         );
 
         RestAssured.given()
@@ -299,7 +307,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture & Development",
                 specialisationList.getFirst().getId(),
-                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId()),
+                null
         );
 
         RestAssured.given()
@@ -329,7 +338,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "",
                 "Architecture & Development",
                 specialisationList.getFirst().getId(),
-                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId()),
+                null
         );
 
         RestAssured.given()
@@ -359,7 +369,8 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
                 "invalid-url", // invalid URL
                 "Architecture & Development",
                 specialisationList.getFirst().getId(),
-                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId())
+                Set.of(technologyList.get(0).getId(), technologyList.get(1).getId()),
+                null
         );
 
         RestAssured.given()

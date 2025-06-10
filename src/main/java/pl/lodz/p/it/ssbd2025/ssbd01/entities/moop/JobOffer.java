@@ -12,6 +12,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -37,6 +38,8 @@ public class JobOffer extends AbstractEntity {
     @Column(name = DatabaseConsts.JOB_OFFER_CONTENT, nullable = false)
     private String content;
 
+    @Column(name = DatabaseConsts.JOB_OFFER_EXPIRATION_DATE)
+    private LocalDate expirationDate;
 
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.JOB_OFFER_LOCATION_ID,

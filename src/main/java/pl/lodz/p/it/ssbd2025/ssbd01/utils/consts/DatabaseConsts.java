@@ -71,7 +71,7 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_EMPLOYMENT_TYPE = "employment_type";
     public static final String JOB_OFFER_EXPERTISE_AREA = "expertise_area";
     public static final String JOB_OFFER_STATE = "state";
-
+    public static final String JOB_OFFER_EXPIRATION_DATE = "expiration_date";
     public static final String JOB_OFFER_LOCATION_ID = "location_id";
     public static final String JOB_OFFER_LOCATION_ID_FK = "location_id_fk";
 

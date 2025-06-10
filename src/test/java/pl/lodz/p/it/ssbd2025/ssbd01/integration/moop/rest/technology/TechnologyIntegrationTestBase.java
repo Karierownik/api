@@ -72,7 +72,7 @@ public abstract class TechnologyIntegrationTestBase extends IntegrationTestBase 
     void createInitialJobOffers() {
         Set<Technology> technologies = new HashSet<>(List.of(technologyList.getLast()));
         List<JobOffer> jobOffers = List.of(
-                new JobOffer("title", "content", new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getFirst(), companyList.getFirst(), technologies)
+                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getFirst(), companyList.getFirst(), technologies)
         );
         moopTestService.saveAllJobOffers(jobOffers);
     }
