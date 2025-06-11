@@ -128,7 +128,7 @@ class Account2FATest extends AccountIntegrationTestBase{
                 .post( "api/auth/two-factor" )
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message[0]", org.hamcrest.Matchers.containsString(expectedMessage));
+                .body("invalidParams.reason[0]", org.hamcrest.Matchers.containsString(expectedMessage));
     }
 
     @Test

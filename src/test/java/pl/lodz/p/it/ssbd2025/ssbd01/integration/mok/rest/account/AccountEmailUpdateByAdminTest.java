@@ -19,7 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
-import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts.*;
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts.ACCOUNT_EMAIL_BLANK;
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT;
 
 class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
 
@@ -118,6 +119,6 @@ class AccountEmailUpdateByAdminTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/" + candidate.getId() + "/update-email")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(expectedErrorMessage));
+                .body("invalidParams.reason", Matchers.hasItem(expectedErrorMessage));
     }
 }

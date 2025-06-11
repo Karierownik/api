@@ -44,7 +44,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItems(
+                .body("invalidParams.reason", Matchers.hasItems(
                         ValidationConsts.ACCOUNT_FIRST_NAME_BLANK,
                         ValidationConsts.ACCOUNT_LAST_NAME_BLANK
                 ));
@@ -59,7 +59,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
 
         // 3. Blank lastName
         AccountUpdateSelfInfoDTO blankLastName = new AccountUpdateSelfInfoDTO(version, "ValidFirstName", "   ");
@@ -71,7 +71,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
 
         // 4. Too short firstName
         AccountUpdateSelfInfoDTO shortFirstName = new AccountUpdateSelfInfoDTO(version, "A", "ValidLastName");
@@ -83,7 +83,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
 
         // 5. Too short lastName
         AccountUpdateSelfInfoDTO shortLastName = new AccountUpdateSelfInfoDTO(version, "ValidFirstName", "A");
@@ -95,7 +95,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT));
 
         // 6. Too long firstName
         String longFirstName = "F".repeat(ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH + 1);
@@ -108,7 +108,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG));
 
         // 7. Too long lastName
         String longLastName = "L".repeat(ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH + 1);
@@ -121,7 +121,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI + "/self")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
     }
 
     @Test
@@ -293,7 +293,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItems(
+                .body("invalidParams.reason", Matchers.hasItems(
                         ValidationConsts.ACCOUNT_FIRST_NAME_BLANK,
                         ValidationConsts.ACCOUNT_LAST_NAME_BLANK
                 ));
@@ -308,7 +308,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_BLANK));
 
         // 3. Blank lastName
         AccountUpdateInfoDTO blankLastName = new AccountUpdateInfoDTO(candidate.getId(), version, "ValidFirstName", "   ");
@@ -320,7 +320,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_BLANK));
 
         // 4. Too short firstName
         AccountUpdateInfoDTO shortFirstName = new AccountUpdateInfoDTO(candidate.getId(), version, "A", "ValidLastName");
@@ -332,7 +332,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT));
 
         // 5. Too short lastName
         AccountUpdateInfoDTO shortLastName = new AccountUpdateInfoDTO(candidate.getId(), version, "ValidFirstName", "A");
@@ -344,7 +344,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT));
 
         // 6. Too long firstName
         String longFirstName = "F".repeat(ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH + 1);
@@ -357,7 +357,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG));
 
         // 7. Too long lastName
         String longLastName = "L".repeat(ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH + 1);
@@ -370,7 +370,7 @@ class AccountUpdateTest extends AccountIntegrationTestBase {
                 .patch(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG));
 
         // 8. Version missing
         RestAssured.given()

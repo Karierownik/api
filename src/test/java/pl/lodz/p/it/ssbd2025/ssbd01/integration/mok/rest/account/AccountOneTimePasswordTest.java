@@ -91,7 +91,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
                 .post("api/auth/code-login/request")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem("account.email.invalid.format"))
+                .body("invalidParams.reason", Matchers.hasItem("account.email.invalid.format"))
                 .extract().detailedCookies();
 
         assertFalse(cookies.hasCookieWithName(AuthConsts.ONE_TIME_PASSWORD_AUTH_COOKIE_NAME));
@@ -167,7 +167,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
                 .post("api/auth/code-login/verify")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ONE_TIME_CODE_BLANK));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ONE_TIME_CODE_BLANK));
     }
 
     @Test
@@ -184,7 +184,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
                 .post("api/auth/code-login/verify")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ONE_TIME_CODE_TOO_SHORT));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ONE_TIME_CODE_TOO_SHORT));
     }
 
     @Test
@@ -206,7 +206,7 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
                 .post("api/auth/code-login/verify")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ONE_TIME_CODE_TOO_LONG));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ONE_TIME_CODE_TOO_LONG));
     }
 
     @Test

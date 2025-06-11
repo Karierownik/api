@@ -185,7 +185,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/self/request-email-update")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(expectedErrorMessage));
+                .body("invalidParams.reason", Matchers.hasItem(expectedErrorMessage));
     }
 
 

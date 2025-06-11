@@ -76,7 +76,7 @@ class AccountLocationTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/register")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(ValidationConsts.ACCOUNT_LOCATION_INVALID_FORMAT));
+                .body("invalidParams.reason", Matchers.hasItem(ValidationConsts.ACCOUNT_LOCATION_INVALID_FORMAT));
     }
 
     @Test
