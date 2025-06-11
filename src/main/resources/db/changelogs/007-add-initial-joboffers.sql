@@ -38,6 +38,8 @@ VALUES ('6a000000-0000-0000-0000-000000000001', 1, '2025-06-10 09:00:00.000000',
 INSERT INTO job_offer_technology (job_offer_id, technology_id)
 VALUES ('6a000000-0000-0000-0000-000000000001', '74000000-0000-0000-0000-000000000001'),
        ('6a000000-0000-0000-0000-000000000001', '74000000-0000-0000-0000-000000000002'),
+       ('6a000000-0000-0000-0000-000000000001', '74000000-0000-0000-0000-000000000011'),
+       ('6a000000-0000-0000-0000-000000000002', '74000000-0000-0000-0000-000000000011'),
        ('6a000000-0000-0000-0000-000000000002', '74000000-0000-0000-0000-000000000001'),
        ('6a000000-0000-0000-0000-000000000002', '74000000-0000-0000-0000-000000000002'),
        ('6a000000-0000-0000-0000-000000000003', '74000000-0000-0000-0000-000000000001'),
@@ -143,7 +145,7 @@ VALUES ('6a000000-0000-0000-0000-000000000014', 1, '2025-06-11 08:20:00.000000',
         'Senior SQL Database Engineer',
         'Design and optimize complex SQL queries, stored procedures, and database schemas for high-traffic applications. Must have expertise in **PostgreSQL/MySQL**, query tuning, and ETL processes. Familiarity with NoSQL (MongoDB) is a plus. Fully remote with optional quarterly on-site meetings.',
         'PUBLISHED', 'FULL_TIME', 'SENIOR', 'REMOTE',
-        'data-jobs@dbtech.io', 'DBTech Solutions', '73000000-0000-0000-0000-000000000003',
+        'data-jobs@dbtech.io', 'DBTech Solutions', '73000000-0000-0000-0000-000000000004',
         'https://dbtech.io/careers/sql-engineer', '7de62ad6-e1ca-441e-88bb-6f5559a03d78');
 
 INSERT INTO job_offer_technology (job_offer_id, technology_id)
@@ -153,13 +155,14 @@ INSERT INTO job_offer (id, version, created_at, modified_at, job_title, content,
                        work_mode, company_email, company_name, specialisation_id, origin_url, location_id)
 VALUES ('6a000000-0000-0000-0000-000000000015', 1, '2025-06-11 09:45:00.000000', '2025-06-11 09:45:00.000000',
         'Data Analyst - Python & Pandas Expert',
-        'Analyze large datasets using **Python (Pandas, NumPy)** to generate business insights. Responsibilities include data cleaning, visualization (Matplotlib/Seaborn), and automated reporting. Experience with SQL and Jupyter Notebooks required. Hybrid role (3 days remote, 2 days in London office).',
+        'Analyze large datasets using **Python (Pandas, NumPy)** to generate business insights. Responsibilities include data cleaning, visualization (OpenCV), and automated reporting. Experience with SQL and Jupyter Notebooks required. Hybrid role (3 days remote, 2 days in London office).',
         'PUBLISHED', 'FULL_TIME', 'MID', 'HYBRID',
-        'talent@datainsights.co.uk', 'DataInsights Ltd', '73000000-0000-0000-0000-000000000003',
+        'talent@datainsights.co.uk', 'DataInsights Ltd', '73000000-0000-0000-0000-000000000004',
         'https://datainsights.co.uk/jobs/pandas-analyst', '7de62ad6-e1ca-441e-88bb-6f5559a03d78');
 
 INSERT INTO job_offer_technology (job_offer_id, technology_id)
-VALUES ('6a000000-0000-0000-0000-000000000015', '74000000-0000-0000-0000-000000000012');
+VALUES ('6a000000-0000-0000-0000-000000000015', '74000000-0000-0000-0000-000000000012'),
+       ('6a000000-0000-0000-0000-000000000015', '74000000-0000-0000-0000-000000000020');
 
 
 INSERT INTO job_offer (id, version, created_at, modified_at, job_title, content, state, employment_type, expertise_area,
@@ -196,7 +199,7 @@ VALUES ('6a000000-0000-0000-0000-000000000018', 1, '2025-06-12 13:15:00.000000',
         'Data Scientist - ML Modeling (scikit-learn/Keras)',
         'Design predictive models using **scikit-learn** and **Keras** for tabular and time-series data. Responsibilities include feature engineering, hyperparameter tuning, and A/B testing. Experience with **TensorFlow/PyTorch** is optional but welcomed. Fully on-site in London with relocation support.',
         'PUBLISHED', 'FULL_TIME', 'MID', 'LOCAL',
-        'ds-team@thedatalab.co.uk', 'The Data Lab', '73000000-0000-0000-0000-000000000004',
+        'ds-team@thedatalab.co.uk', 'The Data Lab', '73000000-0000-0000-0000-000000000003',
         'https://thedatalab.co.uk/jobs/data-scientist', '7de62ad6-e1ca-441e-88bb-6f5559a03d78');
 
 
