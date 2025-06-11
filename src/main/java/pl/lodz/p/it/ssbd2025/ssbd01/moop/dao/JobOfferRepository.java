@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,6 +33,9 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
         """)
     List<JobOffer> findAllPublishedByTitle(String title);
 
+    @EntityGraph(attributePaths = {"jobOfferHash"})
+    List<JobOffer> findAllWithJobOfferHashBy();
+
     JobOffer save(JobOffer jobOffer);
 
     JobOffer saveAndFlush(JobOffer jobOffer);
@@ -47,5 +51,7 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
     int countJobOffersByTechnologies_Id(UUID id);
 
     List<JobOffer> findAllByState(JobOfferState jobOfferState);
+
+
 
 }

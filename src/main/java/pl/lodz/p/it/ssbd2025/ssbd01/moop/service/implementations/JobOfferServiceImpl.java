@@ -160,6 +160,11 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Override
+    public List<JobOffer> findAllJobOffersWithHash() {
+        return jobOfferRepository.findAllWithJobOfferHashBy();
+    }
+
+    @Override
     public void archiveJobOffer(UUID id) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
