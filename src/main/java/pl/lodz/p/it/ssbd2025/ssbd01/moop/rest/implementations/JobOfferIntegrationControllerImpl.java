@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferHashDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferSystemCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.DuplicatedJobOfferException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferIntegrationController;
@@ -31,5 +32,14 @@ public class JobOfferIntegrationControllerImpl implements JobOfferIntegrationCon
            }
         });
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<List<JobOfferHashDTO>> findJobOffersHashes() {
+        return ResponseEntity.ok(
+                jobOfferService.findAllJobOffersWithHash().stream().map(
+                        JobOfferMapper.INSTANCE::toJobOfferHashDTO
+                ).toList()
+        );
     }
 }

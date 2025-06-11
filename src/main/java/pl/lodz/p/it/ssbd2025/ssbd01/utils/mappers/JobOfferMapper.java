@@ -4,10 +4,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferSystemCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
@@ -63,7 +60,11 @@ public interface JobOfferMapper {
         };
     }
 
-
-
+    @Mapping(target = "content",source = "jobOfferHash.content")
+    @Mapping(target = "state",source = "state")
+    @Mapping(target = "originUrl",source = "originUrl")
+    @Mapping(target = "jobOfferId",source = "id")
+    @Mapping(target = "id",source = "jobOfferHash.id")
+    JobOfferHashDTO toJobOfferHashDTO(JobOffer jobOffer);
 
 }

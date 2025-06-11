@@ -48,6 +48,9 @@ public interface JobOfferService {
     @PreAuthorize("hasRole('MODERATOR')")
     List<JobOffer> findUnverifiedJobOffers();
 
+    @PreAuthorize("permitAll()")
+    List<JobOffer> findAllJobOffersWithHash();
+
     @PreAuthorize("hasRole('MODERATOR')")
     void archiveJobOffer(UUID id);
 

@@ -22,6 +22,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
 
     @Test
     void shouldCreateJobOffer() {
+        moopTestService.deleteJobOffersInBatch();
         List<JobOfferSystemCreateDTO> dtoList = List.of(
                 new JobOfferSystemCreateDTO(
                         "Senior Java Developer",

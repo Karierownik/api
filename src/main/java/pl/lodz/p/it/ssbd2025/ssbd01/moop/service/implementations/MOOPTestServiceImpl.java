@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFo
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.SpecialisationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
 import java.util.List;
 import java.util.Optional;
@@ -137,6 +138,15 @@ public class MOOPTestServiceImpl {
     }
 
     public List<JobOffer> saveAllJobOffers(List<JobOffer> jobOffers) {
+        return jobOfferRepository.saveAllAndFlush(jobOffers);
+    }
+
+    public List<JobOffer> saveAllJobOffersWithHashes(List<JobOffer> jobOffers) {
+        jobOffers.forEach(jobOffer -> {
+            String hashContent = JobOfferHashGenerator.generateHash(jobOffer.getTitle(),jobOffer.getContent());
+            JobOfferHash jobOfferHash = jobOfferHashRepository.saveAndFlush(new JobOfferHash(hashContent));
+            jobOffer.setJobOfferHash(jobOfferHash);
+        });
         return jobOfferRepository.saveAllAndFlush(jobOffers);
     }
 
