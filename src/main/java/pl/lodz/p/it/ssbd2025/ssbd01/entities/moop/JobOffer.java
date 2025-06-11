@@ -23,7 +23,8 @@ import java.util.Set;
                 @Index(name = DatabaseIndexConsts.JOB_OFFER_LOCATION_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_LOCATION_ID),
                 @Index(name = DatabaseIndexConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_SPECIALISATION_SPECIALISATION_ID),
                 @Index(name = DatabaseIndexConsts.JOB_OFFER_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
-                @Index(name = DatabaseIndexConsts.JOB_OFFER_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY),
+                @Index(name = DatabaseIndexConsts.JOB_OFFER_JOB_OFFER_HASH_ID_INDEX, columnList = DatabaseConsts.JOB_OFFER_JOB_OFFER_HASH_ID)
         })
 @Entity
 @NoArgsConstructor
@@ -97,4 +98,13 @@ public class JobOffer extends AbstractEntity {
             }
     )
     private Set<Technology> technologies = new HashSet<>();
+
+    @Column(name = DatabaseConsts.JOB_OFFER_IS_EXTERNAL_OFFER, nullable = false, columnDefinition = "boolean default false")
+    private boolean isExternalOffer = false;
+
+    @OneToOne(cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @JoinColumn(name = DatabaseConsts.JOB_OFFER_JOB_OFFER_HASH_ID,
+            referencedColumnName = DatabaseConsts.ID,
+            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_OFFER_JOB_OFFER_HASH_ID_FK))
+    private JobOfferHash jobOfferHash;
 }

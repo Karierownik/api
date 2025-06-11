@@ -87,6 +87,11 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_SPECIALISATION_SPECIALISATION_ID = "specialisation_id";
     public static final String JOB_OFFER_SPECIALISATION_SPECIALISATION_ID_FK = "specialisation_id_fk";
 
+    public static final String JOB_OFFER_IS_EXTERNAL_OFFER = "is_external_offer";
+
+    public static final String JOB_OFFER_JOB_OFFER_HASH_ID = "job_offer_hash_id";
+    public static final String JOB_OFFER_JOB_OFFER_HASH_ID_FK = "job_offer_hash_id_fk";
+
     /* profile */
     public static final String PROFILE_TABLE = "profile";
     public static final String PROFILE_TECHNOLOGY_TABLE = "profile_technology";

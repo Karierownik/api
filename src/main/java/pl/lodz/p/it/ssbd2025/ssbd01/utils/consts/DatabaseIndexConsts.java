@@ -31,6 +31,7 @@ public class DatabaseIndexConsts {
     public static final String JOB_OFFER_TECHNOLOGY_TECHNOLOGY_ID_INDEX = "job_offer_technology_technology_id_index";
     public static final String JOB_OFFER_LOCATION_ID_INDEX = "job_offer_location_id_index";
     public static final String JOB_OFFER_SPECIALISATION_SPECIALISATION_ID_INDEX = "job_offer_specialisation_specialisation_id_index";
+    public static final String JOB_OFFER_JOB_OFFER_HASH_ID_INDEX = "job_offer_job_offer_hash_id_index";
     public static final String JOB_OFFER_HASH_CREATED_BY_INDEX = "job_offer_hash_created_by_index";
     public static final String JOB_OFFER_HASH_MODIFIED_BY_INDEX = "job_offer_hash_modified_by_index";
     public static final String PROFILE_ACCOUNT_ID_INDEX = "profile_account_id_index";

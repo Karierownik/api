@@ -71,7 +71,7 @@ public class SpecialisationIntegrationTestBase extends IntegrationTestBase {
 
     void createInitialJobOffers() {
         List<JobOffer> jobOffers = List.of(
-                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getLast(), companyList.getFirst(), new HashSet<>(technologyList))
+                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getLast(), companyList.getFirst(), new HashSet<>(technologyList), false, null)
         );
         moopTestService.saveAllJobOffers(jobOffers);
     }
