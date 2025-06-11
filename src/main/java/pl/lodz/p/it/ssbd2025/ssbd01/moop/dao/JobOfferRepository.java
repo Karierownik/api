@@ -52,6 +52,7 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
 
     List<JobOffer> findAllByState(JobOfferState jobOfferState);
 
+    Optional<JobOffer> findByJobOfferHashContent(String content);
 
 
 }
