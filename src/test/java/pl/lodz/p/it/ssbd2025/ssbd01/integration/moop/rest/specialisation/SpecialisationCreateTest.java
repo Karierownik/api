@@ -171,6 +171,6 @@ public class SpecialisationCreateTest extends SpecialisationIntegrationTestBase 
                 .post(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(errorMessage));
+                .body("invalidParams.reason", Matchers.hasItem(errorMessage));
     }
 }

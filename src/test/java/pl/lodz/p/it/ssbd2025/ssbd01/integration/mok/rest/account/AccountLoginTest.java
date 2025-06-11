@@ -49,7 +49,7 @@ class AccountLoginTest extends AccountIntegrationTestBase {
                 .post("api/auth/login")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message[0]", org.hamcrest.Matchers.containsString(ValidationConsts.ACCOUNT_LOGIN_TOO_SHORT));
+                .body("invalidParams.reason[0]", org.hamcrest.Matchers.containsString(ValidationConsts.ACCOUNT_LOGIN_TOO_SHORT));
 
     }
 

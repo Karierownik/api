@@ -291,7 +291,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .post(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(expectedMessage));
+                .body("invalidParams.reason", Matchers.hasItem(expectedMessage));
     }
 
     @ParameterizedTest(name = "[{index}] {0}")
@@ -304,7 +304,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/register")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(expectedMessage));
+                .body("invalidParams.reason", Matchers.hasItem(expectedMessage));
     }
 
     @ParameterizedTest(name = "[{index}] {1}")
@@ -317,7 +317,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/register")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(expectedMessage));
+                .body("invalidParams.reason", Matchers.hasItem(expectedMessage));
     }
 
 

@@ -14,7 +14,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts.*;
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts.ACCOUNT_LANGUAGE_BLANK;
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts.ACCOUNT_LANGUAGE_LENGTH;
 
 class AccountLanguageChangeTest extends AccountIntegrationTestBase {
 
@@ -53,7 +54,7 @@ class AccountLanguageChangeTest extends AccountIntegrationTestBase {
                 .post(BASE_URI + "/self/language")
                 .then()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
-                .body("message", Matchers.hasItem(expectedErrorMessage));
+                .body("invalidParams.reason", Matchers.hasItem(expectedErrorMessage));
     }
 
 }
