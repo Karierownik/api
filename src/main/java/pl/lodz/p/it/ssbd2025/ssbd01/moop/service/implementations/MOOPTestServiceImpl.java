@@ -65,7 +65,7 @@ public class MOOPTestServiceImpl {
     }
 
     public JobOffer findJobOfferByTitle(String title) {
-        return jobOfferRepository.findByTitleWithTechnologies(title)
+        return jobOfferRepository.findByTitleWithTechnologiesAndJobOfferHash(title)
                 .orElseThrow(JobOfferNotFoundException::new);
     }
 

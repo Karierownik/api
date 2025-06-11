@@ -57,6 +57,7 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
         //check if job offer hash was created
         String jobOfferHash = JobOfferHashGenerator.generateHash(jobOfferCreateDTO.title(), jobOfferCreateDTO.content());
         assertTrue(moopTestService.existsJobOfferHashByContent(jobOfferHash));
+        assertEquals(foundJobOffer.getJobOfferHash().getContent(), jobOfferHash);
     }
 
     @NotNull
