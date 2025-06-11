@@ -14,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -41,5 +42,17 @@ public class JobOfferIntegrationControllerImpl implements JobOfferIntegrationCon
                         JobOfferMapper.INSTANCE::toJobOfferHashDTO
                 ).toList()
         );
+    }
+
+    @Override
+    public ResponseEntity<Void> archiveJobOffers(List<UUID> jobOffers) {
+        jobOffers.forEach(id -> {
+            try {
+                jobOfferService.archiveJobOfferBySystem(id);
+            } catch (Exception e) {
+                // let the loop continue
+            }
+        });
+        return ResponseEntity.ok().build();
     }
 }

@@ -1,12 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
@@ -54,5 +49,6 @@ public interface JobOfferService {
     @PreAuthorize("hasRole('MODERATOR')")
     void archiveJobOffer(UUID id);
 
-
+    @PreAuthorize("permitAll()")
+    void archiveJobOfferBySystem(UUID id);
 }

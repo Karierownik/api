@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,8 +12,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferHashDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferSystemCreateDTO;
 
 import java.util.List;
-
-import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
+import java.util.UUID;
 
 @RequestMapping("/internal/job-offers")
 public interface JobOfferIntegrationController {
@@ -24,4 +24,9 @@ public interface JobOfferIntegrationController {
     @PreAuthorize("permitAll()")
     @GetMapping(path = "hash",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<JobOfferHashDTO>> findJobOffersHashes();
+
+    //MOOP-25
+    @PreAuthorize("permitAll()")
+    @PostMapping(value = "/archive", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> archiveJobOffers(@RequestBody @NotNull List<UUID> jobOffers);
 }

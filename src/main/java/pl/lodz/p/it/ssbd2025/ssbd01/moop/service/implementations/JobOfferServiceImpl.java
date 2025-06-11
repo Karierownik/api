@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
@@ -167,5 +168,20 @@ public class JobOfferServiceImpl implements JobOfferService {
     @Override
     public void archiveJobOffer(UUID id) {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = false)
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
+    public void archiveJobOfferBySystem(UUID id) {
+        jobOfferRepository.findById(id)
+                .ifPresent(jobOffer -> {
+                    jobOffer.setState(JobOfferState.ARCHIVED);
+                    jobOfferRepository.saveAndFlush(jobOffer);
+                });
     }
 }
