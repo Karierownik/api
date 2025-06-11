@@ -7,6 +7,8 @@ import org.mapstruct.factory.Mappers;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferSystemCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 
@@ -42,5 +44,26 @@ public interface JobOfferMapper {
     @Mapping(target = "location", ignore = true)
     @Mapping(target = "company", ignore = true)
     JobOffer toJobOffer(JobOfferCreateDTO jobOfferCreateDTO);
+
+
+    @Mapping(target = "title",source = "title")
+    @Mapping(target = "content",source = "description")
+    @Mapping(target = "location.name",source = "location")
+    @Mapping(target = "company.name",source = "company")
+    @Mapping(target = "originUrl",source ="redirectUrl")
+    @Mapping(target = "employmentType",source = "type",qualifiedByName = "mapType")
+    JobOffer toJobOffer(JobOfferSystemCreateDTO jobOfferSystemCreateDTO);
+
+    @Named("mapType")
+    default EmploymentType mapType(String type) {
+        return switch (type) {
+            case "full-time" -> EmploymentType.FULL_TIME;
+            case "part-time" -> EmploymentType.PART_TIME;
+            default -> EmploymentType.NO_PREFERENCE;
+        };
+    }
+
+
+
 
 }

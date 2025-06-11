@@ -19,6 +19,8 @@ public interface SpecialisationRepository extends Repository<Specialisation, UUI
 
     Optional<Specialisation> findByNameIgnoreCase(String name);
 
+    Optional<Specialisation>  findFirstByOrderByIdAsc();
+
     void delete(Specialisation specialisation);
 
     List<Specialisation> findAll();

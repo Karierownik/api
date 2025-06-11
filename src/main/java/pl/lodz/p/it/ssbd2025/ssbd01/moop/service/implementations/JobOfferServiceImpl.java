@@ -1,6 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferHaveAlready
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
 import java.time.LocalDate;
@@ -48,6 +52,48 @@ public class JobOfferServiceImpl implements JobOfferService {
     @Override
     public List<JobOffer> findAllPublishedJobOffers(String title) {
         return jobOfferRepository.findAllPublishedByTitle(title);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Retryable(
+            retryFor = DataIntegrityViolationException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
+    public void createUnverifiedJobOffer(JobOffer jobOffer) {
+        String hashContent = JobOfferHashGenerator.generateHash(jobOffer.getTitle(), jobOffer.getContent());
+        if (jobOfferHashRepository.existsJobOfferHashByContent(hashContent)) {
+            throw new DuplicatedJobOfferException();
+        }
+        if(jobOffer.getLocation() != null&&!jobOffer.getLocation().getName().isBlank()) {
+            String unifiedLocationName = LocationFormatter.unifyLocationName(jobOffer.getLocation().getName());
+            Location location = moopLocationRepository.findByName(unifiedLocationName)
+                    .orElseGet(() -> {
+                        Location newLocation = new Location(unifiedLocationName);
+                        // should throw DataIntegrityViolationException if name already exists
+                        return moopLocationRepository.saveAndFlush(newLocation);
+                    });
+            jobOffer.setLocation(location);
+        }
+
+        Company company = companyRepository.findByName(jobOffer.getCompany().getName()).orElseGet(() -> {
+            Company newCompany = new Company();
+            newCompany.setName(jobOffer.getCompany().getName());
+            // should throw DataIntegrityViolationException if name already exists
+            return companyRepository.saveAndFlush(newCompany);
+        });
+        jobOffer.setSpecialisation(
+                specialisationRepository.findFirstByOrderByIdAsc().orElseThrow(SpecialisationNotFoundException::new)
+        );
+        jobOffer.setCompany(company);
+        JobOfferHash jobOfferHash = new JobOfferHash();
+        jobOfferHash.setContent(hashContent);
+        jobOffer.setJobOfferHash(
+                jobOfferHashRepository.save(jobOfferHash)
+        );
+        jobOffer.setState(JobOfferState.PENDING);
+        jobOfferRepository.saveAndFlush(jobOffer);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
