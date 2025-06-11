@@ -65,7 +65,7 @@ public class JobOfferServiceImpl implements JobOfferService {
         }
         JobOfferHash jobOfferHash = new JobOfferHash();
         jobOfferHash.setContent(hashContent);
-        jobOfferHashRepository.save(jobOfferHash);
+        jobOffer.setJobOfferHash(jobOfferHash);
 
         Specialisation specialisation = specialisationRepository.findById(specialisationId).orElseThrow(SpecialisationNotFoundException::new);
         jobOffer.setSpecialisation(specialisation);
