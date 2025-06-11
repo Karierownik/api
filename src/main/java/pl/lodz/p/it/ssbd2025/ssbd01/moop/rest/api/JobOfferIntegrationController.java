@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,10 +12,10 @@ import java.util.List;
 
 import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
 
-@RequestMapping(APPLICATION_CONTEXT + "/internal/job-offers")
+@RequestMapping("/internal/job-offers")
 public interface JobOfferIntegrationController {
 
     @PreAuthorize("permitAll()")
-    @PostMapping
-    ResponseEntity<JobOfferSystemCreateDTO> createJobOffers(@RequestBody List<JobOfferSystemCreateDTO> dtoList);
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> createJobOffers(@RequestBody List<JobOfferSystemCreateDTO> dtoList);
 }
