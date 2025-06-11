@@ -139,14 +139,14 @@ public class ValidationConsts {
     public static final String JOB_OFFER_CONTENT_BLANK = "job.offer.content.blank";
     public static final int JOB_OFFER_TITLE_MIN_LENGTH = 2;
     public static final String JOB_OFFER_TITLE_TOO_SHORT = "job.offer.title.too.short";
-    public static final int JOB_OFFER_TITLE_MAX_LENGTH = 50;
+    public static final int JOB_OFFER_TITLE_MAX_LENGTH = 400;
     public static final String JOB_OFFER_TITLE_TOO_LONG = "job.offer.title.too.long";
     public static final int JOB_OFFER_CONTENT_MIN_LENGTH = 400;
     public static final String JOB_OFFER_CONTENT_TOO_SHORT = "job.offer.content.too.short";
     public static final int JOB_OFFER_CONTENT_MAX_LENGTH = 20480;
     public static final String JOB_OFFER_CONTENT_TOO_LONG = "job.offer.content.too.long";
     public static final String JOB_OFFER_COMPANY_NULL = "job.offer.company.null";
-    public static final int LOCATION_MAX_LENGTH = 20;
+    public static final int LOCATION_MAX_LENGTH = 70;
     public static final String JOB_OFFER_ORIGIN_URL_INVALID = "job.offer.origin.url.invalid";
     public static final int JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH = 50;
     public static final String JOB_OFFER_EXPERTISE_AREA_TOO_LONG = "job.offer.expertise.area.too.long";

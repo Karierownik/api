@@ -53,6 +53,9 @@ public interface JobOfferMapper {
 
     @Named("mapType")
     default EmploymentType mapType(String type) {
+        if (type == null) {
+            return EmploymentType.NO_PREFERENCE;
+        }
         return switch (type) {
             case "full-time" -> EmploymentType.FULL_TIME;
             case "part-time" -> EmploymentType.PART_TIME;
