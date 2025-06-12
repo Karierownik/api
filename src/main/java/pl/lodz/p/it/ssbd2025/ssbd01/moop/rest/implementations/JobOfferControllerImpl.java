@@ -10,6 +10,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferUpdateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
@@ -35,8 +36,12 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<List<JobOfferOutputDTO>> getMatchingJobOffers() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<List<JobOfferWithMatchScoreOutputDTO>> findMatchingJobOffers(String login) {
+        return ResponseEntity.ok(
+                jobOfferService.findJobOffersMatchingCandidate(login)
+                        .stream()
+                        .map(JobOfferMapper.INSTANCE::toJobOfferWithMatchScore)
+                        .toList());
     }
 
     @Override

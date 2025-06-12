@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public interface JobOfferService {
     void applyForJobOffer(String login, UUID jobOfferId);
 
     @PreAuthorize("hasRole('CANDIDATE')")
-    List<JobOffer> getJobOffersMatchingCandidate(String login);
+    List<JobOfferWithMatchScore> findJobOffersMatchingCandidate(String login);
 
     @PreAuthorize("permitAll()")
     List<JobOffer> getJobOffers();
