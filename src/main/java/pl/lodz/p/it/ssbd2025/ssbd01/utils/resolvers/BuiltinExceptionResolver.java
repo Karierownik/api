@@ -1,8 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.resolvers;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -12,7 +14,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
+
+import java.util.Map;
 
 @Hidden
 @Order(2)
@@ -20,32 +23,135 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 public class BuiltinExceptionResolver {
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ResponseEntity<MessageOutputDTO> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException e) {
-        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(new MessageOutputDTO(e.getMessage()));
+    public ResponseEntity<Map<String, Object>> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
+        Map<String, Object> problemDetails = detailsBuilder
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:unsupported-media-type." + kebabType)
+                .title("Unsupported media type")
+                .detail("Given media type is not supported")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<MessageOutputDTO> handleMethodNotAllowed(HttpRequestMethodNotSupportedException e) {
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(new MessageOutputDTO(e.getMessage()));
+    public ResponseEntity<Map<String, Object>> handleMethodNotAllowed(HttpRequestMethodNotSupportedException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
+        Map<String, Object> problemDetails = detailsBuilder
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:method-not-allowed." + kebabType)
+                .title("Method not allowed")
+                .detail("Method is not allowed")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.METHOD_NOT_ALLOWED.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.METHOD_NOT_ALLOWED)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<MessageOutputDTO> handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(e.getMessage()));
+    public ResponseEntity<Map<String, Object>> handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
+        Map<String, Object> problemDetails = detailsBuilder
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Bad request")
+                .detail("Arguments type mismatch")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<MessageOutputDTO> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(e.getMessage()));
+    public ResponseEntity<Map<String, Object>> handleHttpMessageNotReadable(HttpMessageNotReadableException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
+        Map<String, Object> problemDetails = detailsBuilder
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Message not readable")
+                .detail("Message is not readable")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<MessageOutputDTO> handleNoResourceFound(NoResourceFoundException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageOutputDTO(e.getMessage()));
+    public ResponseEntity<Map<String, Object>> handleNoResourceFound(NoResourceFoundException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
+        Map<String, Object> problemDetails = detailsBuilder
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:not-found." + kebabType)
+                .title("Not found")
+                .detail("Resource was not found")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.NOT_FOUND.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)
-    public ResponseEntity<MessageOutputDTO> handleMissingRequestHeader(MissingRequestHeaderException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(e.getMessage()));
+    public ResponseEntity<Map<String, Object>> handleMissingRequestHeader(MissingRequestHeaderException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
+        Map<String, Object> problemDetails = detailsBuilder
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Bad request")
+                .detail("Header is missing")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 }
