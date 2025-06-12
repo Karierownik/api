@@ -4,7 +4,12 @@ import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
@@ -15,8 +20,10 @@ import java.util.UUID;
 
 import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLICATION_CONTEXT;
 
-
+@RestController
 @RequestMapping(APPLICATION_CONTEXT + "/job-offers")
+@Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public interface JobOfferController {
 
     //MOOP-4
@@ -27,7 +34,7 @@ public interface JobOfferController {
     //MOOP-5
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @GetMapping("/matching")
-    ResponseEntity<List<JobOfferOutputDTO>> getMatchingJobOffers();
+    ResponseEntity<List<JobOfferWithMatchScoreOutputDTO>> findMatchingJobOffers(@AuthenticationPrincipal String login);
 
     //MOOP-6 -> MOOP-8
     @PreAuthorize("permitAll()")

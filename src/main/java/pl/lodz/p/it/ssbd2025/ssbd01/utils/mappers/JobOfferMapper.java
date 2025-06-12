@@ -4,10 +4,14 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferWithMatchScoreOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -23,11 +27,15 @@ public interface JobOfferMapper {
     @Mapping(source = "company.name", target = "companyName")
     JobOfferDetailsOutputDTO toJobOfferDetailsOutputDto(JobOffer jobOffer);
 
+    @Named("mapToJobOffer")
     @Mapping(source = "technologies", target = "technologies", qualifiedByName = "mapTechnologies")
     @Mapping(source = "specialisation.name", target = "specialisationName")
     @Mapping(source = "location.name", target = "locationName")
     @Mapping(source = "company.name", target = "companyName")
     JobOfferOutputDTO toJobOfferOutputDto(JobOffer jobOffer);
+
+    @Mapping(source = "jobOffer", target = "jobOffer", qualifiedByName = "mapToJobOffer")
+    JobOfferWithMatchScoreOutputDTO toJobOfferWithMatchScore(JobOfferWithMatchScore jobOfferWithMatchScore);
 
     @Named("mapTechnologies")
     default Set<String> mapTechnologies(Set<Technology> technologies) {

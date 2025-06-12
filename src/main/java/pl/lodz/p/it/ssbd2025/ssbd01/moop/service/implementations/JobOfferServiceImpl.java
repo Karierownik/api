@@ -15,10 +15,12 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferHaveAlready
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -34,6 +36,7 @@ public class JobOfferServiceImpl implements JobOfferService {
     private final MOOPLocationRepository moopLocationRepository;
     private final CompanyRepository companyRepository;
     private final JobOfferHashRepository jobOfferHashRepository;
+    private final ProfileRepository profileRepository;
 
     @Override
     public void applyForJobOffer(String login, UUID jobOfferId) {
@@ -41,8 +44,16 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Override
-    public List<JobOffer> getJobOffersMatchingCandidate(String login) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public List<JobOfferWithMatchScore> findJobOffersMatchingCandidate(String login) {
+        Profile profile = profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileNotFoundException::new);
+
+        return jobOfferRepository.findAllByState(JobOfferState.PUBLISHED)
+                .stream()
+                .map(jobOffer -> new JobOfferWithMatchScore(jobOffer, profile))
+                .filter(jobOfferWithMatchScore -> jobOfferWithMatchScore.getMatchScore() >= 40)
+                .sorted(Collections.reverseOrder())
+                .limit(5)
+                .toList();
     }
 
     @Override
