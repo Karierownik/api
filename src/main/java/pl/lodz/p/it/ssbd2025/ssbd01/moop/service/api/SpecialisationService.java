@@ -14,13 +14,13 @@ public interface SpecialisationService {
     List<Specialisation> getSpecialisations(String filter);
 
     @PreAuthorize("permitAll()")
-    Specialisation getSpecialisationById(UUID id);
+    Specialisation findSpecialisationById(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
     Specialisation createSpecialisation(Specialisation specialisation, UUID domainId);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    Specialisation updateSpecialisation(Specialisation specialisation);
+    Specialisation updateSpecialisation(Specialisation specialisation, UUID specialisationId ,UUID domainId);
 
     @PreAuthorize("hasRole('MODERATOR')")
     void deleteSpecialisation(UUID id);

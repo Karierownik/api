@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
@@ -11,6 +12,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationOutput
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.SpecialisationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.SpecialisationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
@@ -53,12 +55,29 @@ public class SpecialisationControllerImpl implements SpecialisationController {
 
     @Override
     public ResponseEntity<SpecialisationOutputForUpdateDTO> getSpecialisationForUpdate(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        Specialisation specialisation = specialisationService.findSpecialisationById(id);
+        SpecialisationOutputForUpdateDTO specialisationOutputForUpdateDTO = SpecialisationMapper.INSTANCE.toSpecialisationOutputForUpdateDTO(specialisation);
+        return ResponseEntity.ok()
+                .eTag(specialisationOutputForUpdateDTO.obtainEtag())
+                .body(specialisationOutputForUpdateDTO);
     }
 
     @Override
-    public ResponseEntity<SpecialisationOutputDTO> updateSpecialisation(UUID id, SpecialisationUpdateDTO specialisationDTO) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<SpecialisationOutputDTO> updateSpecialisation(String ifMatch, @Valid //UUID id, ID already present in DTO for
+                                                                        SpecialisationUpdateDTO specialisationDTO) {
+        String etag = specialisationDTO.obtainEtag();
+
+        if (!etag.equals(ifMatch.replace("\"", ""))) {
+            throw new PreconditionFailedException();
+        }
+
+        Specialisation specialisation = SpecialisationMapper.INSTANCE.toSpecialisation(specialisationDTO);
+        UUID specialisationId = specialisationDTO.id();
+        UUID domainId = specialisationDTO.domainId();
+        Specialisation updatedSpecialisation = specialisationService.updateSpecialisation(specialisation, specialisationId, domainId);
+
+        return ResponseEntity.ok(SpecialisationMapper.INSTANCE.toSpecialisationOutputDTO(updatedSpecialisation));
+
     }
 
     @Override

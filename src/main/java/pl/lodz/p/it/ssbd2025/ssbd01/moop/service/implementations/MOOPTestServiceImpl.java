@@ -65,6 +65,10 @@ public class MOOPTestServiceImpl {
         return specialisationRepository.findByNameIgnoreCase(name).orElseThrow(SpecialisationNotFoundException::new);
     }
 
+    public Specialisation findSpecialisationById(UUID id) {
+        return specialisationRepository.findById(id).orElseThrow(SpecialisationNotFoundException::new);
+    }
+
     public JobOffer findJobOfferByTitle(String title) {
         return jobOfferRepository.findByTitleWithTechnologiesAndJobOfferHash(title)
                 .orElseThrow(JobOfferNotFoundException::new);
