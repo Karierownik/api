@@ -43,9 +43,9 @@ public abstract class TechnologyIntegrationTestBase extends IntegrationTestBase 
 
     void createInitialTechnologies() {
         List<Technology> technologies = List.of(
-                new Technology("Nie podoba", "Mi sie", 0, null),
+                new Technology("Nie podoba", "Mi sie no, szczególnie że nie spełniają wymogów Walidacji", 0, null),
                 new Technology("W jaki sposob", "inicjalizujemy", 1, null),
-                new Technology("Dane", "data processing engine", 3, null),
+                new Technology("Dane ", "data processing engine", 3, null),
                 new Technology("MongoDB", "NoSql Document Database", 0, null)
         );
         technologyList = moopTestService.saveAllTechnologies(technologies);
