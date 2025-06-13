@@ -105,6 +105,7 @@ public class JobOfferServiceImpl implements JobOfferService {
                 jobOfferHashRepository.save(jobOfferHash)
         );
         jobOffer.setState(JobOfferState.PENDING);
+        jobOffer.setExternalOffer(true);
         jobOfferRepository.saveAndFlush(jobOffer);
     }
 
@@ -173,7 +174,7 @@ public class JobOfferServiceImpl implements JobOfferService {
 
     @Override
     public List<JobOffer> findAllJobOffersWithHash() {
-        return jobOfferRepository.findAllWithJobOfferHashBy();
+        return jobOfferRepository.findAllByJobOfferHashIsNotNullAndIsExternalOfferIsTrue();
     }
 
     @Override
