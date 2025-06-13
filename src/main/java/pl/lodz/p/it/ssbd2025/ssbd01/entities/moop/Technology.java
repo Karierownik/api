@@ -5,7 +5,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,12 +32,19 @@ public class Technology extends AbstractEntity {
 
     @NotNull
     @Column(name = DatabaseConsts.TECHNOLOGY_NAME, unique = true, nullable = false, length = ValidationConsts.TECHNOLOGY_NAME_MAX_LENGTH)
+    @NotBlank(message = ValidationConsts.TECHNOLOGY_NAME_BLANK)
+    @Size(min = ValidationConsts.TECHNOLOGY_NAME_MIN_LENGTH, message = ValidationConsts.TECHNOLOGY_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.TECHNOLOGY_NAME_MAX_LENGTH, message = ValidationConsts.TECHNOLOGY_NAME_TOO_LONG)
     private String name;
 
     @Column(name = DatabaseConsts.TECHNOLOGY_DESCRIPTION, unique = true, nullable = false, length = ValidationConsts.TECHNOLOGY_DESCRIPTION_MAX_LENGTH)
+    @NotBlank(message = ValidationConsts.TECHNOLOGY_DESCRIPTION_BLANK)
+    @Size(min = ValidationConsts.TECHNOLOGY_DESCRIPTION_MIN_LENGTH, message = ValidationConsts.TECHNOLOGY_DESCRIPTION_TOO_SHORT)
+    @Size(max = ValidationConsts.TECHNOLOGY_DESCRIPTION_MAX_LENGTH, message = ValidationConsts.TECHNOLOGY_DESCRIPTION_TOO_LONG)
     private String description;
 
     @Column(name = DatabaseConsts.TECHNOLOGY_JOB_OFFER_COUNT, nullable = false, columnDefinition = "integer default 0 CHECK (job_offer_count >= 0)")
+    @Min(0)
     private int jobOfferCount = 0;
 
     @Column(name = DatabaseConsts.TECHNOLOGY_IMAGE_URL, nullable = true, length = ValidationConsts.TECHNOLOGY_IMAGE_URL_MAX_LENGTH)
