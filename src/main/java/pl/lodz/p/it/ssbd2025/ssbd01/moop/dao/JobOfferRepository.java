@@ -34,7 +34,7 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID> {
     List<JobOffer> findAllPublishedByTitle(String title);
 
     @EntityGraph(attributePaths = {"jobOfferHash"})
-    List<JobOffer> findAllWithJobOfferHashBy();
+    List<JobOffer> findAllByJobOfferHashIsNotNullAndIsExternalOfferIsTrue();
 
     JobOffer save(JobOffer jobOffer);
 
