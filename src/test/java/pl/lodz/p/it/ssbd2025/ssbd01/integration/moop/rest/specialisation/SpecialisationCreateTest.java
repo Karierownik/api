@@ -151,7 +151,9 @@ public class SpecialisationCreateTest extends SpecialisationIntegrationTestBase 
                 Arguments.of("A", "Description", UUID.randomUUID(), SPECIALISATION_NAME_TOO_SHORT),
                 Arguments.of("Specialisation", "D", UUID.randomUUID(), SPECIALISATION_DESCRIPTION_TOO_SHORT),
                 Arguments.of("a".repeat(100), "Description", UUID.randomUUID(), SPECIALISATION_NAME_TOO_LONG),
-                Arguments.of("Specialisation", "a".repeat(1000), UUID.randomUUID(), SPECIALISATION_DESCRIPTION_TOO_LONG)
+                Arguments.of("Specialisation", "a".repeat(1000), UUID.randomUUID(), SPECIALISATION_DESCRIPTION_TOO_LONG),
+                Arguments.of("Specialisation123", "Description", UUID.randomUUID(), SPECIALISATION_NAME_INVALID_FORMAT),
+                Arguments.of("Sp3ci@lis@t!0n", "Description", UUID.randomUUID(), SPECIALISATION_NAME_INVALID_FORMAT)
         );
     }
 

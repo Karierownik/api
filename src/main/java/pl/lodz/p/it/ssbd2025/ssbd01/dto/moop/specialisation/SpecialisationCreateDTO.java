@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
@@ -15,6 +16,7 @@ public record SpecialisationCreateDTO(
         @NotBlank(message = ValidationConsts.SPECIALISATION_NAME_BLANK)
         @Size(min = ValidationConsts.SPECIALISATION_NAME_MIN_LENGTH, message = ValidationConsts.SPECIALISATION_NAME_TOO_SHORT)
         @Size(max = ValidationConsts.SPECIALISATION_NAME_MAX_LENGTH, message = ValidationConsts.SPECIALISATION_NAME_TOO_LONG)
+        @Pattern(regexp = "^[A-Za-z\\- ]+$", message = ValidationConsts.SPECIALISATION_NAME_INVALID_FORMAT)
         String name,
 
         @Sensitive
