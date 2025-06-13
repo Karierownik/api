@@ -84,6 +84,7 @@ public class ValidationConsts {
     public static final String SPECIALISATION_NAME_BLANK = "specialisation.name.blank";
     public static final String SPECIALISATION_NAME_TOO_SHORT = "specialisation.name.too.short";
     public static final String SPECIALISATION_NAME_TOO_LONG = "specialisation.name.too.long";
+    public static final String SPECIALISATION_NAME_INVALID_FORMAT = "specialisation.name.invalid.format";
     public static final String SPECIALISATION_DESCRIPTION_BLANK = "specialisation.description.blank";
     public static final String SPECIALISATION_DESCRIPTION_TOO_SHORT = "specialisation.description.too.short";
     public static final String SPECIALISATION_DESCRIPTION_TOO_LONG = "specialisation.description.too.long";
