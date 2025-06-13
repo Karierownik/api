@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,8 +35,9 @@ public interface SpecialisationController {
     ResponseEntity<SpecialisationOutputForUpdateDTO> getSpecialisationForUpdate(@PathVariable UUID id);
 
     @PreAuthorize("hasAnyRole('MODERATOR')")
-    @PatchMapping("/{id}")
-    ResponseEntity<SpecialisationOutputDTO> updateSpecialisation(@PathVariable UUID id, @RequestBody SpecialisationUpdateDTO specialisationDTO);
+    @PatchMapping()// ID already present in DTO for
+    ResponseEntity<SpecialisationOutputDTO> updateSpecialisation(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch, //@PathVariable UUID id,
+                                                                 @RequestBody SpecialisationUpdateDTO specialisationDTO);
 
     //MOOP-21
     @PreAuthorize("hasAnyRole('MODERATOR')")
