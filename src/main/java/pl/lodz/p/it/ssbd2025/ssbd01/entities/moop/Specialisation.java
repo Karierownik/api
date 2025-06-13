@@ -1,7 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,17 +25,24 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @NoArgsConstructor
 public class Specialisation extends AbstractEntity {
 
-    @NotNull
+
     @Column(name = DatabaseConsts.SPECIALISATION_NAME, unique = true, nullable = false, length = ValidationConsts.SPECIALISATION_NAME_MAX_LENGTH)
+    @NotBlank(message = ValidationConsts.SPECIALISATION_NAME_BLANK)
+    @Size(min = ValidationConsts.SPECIALISATION_NAME_MIN_LENGTH, message = ValidationConsts.SPECIALISATION_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.SPECIALISATION_NAME_MAX_LENGTH, message = ValidationConsts.SPECIALISATION_NAME_TOO_LONG)
+    @Pattern(regexp = "^[A-Za-z\\- ]+$", message = ValidationConsts.SPECIALISATION_NAME_INVALID_FORMAT)
     private String name;
 
     @Column(name = DatabaseConsts.SPECIALISATION_DESCRIPTION, nullable = false, length = ValidationConsts.SPECIALISATION_DESCRIPTION_MAX_LENGTH)
+    @NotBlank(message = ValidationConsts.SPECIALISATION_DESCRIPTION_BLANK)
+    @Size(min = ValidationConsts.SPECIALISATION_DESCRIPTION_MIN_LENGTH, message = ValidationConsts.SPECIALISATION_DESCRIPTION_TOO_SHORT)
+    @Size(max = ValidationConsts.SPECIALISATION_DESCRIPTION_MAX_LENGTH, message = ValidationConsts.SPECIALISATION_DESCRIPTION_TOO_LONG)
     private String description;
 
     @ManyToOne
     @JoinColumn(name = DatabaseConsts.SPECIALISATION_DOMAIN_DOMAIN_ID, nullable = false,
                 referencedColumnName = DatabaseConsts.ID,
                 foreignKey = @ForeignKey(name = DatabaseConsts.SPECIALISATION_DOMAIN_DOMAIN_ID_FK))
+    @NotNull(message = ValidationConsts.SPECIALISATION_DOMAIN_ID_NULL)
     private Domain domain;
-
 }
