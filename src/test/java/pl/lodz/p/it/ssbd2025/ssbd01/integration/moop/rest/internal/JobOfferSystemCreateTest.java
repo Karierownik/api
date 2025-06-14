@@ -2,21 +2,18 @@ package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.internal;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
-import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferSystemCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
-import pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.joboffer.JobOfferIntegrationTestBase;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
-import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
 
@@ -26,7 +23,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
         List<JobOfferSystemCreateDTO> dtoList = List.of(
                 new JobOfferSystemCreateDTO(
                         "Senior Java Developer",
-                        "New York, NY",
+                        "New York",
                         "TechCorp Inc.",
                         "Looking for an experienced Java developer with Spring Boot knowledge",
                         "full-time",
@@ -50,7 +47,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                 ),
                 new JobOfferSystemCreateDTO(
                         "Data Scientist",
-                        "Boston, MA",
+                        "Boston",
                         "DataAnalytics Co.",
                         "Work with big data and machine learning models",
                         "Full-time",
@@ -62,7 +59,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                 ),
                 new JobOfferSystemCreateDTO(
                         "DevOps Engineer",
-                        "Austin, TX",
+                        "Austin",
                         "CloudServices Ltd.",
                         "Implement CI/CD pipelines and cloud infrastructure",
                         "Full-time",
@@ -107,10 +104,15 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
 
             JobOffer actual = actualMap.get(title);
             assertEquals(expected.title(), actual.getTitle());
-            assertEquals(LocationFormatter.unifyLocationName(expected.location()), actual.getLocation().getName());
             assertEquals(expected.company(), actual.getCompany().getName());
             assertEquals(expected.description(), actual.getContent());
             assertEquals(expected.redirectUrl(), actual.getOriginUrl());
+            if (expected.location() == null || expected.location().isBlank()) {
+                assertNull(actual.getLocation(), "Expected location to be null for empty input, but was: " + actual.getLocation());
+            } else {
+                assertNotNull(actual.getLocation(), "Expected location to not be null for non-empty input");
+                assertEquals(LocationFormatter.unifyLocationName(expected.location()), actual.getLocation().getName());
+            }
         });
     }
 

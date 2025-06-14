@@ -178,13 +178,10 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
     @Test
     void shouldNotResetPasswordWhenPasswordHaveBeenUsedBeforeTest() {
         String newPassword = "newPassword123";
-        Account testAdmin = new Account("Nowy", passwordEncoder.encode("P@ssword"), "Adam", "Adamski", "adam@gmail.com", "EN");
-        testAdmin.setActive(true);
-        testAdmin.setVerified(true);
-        testAdmin.getOldPasswordHashes().add(passwordEncoder.encode(newPassword));
-        testService.saveAndFlush(testAdmin);
+        admin.getOldPasswordHashes().add(passwordEncoder.encode(newPassword));
+        testService.saveAndFlush(admin);
 
-        Token token = new Token(TokenType.PASSWORD_RESET, testAdmin, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
+        Token token = new Token(TokenType.PASSWORD_RESET, admin, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
         testService.saveAndFlush(token);
         String encodedTokenId = Base64UUIDencoder.encode(token.getId());
         AccountUpdatePasswordDTO accountUpdatePasswordDTO = new AccountUpdatePasswordDTO(newPassword, encodedTokenId);
@@ -198,9 +195,10 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.PASSWORD_HAVE_BEEN_USED_BEFORE_EXCEPTION));
 
-        Account updatedAccount = testService.findByLogin(testAdmin.getLogin());
+        Account updatedAccount = testService.findByLogin(admin.getLogin());
         assertFalse(passwordEncoder.matches(newPassword, updatedAccount.getPasswordHash()));
-        assertTrue(passwordEncoder.matches("P@ssword", updatedAccount.getPasswordHash()));
+        System.out.println("Updated password hash: " + updatedAccount.getPasswordHash());
+        assertTrue(passwordEncoder.matches("P@ssw0rd!", updatedAccount.getPasswordHash()));
     }
 
     @Test

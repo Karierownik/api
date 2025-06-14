@@ -2,7 +2,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.mok;
 
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,22 +31,36 @@ import java.util.Set;
 @AllArgsConstructor
 public class Account extends AbstractEntity {
 
+    @NotBlank(message = ValidationConsts.ACCOUNT_LOGIN_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_LOGIN_MIN_LENGTH, message = ValidationConsts.ACCOUNT_LOGIN_TOO_SHORT)
+    @Size(max = ValidationConsts.ACCOUNT_LOGIN_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LOGIN_TOO_LONG)
     @Column(name = DatabaseConsts.ACCOUNT_LOGIN, unique = true, nullable = false, length = ValidationConsts.ACCOUNT_LOGIN_MAX_LENGTH, updatable = false)
     private String login;
 
-    @Column(name = DatabaseConsts.ACCOUNT_PASSWORD_HASH, nullable = false, length = ValidationConsts.PASSWORD_HASH_MAX_LENGTH)
+    @NotBlank(message = ValidationConsts.ACCOUNT_PASSWORD_HASH_BLANK)
+    @Column(name = DatabaseConsts.ACCOUNT_PASSWORD_HASH, nullable = false)
     private String passwordHash;
 
+    @NotBlank(message = ValidationConsts.ACCOUNT_FIRST_NAME_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_FIRST_NAME_MIN_LENGTH, message = ValidationConsts.ACCOUNT_FIRST_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_FIRST_NAME_TOO_LONG)
     @Column(name = DatabaseConsts.ACCOUNT_FIRST_NAME, nullable = false, length = ValidationConsts.ACCOUNT_FIRST_NAME_MAX_LENGTH)
     private String firstName;
 
+    @NotBlank(message = ValidationConsts.ACCOUNT_LAST_NAME_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_LAST_NAME_MIN_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH, message = ValidationConsts.ACCOUNT_LAST_NAME_TOO_LONG)
     @Column(name = DatabaseConsts.ACCOUNT_LAST_NAME, nullable = false, length = ValidationConsts.ACCOUNT_LAST_NAME_MAX_LENGTH)
     private String lastName;
 
+    @NotBlank(message = ValidationConsts.ACCOUNT_EMAIL_BLANK)
+    @Email(message = ValidationConsts.ACCOUNT_EMAIL_INVALID_FORMAT)
     @Column(name = DatabaseConsts.ACCOUNT_EMAIL, unique = true, nullable = false, length = ValidationConsts.EMAIL_MAX_LENGTH)
     private String email;
 
-    @Column(name = DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false, length = ValidationConsts.ACCOUNT_LANGUAGE_MAX_LENGTH)
+    @NotBlank(message = ValidationConsts.ACCOUNT_LANGUAGE_BLANK)
+    @Size(min = ValidationConsts.ACCOUNT_LANGUAGE_LENGTH_INT, max = ValidationConsts.ACCOUNT_LANGUAGE_LENGTH_INT)
+    @Column(name = DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false, length = ValidationConsts.ACCOUNT_LANGUAGE_LENGTH_INT)
     private String language;
 
     @Column(name = DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false, columnDefinition = "boolean default false")
@@ -63,6 +78,7 @@ public class Account extends AbstractEntity {
     @Column(name = DatabaseConsts.ACCOUNT_BLOCKED_FOR_INACTIVITY, nullable = false, columnDefinition = "boolean default false")
     private boolean blockedForInactivity = false;
 
+    @Valid
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_LOCATION_ID,
             referencedColumnName = DatabaseConsts.ID,
@@ -70,12 +86,17 @@ public class Account extends AbstractEntity {
     )
     private Location location;
 
+    @Future(message = ValidationConsts.ACCOUNT_BLOCKED_TILL_FUTURE)
     @Column(name = DatabaseConsts.ACCOUNT_BLOCKED_TILL)
     private LocalDateTime blockedTill;
 
+    @PastOrPresent(message = ValidationConsts.ACCOUNT_LAST_BLOCKED_PAST_OR_PRESENT)
     @Column(name = DatabaseConsts.ACCOUNT_LAST_BLOCKED)
     private LocalDateTime lastBlocked;
 
+    @NotEmpty(message = ValidationConsts.ROLE_NAMES_IS_EMPTY)
+    @Size(min = ValidationConsts.ACCOUNT_MIN_SIZE_ROLES, max = ValidationConsts.ACCOUNT_MAX_SIZE_ROLES, message = ValidationConsts.ACCOUNT_ROLES_SIZE)
+    @Valid
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
     @JoinTable(
             indexes = {
@@ -97,8 +118,8 @@ public class Account extends AbstractEntity {
 
     private Set<Role> roles = new HashSet<>();
 
-    @NotNull
-    @Column(nullable = false, length = ValidationConsts.PASSWORD_HASH_MAX_LENGTH)
+    @NotNull(message = ValidationConsts.ACCOUNT_OLD_PASSWORD_HASHES_NULL)
+    @Column(nullable = false)
     @ElementCollection
     @CollectionTable(
             name = DatabaseConsts.ACCOUNT_PASSWORD_HASHES,

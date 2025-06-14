@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +27,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @AllArgsConstructor
 public class Location extends AbstractEntity {
 
+    @NotBlank(message = ValidationConsts.LOCATION_NAME_BLANK)
+    @Pattern(regexp = "^$|^(?=.{3,30}$)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,}(?:[\\s-][A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,})*)$", message = ValidationConsts.ACCOUNT_LOCATION_INVALID_FORMAT)
     @Column(name = DatabaseConsts.LOCATION_NAME, unique = true, nullable = false, length = ValidationConsts.LOCATION_MAX_LENGTH)
     private String name;
 

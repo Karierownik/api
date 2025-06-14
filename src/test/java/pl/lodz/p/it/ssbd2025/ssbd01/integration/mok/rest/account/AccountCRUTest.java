@@ -89,7 +89,7 @@ class AccountCRUTest extends AccountIntegrationTestBase {
         Set<RoleName> roles = new HashSet<>(Arrays.asList(RoleName.MODERATOR, RoleName.CANDIDATE));
         return Stream.of(
                 Arguments.of(ACCOUNT_PASSWORD_BLANK, new AccountCreateWithRolesDTO(TEST_LOGIN, "       ", TEST_EMAIL, TEST_FIRST_NAME, TEST_LAST_NAME, roles)),
-                Arguments.of(ROLE_NAMES_IS_NULL, new AccountCreateWithRolesDTO(TEST_LOGIN, TEST_PASSWORD, TEST_EMAIL, TEST_FIRST_NAME, TEST_LAST_NAME, null)),
+                Arguments.of(ROLE_NAMES_IS_EMPTY, new AccountCreateWithRolesDTO(TEST_LOGIN, TEST_PASSWORD, TEST_EMAIL, TEST_FIRST_NAME, TEST_LAST_NAME, null)),
                 Arguments.of(ROLE_NAMES_IS_EMPTY, new AccountCreateWithRolesDTO(TEST_LOGIN, TEST_PASSWORD, TEST_EMAIL, TEST_FIRST_NAME, TEST_LAST_NAME, new HashSet<RoleName>())),
                 Arguments.of(ACCOUNT_EMAIL_INVALID_FORMAT, new AccountCreateWithRolesDTO(TEST_LOGIN, TEST_PASSWORD, "invalidEmail", TEST_FIRST_NAME, TEST_LAST_NAME, roles)),
                 Arguments.of(ACCOUNT_FIRST_NAME_TOO_SHORT, new AccountCreateWithRolesDTO(TEST_LOGIN, TEST_PASSWORD, TEST_EMAIL, "a", TEST_LAST_NAME, roles)),
