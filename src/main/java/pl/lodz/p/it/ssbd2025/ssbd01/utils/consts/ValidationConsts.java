@@ -80,7 +80,7 @@ public class ValidationConsts {
     public static final int SPECIALISATION_NAME_MAX_LENGTH = 50;
     public static final int SPECIALISATION_DESCRIPTION_MIN_LENGTH = 10;
     public static final int SPECIALISATION_DESCRIPTION_MAX_LENGTH = 400;
-
+    public static final String SPECIALISATION_ID_NULL = "specialisation.id.null";
     public static final String SPECIALISATION_NAME_BLANK = "specialisation.name.blank";
     public static final String SPECIALISATION_NAME_TOO_SHORT = "specialisation.name.too.short";
     public static final String SPECIALISATION_NAME_TOO_LONG = "specialisation.name.too.long";
