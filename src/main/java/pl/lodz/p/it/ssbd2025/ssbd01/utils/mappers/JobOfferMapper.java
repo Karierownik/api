@@ -55,6 +55,7 @@ public interface JobOfferMapper {
     @Mapping(target = "company.name",source = "company")
     @Mapping(target = "originUrl",source ="redirectUrl")
     @Mapping(target = "employmentType",source = "type",qualifiedByName = "mapType")
+    @Mapping(target = "workMode", constant = "NO_PREFERENCE")
     JobOffer toJobOffer(JobOfferSystemCreateDTO jobOfferSystemCreateDTO);
 
     @Named("mapLocation")
