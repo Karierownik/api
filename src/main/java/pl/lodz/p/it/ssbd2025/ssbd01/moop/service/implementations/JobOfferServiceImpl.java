@@ -212,8 +212,23 @@ public class JobOfferServiceImpl implements JobOfferService {
     public void archiveJobOfferBySystem(UUID id) {
         jobOfferRepository.findById(id)
                 .ifPresent(jobOffer -> {
-                    jobOffer.setState(JobOfferState.ARCHIVED);
-                    jobOfferRepository.saveAndFlush(jobOffer);
+                    if (!jobOffer.isExternalOffer() || jobOffer.getState().equals(JobOfferState.ARCHIVED)) {
+                        return;
+                    }
+
+                    if (jobOffer.getState().equals(JobOfferState.PUBLISHED)) {
+                        jobOffer.getTechnologies().forEach(technology ->
+                                technology.setJobOfferCount(technology.getJobOfferCount() - 1)
+                        );
+                        jobOffer.getTechnologies().clear();
+                        jobOffer.setState(JobOfferState.ARCHIVED);
+                        jobOfferRepository.saveAndFlush(jobOffer);
+                        return;
+                    }
+
+                    if (jobOffer.getState().equals(JobOfferState.PENDING)) {
+                        jobOfferRepository.delete(jobOffer);
+                    }
                 });
     }
 }

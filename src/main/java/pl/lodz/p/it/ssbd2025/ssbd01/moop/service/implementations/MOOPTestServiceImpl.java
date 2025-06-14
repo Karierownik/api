@@ -78,6 +78,11 @@ public class MOOPTestServiceImpl {
                 .orElseThrow(JobOfferNotFoundException::new);
     }
 
+    public JobOffer findJobOfferById(UUID id) {
+        return jobOfferRepository.findById(id)
+                .orElseThrow(JobOfferNotFoundException::new);
+    }
+
     public boolean existsJobOfferHashByContent(String content) {
         return jobOfferHashRepository.existsJobOfferHashByContent(content);
     }
