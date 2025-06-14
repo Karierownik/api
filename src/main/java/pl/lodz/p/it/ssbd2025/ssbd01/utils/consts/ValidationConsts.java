@@ -18,6 +18,7 @@ public class ValidationConsts {
     public static final int ACCOUNT_PASSWORD_MIN_LENGTH = 8;
     public static final int ACCOUNT_PASSWORD_MAX_LENGTH = 50;
     public static final String ACCOUNT_PASSWORD_BLANK = "account.password.blank";
+    public static final String ACCOUNT_PASSWORD_HASH_BLANK = "account.password.hash.blank";
     public static final String ACCOUNT_PASSWORD_TOO_SHORT = "account.password.too.short";
     public static final String ACCOUNT_PASSWORD_TOO_LONG = "account.password.too.long";
     public static final int ACCOUNT_FIRST_NAME_MIN_LENGTH = 2;
@@ -35,10 +36,18 @@ public class ValidationConsts {
     public static final String ACCOUNT_EMAIL_BLANK = "account.email.blank";
     public static final String ACCOUNT_EMAIL_INVALID_FORMAT = "account.email.invalid.format";
 
+    public static final String ACCOUNT_BLOCKED_TILL_FUTURE = "account.blocked.till.must.be.future";
+    public static final String ACCOUNT_LAST_BLOCKED_PAST_OR_PRESENT = "account.last.blocked.must.be.past.or.present";
+
+    public static final int ACCOUNT_MIN_SIZE_ROLES = 1;
+    public static final int ACCOUNT_MAX_SIZE_ROLES = 3;
+    public static final String ACCOUNT_ROLES_SIZE = "account.roles.size.must.be.between." + ACCOUNT_MIN_SIZE_ROLES + " and " + ACCOUNT_MAX_SIZE_ROLES;
+
     public static final int EMAIL_MAX_LENGTH = 50;
     public static final int ACCOUNT_LANGUAGE_MAX_LENGTH = 25;
 
     public static final int PASSWORD_HASH_MAX_LENGTH = 255;
+    public static final String ACCOUNT_OLD_PASSWORD_HASHES_NULL = "account.old.password.hashes.null";
 
     public static final String ACCOUNT_TOKEN_BLANK = "account.token.blank";
 
@@ -53,6 +62,7 @@ public class ValidationConsts {
     public static final String ACCOUNT_LANGUAGE_LENGTH = "account.language.length";
 
     public static final String ACCOUNT_LOCATION_INVALID_FORMAT = "account.location.invalid.format";
+    public static final String LOCATION_NAME_BLANK = "location.name.blank";
 
     /* domain*/
 

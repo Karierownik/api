@@ -88,6 +88,7 @@ public class MOKTestServiceImpl {
     public Account createAccountWithPasswordChangeRequired() {
         String passwordHash = passwordEncoder.encode("P@ssw0rd!");
         Account account = new Account("passwordchangerequired", passwordHash, "passwordchangerequired@gmail.com", "Admin", "Admin", "PL");
+        account.getRoles().add(findByRoleName(RoleName.CANDIDATE));
         account.setPasswordChangeRequired(true);
         account.setVerified(true);
         mokAccountRepository.save(account);

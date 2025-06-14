@@ -1,6 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
@@ -39,7 +42,6 @@ public record AccountCreateWithRolesDTO (
     String lastName,
 
     @NotEmpty(message = ValidationConsts.ROLE_NAMES_IS_EMPTY)
-    @NotNull(message = ValidationConsts.ROLE_NAMES_IS_NULL)
     Set<RoleName> roleNames
 ) implements SensitiveToString {
     @SneakyThrows

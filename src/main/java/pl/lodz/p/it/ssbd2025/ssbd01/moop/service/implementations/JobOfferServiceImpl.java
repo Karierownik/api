@@ -80,7 +80,7 @@ public class JobOfferServiceImpl implements JobOfferService {
         if (jobOfferHashRepository.existsJobOfferHashByContent(hashContent)) {
             throw new DuplicatedJobOfferException();
         }
-        if(jobOffer.getLocation() != null&&!jobOffer.getLocation().getName().isBlank()) {
+        if (jobOffer.getLocation() != null) {
             String unifiedLocationName = LocationFormatter.unifyLocationName(jobOffer.getLocation().getName());
             Location location = moopLocationRepository.findByName(unifiedLocationName)
                     .orElseGet(() -> {

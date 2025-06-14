@@ -1,6 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.unit.mok.services;
 
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -159,6 +163,22 @@ class AccountServiceTest {
                 () ->accountService.removeRoleFromAccount(admin.getId(), adminRole.getRoleName()));
     }
 
+    @Test
+    void accountShouldFailValidationWhenPasswordHashIsBlank() {
+        Account account = new Account();
+        account.setLogin("validLogin");
+        account.setPasswordHash("   "); // <- błąd
+        account.setFirstName("John");
+        account.setLastName("Doe");
+        account.setEmail("john.doe@example.com");
+        account.setLanguage("en");
+        account.setRoles(Set.of(new Role(RoleName.CANDIDATE)));
+        account.setOldPasswordHashes(Set.of("somePreviousHash"));
 
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        Validator validator = factory.getValidator();
+        Set<ConstraintViolation<Account>> violations = validator.validate(account);
 
+        Assertions.assertTrue(violations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("passwordHash")));
+    }
 }

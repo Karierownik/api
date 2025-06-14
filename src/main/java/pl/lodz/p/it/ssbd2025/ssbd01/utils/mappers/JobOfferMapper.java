@@ -4,10 +4,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferWithMatchScoreOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
@@ -53,11 +51,21 @@ public interface JobOfferMapper {
 
     @Mapping(target = "title",source = "title")
     @Mapping(target = "content",source = "description")
-    @Mapping(target = "location.name",source = "location")
+    @Mapping(target = "location", source = "location", qualifiedByName = "mapLocation")
     @Mapping(target = "company.name",source = "company")
     @Mapping(target = "originUrl",source ="redirectUrl")
     @Mapping(target = "employmentType",source = "type",qualifiedByName = "mapType")
     JobOffer toJobOffer(JobOfferSystemCreateDTO jobOfferSystemCreateDTO);
+
+    @Named("mapLocation")
+    default Location mapLocation(String location) {
+        if (location == null || location.isBlank()) {
+            return null;
+        }
+        Location loc = new Location();
+        loc.setName(location);
+        return loc;
+    }
 
     @Named("mapType")
     default EmploymentType mapType(String type) {
