@@ -1,10 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +14,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -50,4 +49,13 @@ public class Technology extends AbstractEntity {
     @Column(name = DatabaseConsts.TECHNOLOGY_IMAGE_URL, nullable = true, length = ValidationConsts.TECHNOLOGY_IMAGE_URL_MAX_LENGTH)
     private String imageUrl;
 
+    @ManyToMany(fetch = FetchType.LAZY, mappedBy = "technologies", cascade = CascadeType.PERSIST)
+    private List<JobOffer> jobOffers;
+
+    public Technology(String name, String description, int jobOfferCount, String imageUrl) {
+        this.name = name;
+        this.description = description;
+        this.jobOfferCount = jobOfferCount;
+        this.imageUrl = imageUrl;
+    }
 }

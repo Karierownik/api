@@ -31,7 +31,7 @@ public class SpecialisationFetchTest extends SpecialisationIntegrationTestBase {
         List<SpecialisationOutputDTO> outputDTOList = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "?filter=" + "One")
+                .get(BASE_URI + "?filter=name=ilike=" + "One")
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()

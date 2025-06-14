@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -33,7 +32,7 @@ public class TechnologyControllerImpl implements TechnologyController {
     private static final String TECHNOLOGY_CREATE_URL = "%s/api/technologies/%s";
 
     @Override
-    public ResponseEntity<List<TechnologyOutputDTO>> getAllTechnologies(@RequestParam(required = false) String filter) {
+    public ResponseEntity<List<TechnologyOutputDTO>> getAllTechnologies(String filter) {
         List<TechnologyOutputDTO> technologyOutputDTOS = technologyService.getTechnologies(filter)
                 .stream()
                 .map((TechnologyMapper.INSTANCE::toTechnologyOutputDTO))

@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
+import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -19,9 +20,6 @@ public class DomainServiceImpl implements DomainService {
 
     @Override
     public List<Domain> getDomains(String filter) {
-        if (filter == null || filter.isEmpty()) {
-            return domainRepository.findAll();
-        }
-        return domainRepository.findByNameContainingIgnoreCase(filter);
+        return domainRepository.findAll(RSQLJPASupport.toSpecification(filter));
     }
 }

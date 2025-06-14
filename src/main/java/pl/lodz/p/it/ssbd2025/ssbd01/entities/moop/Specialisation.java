@@ -1,7 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,6 +13,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
+
+import java.util.List;
 
 
 @Getter
@@ -24,7 +29,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Specialisation extends AbstractEntity {
-
 
     @Column(name = DatabaseConsts.SPECIALISATION_NAME, unique = true, nullable = false, length = ValidationConsts.SPECIALISATION_NAME_MAX_LENGTH)
     @NotBlank(message = ValidationConsts.SPECIALISATION_NAME_BLANK)
@@ -45,4 +49,13 @@ public class Specialisation extends AbstractEntity {
                 foreignKey = @ForeignKey(name = DatabaseConsts.SPECIALISATION_DOMAIN_DOMAIN_ID_FK))
     @NotNull(message = ValidationConsts.SPECIALISATION_DOMAIN_ID_NULL)
     private Domain domain;
+
+    @OneToMany(mappedBy = "specialisation", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    private List<JobOffer> jobOffers;
+
+    public Specialisation(String name, String description, Domain domain) {
+        this.name = name;
+        this.description = description;
+        this.domain = domain;
+    }
 }
