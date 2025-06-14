@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.DuplicatedJobOfferException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferHaveAlreadyBeenPublishedException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferPendingStateException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
@@ -179,8 +180,26 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Retryable(
+            retryFor = DataIntegrityViolationException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     public void archiveJobOffer(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        JobOffer jobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
+        if (jobOffer.getState().equals(JobOfferState.PENDING)) {
+            throw new JobOfferPendingStateException();
+        }
+        if (jobOffer.getState().equals(JobOfferState.ARCHIVED)) {
+            return;
+        }
+        for (Technology tech : jobOffer.getTechnologies()) {
+            tech.setJobOfferCount(tech.getJobOfferCount() - 1);
+        }
+        jobOffer.getTechnologies().clear();
+        jobOffer.setState(JobOfferState.ARCHIVED);
+        jobOfferRepository.saveAndFlush(jobOffer);
     }
 
     @Override
