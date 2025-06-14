@@ -116,4 +116,35 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
         });
     }
 
+    @Test
+    void shouldCreateJobOffer_BlankLocation() {
+        moopTestService.deleteJobOffersInBatch();
+        List<JobOfferSystemCreateDTO> dtoList = List.of(
+                new JobOfferSystemCreateDTO(
+                        "Senior Java Developer",
+                        "",
+                        "TechCorp Inc.",
+                        "Looking for an experienced Java developer with Spring Boot knowledge",
+                        "full-time",
+                        "Software Engineering",
+                        "full-time",
+                        "IT Jobs",
+                        "java-developer",
+                        "https://example.com/jobs/java-dev-123"
+                )
+        );
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(dtoList)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.OK.value());
+
+        List<JobOffer> jobOfferList = moopTestService.findAllJobOffers();
+        assertEquals(1, jobOfferList.size());
+        JobOffer jobOffer = jobOfferList.getFirst();
+        assertNull(jobOffer.getLocation());
+    }
+
+
 }

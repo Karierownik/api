@@ -37,7 +37,7 @@ build-job:
     paths:
       - target/*.jar
   rules:
-#    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 docker-build-job:
   stage: docker-build
@@ -54,4 +54,4 @@ docker-build-job:
     - docker push $IMAGE_TAG
     - docker push $IMAGE_LATEST
   rules:
-#    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
