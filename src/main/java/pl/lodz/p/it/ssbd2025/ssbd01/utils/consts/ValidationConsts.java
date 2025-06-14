@@ -131,8 +131,12 @@ public class ValidationConsts {
     public static final int WORK_MODE_NAME_MAX_LENGTH = 20;
 
     /* profile */
+    public static final String PROFILE_ID_IS_NULL = "profile.id.is.null";
+    public static final String PROFILE_VERSION_IS_NULL = "profile.version.is.null";
     public static final String PROFILE_TECHNOLOGIES_IS_NULL = "profile.technologies.is.null";
     public static final String PROFILE_LOCATIONS_IS_NULL = "profile.locations.is.null";
+    public static final String PROFILE_EMPLOYMENT_TYPE_IS_NULL = "profile.employment.type.is.null";
+    public static final String PROFILE_PREFERRED_WORK_MODE_IS_NULL = "profile.preferred.work.mode.is.null";
 
     /* job offer */
     public static final String JOB_OFFER_TITLE_BLANK = "job.offer.title.blank";
