@@ -35,12 +35,12 @@ public class SpecialisationControllerImpl implements SpecialisationController {
 
     @Override
     public ResponseEntity<List<SpecialisationOutputDTO>> getAllSpecialisations(String filter) {
-        return ResponseEntity.ok().body(
-                specialisationService.getSpecialisations(filter)
-                        .stream()
-                        .map(SpecialisationMapper.INSTANCE::toSpecialisationOutputDTO)
-                        .toList()
-        );
+        List<SpecialisationOutputDTO> specialisationOutputDTOS = specialisationService.getSpecialisations(filter)
+                .stream()
+                .map(SpecialisationMapper.INSTANCE::toSpecialisationOutputDTO)
+                .toList();
+        if (specialisationOutputDTOS.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(specialisationOutputDTOS);
     }
 
     @Override

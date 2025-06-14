@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
 
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -13,25 +14,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
-public interface JobOfferRepository extends Repository<JobOffer, UUID> {
+public interface JobOfferRepository extends Repository<JobOffer, UUID>, JpaSpecificationExecutor<JobOffer> {
     List<JobOffer> findAll();
 
-    @Query("""
-        SELECT j FROM JobOffer j
-        LEFT JOIN FETCH j.technologies
-        LEFT JOIN FETCH j.location WHERE j.id=:id
-        """)
     Optional<JobOffer> findById(UUID id);
 
     @Query("SELECT j FROM JobOffer j LEFT JOIN FETCH j.technologies LEFT JOIN FETCH j.jobOfferHash WHERE j.title = :title")
     Optional<JobOffer> findByTitleWithTechnologiesAndJobOfferHash(String title);
-
-    @Query(value = """
-        SELECT j FROM JobOffer j
-        LEFT JOIN FETCH j.technologies
-         WHERE j.state = 'PUBLISHED' AND (:title is null or LOWER(j.title) LIKE LOWER(CONCAT('%', CAST(:title as string ), '%')))
-        """)
-    List<JobOffer> findAllPublishedByTitle(String title);
 
     @EntityGraph(attributePaths = {"jobOfferHash"})
     List<JobOffer> findAllByJobOfferHashIsNotNullAndIsExternalOfferIsTrue();

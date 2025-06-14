@@ -45,8 +45,8 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<List<JobOfferOutputDTO>> findAllPublishedJobOffers(String title) {
-        List<JobOffer> jobOffers = jobOfferService.findAllPublishedJobOffers(title);
+    public ResponseEntity<List<JobOfferOutputDTO>> findAllPublishedJobOffers(String filter) {
+        List<JobOffer> jobOffers = jobOfferService.findAllPublishedJobOffers(filter);
         List<JobOfferOutputDTO> outputDTOs = jobOffers.stream().map(
                 JobOfferMapper.INSTANCE::toJobOfferOutputDto
         ).toList();

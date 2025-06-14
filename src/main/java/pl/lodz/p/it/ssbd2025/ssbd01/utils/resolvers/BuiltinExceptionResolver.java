@@ -1,8 +1,11 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.resolvers;
 
+import cz.jirutka.rsql.parser.RSQLParserException;
+import io.github.perplexhub.rsql.RSQLException;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.annotation.Order;
+import org.springframework.dao.InvalidDataAccessResourceUsageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +19,10 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Map;
+
+import java.util.Map;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
 
 @Hidden
 @Order(2)
@@ -153,5 +160,20 @@ public class BuiltinExceptionResolver {
                 .status(HttpStatus.BAD_REQUEST)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problemDetails);
+    }
+
+    @ExceptionHandler(RSQLException.class)
+    public ResponseEntity<MessageOutputDTO> handleRSQLException(RSQLException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(I18n.RSQL_INVALID_REQUEST_EXCEPTION));
+    }
+
+    @ExceptionHandler(RSQLParserException.class)
+    public ResponseEntity<MessageOutputDTO> handleRSQLParseException(RSQLParserException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(I18n.RSQL_PARSE_EXCEPTION));
+    }
+
+    @ExceptionHandler(InvalidDataAccessResourceUsageException.class)
+    public ResponseEntity<MessageOutputDTO> handleInvalidDataAccessResourceUsageException(InvalidDataAccessResourceUsageException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(I18n.RSQL_INVALID_PROPERTY_SPECIFIED_FOR_CONDITION_EXCEPTION));
     }
 }

@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
+import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -30,10 +31,7 @@ public class TechnologyServiceImpl implements TechnologyService {
 
     @Override
     public List<Technology> getTechnologies(String filter) {
-        if (filter == null || filter.isEmpty()) {
-            return technologyRepository.findAll();
-        }
-        return technologyRepository.findByNameContainingIgnoreCase(filter);
+        return technologyRepository.findAll(RSQLJPASupport.toSpecification(filter));
     }
 
     @Override

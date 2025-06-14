@@ -34,7 +34,7 @@ class TechnologyFetchTest extends TechnologyIntegrationTestBase {
         List<TechnologyOutputDTO> outputDTOList = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
-                .get(BASE_URI + "?filter=" + "mongo")
+                .get(BASE_URI + "?filter=" + "name=ilike=mongo")
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()

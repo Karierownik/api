@@ -13,8 +13,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.DomainMapper;
 
 import java.util.List;
 
-import static java.util.stream.Collectors.toList;
-
 @RestController
 @RequiredArgsConstructor
 @Transactional(propagation = Propagation.NEVER, transactionManager = "moopTransactionManager", readOnly = true)
@@ -24,12 +22,12 @@ public class DomainControllerImpl implements DomainController {
     private final DomainService domainService;
 
     @Override
-    public ResponseEntity<List<DomainOutputDTO>> getAllTechnologies(String filter) {
-        return ResponseEntity.ok().body(
-                domainService.getDomains(filter)
-                        .stream()
-                        .map(DomainMapper.INSTANCE::toDomainOutputDTO)
-                        .collect(toList())
-        );
+    public ResponseEntity<List<DomainOutputDTO>> getAllDomains(String filter) {
+        List<DomainOutputDTO> domainOutputDTOS = domainService.getDomains(filter)
+                .stream()
+                .map(DomainMapper.INSTANCE::toDomainOutputDTO)
+                .toList();
+        if (domainOutputDTOS.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().body(domainOutputDTOS);
     }
 }

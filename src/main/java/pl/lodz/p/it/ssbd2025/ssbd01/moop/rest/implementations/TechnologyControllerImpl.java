@@ -34,13 +34,12 @@ public class TechnologyControllerImpl implements TechnologyController {
 
     @Override
     public ResponseEntity<List<TechnologyOutputDTO>> getAllTechnologies(@RequestParam(required = false) String filter) {
-        return ResponseEntity.ok()
-                .body(
-                        technologyService.getTechnologies(filter)
-                                .stream()
-                                .map((TechnologyMapper.INSTANCE::toTechnologyOutputDTO))
-                                .toList()
-                );
+        List<TechnologyOutputDTO> technologyOutputDTOS = technologyService.getTechnologies(filter)
+                .stream()
+                .map((TechnologyMapper.INSTANCE::toTechnologyOutputDTO))
+                .toList();
+        if (technologyOutputDTOS.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(technologyOutputDTOS);
     }
 
     @Override
