@@ -23,7 +23,7 @@ public class ConflictExceptionResolver {
         String message = e.getMessage();
         String kebabType = message
                 .replaceFirst("\\.exception$", "")  // usuń .exception
-                .replace("\\.", "-");               // zamień kropki na myślniki
+                .replaceAll("\\.", "-");               // zamień kropki na myślniki
 
         ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
         Map<String, Object> problemDetails = detailsBuilder
