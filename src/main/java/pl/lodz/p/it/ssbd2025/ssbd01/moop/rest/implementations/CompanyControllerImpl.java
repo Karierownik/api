@@ -47,11 +47,10 @@ public class CompanyControllerImpl implements CompanyController {
 
     @Override
     public ResponseEntity<List<CompanyOutputDTO>> findAll(String filter) {
-        return ResponseEntity.ok(
-                companyService.findCompanies(filter)
-                        .stream()
-                        .map(CompanyMapper.INSTANCE::toCompanyOutputDTO).toList()
-        );
+        List<CompanyOutputDTO> companyOutputDTOS = companyService.findCompanies(filter)
+                .stream().map(CompanyMapper.INSTANCE::toCompanyOutputDTO).toList();
+        if (companyOutputDTOS.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(companyOutputDTOS);
     }
 
     @Override

@@ -82,6 +82,8 @@ public class SecurityConfig {
                                         "/api/specialisations",
                                         "/api/companies",
                                         "/api/technologies",
+                                        "/api/work-modes",
+                                        "/api/employment-types",
                                         "/api/tree"
                                 ).permitAll()
                                 .requestMatchers(

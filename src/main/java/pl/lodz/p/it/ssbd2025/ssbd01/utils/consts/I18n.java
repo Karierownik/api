@@ -20,6 +20,9 @@ public class I18n {
     public static final String INVALID_BASE64UUID_STRING_EXCEPTION = "invalid.base64uuid.string.exception";
     public static final String PRECONDITION_FAILED_EXCEPTION = "exception.precondition.failed";
     public static final String OPTIMISTIC_LOCK_EXCEPTION = "optimistic.lock.exception";
+    public static final String RSQL_INVALID_REQUEST_EXCEPTION = "rsql.invalid.request.exception";
+    public static final String RSQL_PARSE_EXCEPTION = "rsql.parse.exception";
+    public static final String RSQL_INVALID_PROPERTY_SPECIFIED_FOR_CONDITION_EXCEPTION = "rsql.invalid.property.specified.for.condition.exception";
 
     /* mok exceptions*/
     public static final String INVALID_LOGIN_OR_PASSWORD = "invalid.login.or.password";

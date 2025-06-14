@@ -18,5 +18,5 @@ public interface DomainController {
     //MOOP-19
     @PreAuthorize("permitAll()")
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<DomainOutputDTO>> getAllTechnologies(@RequestParam(required = false) String filter);
+    ResponseEntity<List<DomainOutputDTO>> getAllDomains(@RequestParam(required = false) String filter);
 }

@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
+import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -62,8 +63,8 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Override
-    public List<JobOffer> findAllPublishedJobOffers(String title) {
-        return jobOfferRepository.findAllPublishedByTitle(title);
+    public List<JobOffer> findAllPublishedJobOffers(String filter) {
+        return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter));
     }
 
     @Override

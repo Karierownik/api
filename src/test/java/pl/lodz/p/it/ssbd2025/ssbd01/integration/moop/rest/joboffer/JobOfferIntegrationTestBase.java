@@ -9,6 +9,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.integration.IntegrationTestBase;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -73,6 +74,8 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
 
     void createInitialSpecialisations() {
         List<Specialisation> specialisations = List.of(
+                new Specialisation("Backend", "Best specialisation", domainList.getFirst()),
+                new Specialisation("Frontend", "Best specialisation", domainList.getFirst()),
                 new Specialisation("Ias", "Best specialisation", domainList.getFirst())
         );
         specialisationList = moopTestService.saveAllSpecialisations(specialisations);
@@ -80,9 +83,9 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
 
     void createInitialJobOffers() {
         List<JobOffer> jobOffers = List.of(
-                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()), false, null),
-                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()), false, null),
-                new JobOffer("title", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()), false, null)
+                new JobOffer("Junior Spring Boot developer", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()), false, null),
+                new JobOffer("React developer", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.get(1), companyList.get(1), technologyList.stream().collect(Collectors.toSet()),  false, null),
+                new JobOffer("Django developer", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getLast(), companyList.getLast(), Set.of((technologyList.getLast())),  false, null)
         );
 
         jobOfferList = moopTestService.saveAllJobOffers(jobOffers);

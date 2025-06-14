@@ -24,7 +24,7 @@ public interface JobOfferService {
     List<JobOffer> getJobOffers();
 
     @PreAuthorize("permitAll()")
-    List<JobOffer> findAllPublishedJobOffers(String title);
+    List<JobOffer> findAllPublishedJobOffers(String filter);
 
     @PreAuthorize("permitAll()")
     void createUnverifiedJobOffer(JobOffer jobOffer);
