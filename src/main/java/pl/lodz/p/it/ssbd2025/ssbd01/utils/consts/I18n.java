@@ -56,6 +56,7 @@ public class I18n {
     public static final String PROFILE_LOCATION_ALREADY_EXIST_EXCEPTION = "profile.location.already.exist.exception";
     public static final String JOB_OFFER_NOT_FOUND_EXCEPTION = "job.offer.not.found.exception";
     public static final String JOB_OFFER_HAVE_ALREADY_BEEN_PUBLISHED_EXCEPTION = "job.offer.have.already.been.published";
+    public static final String JOB_OFFER_PENDING_STATE_EXCEPTION = "job.offer.pending.state.exception";
     public static final String TECHNOLOGY_NAME_ALREADY_EXISTS_EXCEPTION = "technology.name.already.exists.exception";
     public static final String TECHNOLOGY_NAME_EMPTY_EXCEPTION = "technology.name.empty.exception";
     public static final String TECHNOLOGY_NOT_FOUND_EXCEPTION = "technology.not.found.exception";
