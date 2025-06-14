@@ -3,6 +3,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.specialisation;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationDomainOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationOutputForUpdateDTO;
@@ -251,39 +253,39 @@ public class SpecialisationUpdateTest extends SpecialisationIntegrationTestBase 
         assertEquals(specialisation.getName(), notUpdatedSpecialisation.getName());
     }
 
-//    @ParameterizedTest
-//    @CsvSource({
-//            "'', description",
-//            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, description", // > 80 chars
-//            "name, ''",
-//            "name, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", // > 500 chars
-//            "'',''",
-//            "'     ','description'",
-//            "name, '                         '"
-//    })
-//    void shouldNotUpdateSpecialisation_ValidationFailed(String name, String description) {
-//        Specialisation specialisation = specialisationList.getFirst();
-//        SpecialisationOutputForUpdateDTO specialisationOutputDTO = SpecialisationMapper.INSTANCE.toSpecialisationOutputForUpdateDTO(specialisation);
-//
-//        SpecialisationUpdateDTO specialisationUpdateDTO = new SpecialisationUpdateDTO(
-//                specialisationOutputDTO.id(),
-//                name,
-//                description,
-//                specialisationOutputDTO.domain().id(),
-//                specialisationOutputDTO.version()
-//        );
-//
-//        RestAssured.given()
-//                .contentType(ContentType.JSON)
-//                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-//                .header("If-Match", specialisationOutputDTO.obtainEtag())
-//                .body(specialisationUpdateDTO)
-//                .patch(BASE_URI)
-//                .then()
-//                .statusCode(HttpStatus.BAD_REQUEST.value());
-//
-//        Specialisation notUpdatedSpecialisation = moopTestService.findSpecialisationById(specialisationOutputDTO.id());
-//        assertEquals(specialisation.getName(), notUpdatedSpecialisation.getName());
-//        assertEquals(specialisation.getDescription(), notUpdatedSpecialisation.getDescription());
-//    }
+    @ParameterizedTest
+    @CsvSource({
+            "'', description",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, description", // > 80 chars
+            "name, ''",
+            "name, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", // > 500 chars
+            "'',''",
+            "'     ','description'",
+            "name, '                         '"
+    })
+    void shouldNotUpdateSpecialisation_ValidationFailed(String name, String description) {
+        Specialisation specialisation = specialisationList.getFirst();
+        SpecialisationOutputForUpdateDTO specialisationOutputDTO = SpecialisationMapper.INSTANCE.toSpecialisationOutputForUpdateDTO(specialisation);
+
+        SpecialisationUpdateDTO specialisationUpdateDTO = new SpecialisationUpdateDTO(
+                specialisationOutputDTO.id(),
+                name,
+                description,
+                specialisationOutputDTO.domain().id(),
+                specialisationOutputDTO.version()
+        );
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .header("If-Match", specialisationOutputDTO.obtainEtag())
+                .body(specialisationUpdateDTO)
+                .patch(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        Specialisation notUpdatedSpecialisation = moopTestService.findSpecialisationById(specialisationOutputDTO.id());
+        assertEquals(specialisation.getName(), notUpdatedSpecialisation.getName());
+        assertEquals(specialisation.getDescription(), notUpdatedSpecialisation.getDescription());
+    }
 }
