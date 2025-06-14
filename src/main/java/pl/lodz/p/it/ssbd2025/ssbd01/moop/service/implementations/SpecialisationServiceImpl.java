@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
+import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -33,10 +34,7 @@ public class SpecialisationServiceImpl implements SpecialisationService {
 
     @Override
     public List<Specialisation> getSpecialisations(String filter) {
-        if (filter == null || filter.isEmpty()) {
-            return specialisationRepository.findAll();
-        }
-        return specialisationRepository.findByNameContainingIgnoreCase(filter);
+        return specialisationRepository.findAll(RSQLJPASupport.toSpecification(filter));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
