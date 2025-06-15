@@ -1,11 +1,18 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.ValidationProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.RoleName;
 
@@ -17,45 +24,123 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 @RequestMapping(APPLICATION_CONTEXT + "/accounts")
 public interface AccountController {
 
+    @Operation(
+            summary = "Registers account",
+            description = "Registers account"
+    )
+    @ApiResponse(responseCode = "200", description = "Account registered", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = Void.class)), headers = {@Header(name = HttpHeaders.LOCATION, description = "Uri to created account")})
+    @ApiResponse(responseCode = "400", description = "Request body failed validation", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "401", description = "User is authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Account with given email already exists", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Account with given email already exists", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("isAnonymous()")
     @PostMapping(path = "register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> createCandidateAccount(@RequestHeader(HttpHeaders.ACCEPT_LANGUAGE) String language,
                                                 @RequestBody @Valid AccountCreateCandidateDTO accountCreateCandidateDTO);
 
+    @Operation(
+            summary = "Create account",
+            description = "Create account"
+    )
+    @ApiResponse(responseCode = "200", description = "Account created", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = Void.class)), headers = {@Header(name = HttpHeaders.LOCATION, description = "Uri to created account")})
+    @ApiResponse(responseCode = "400", description = "Request body failed validation", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Account with given email already exists", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Account with given email already exists", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('ADMIN')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> createAccountWithRoles(@RequestBody @Valid AccountCreateWithRolesDTO accountCreateWithRolesDTO);
 
+
+    @Operation(
+            summary = "Find all accounts",
+            description = "Retrieves list of all accounts"
+    )
+    @ApiResponse(responseCode = "200", description = "Accounts list", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputDTO[].class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('ADMIN')")
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<AccountOutputDTO>> findAll(@RequestParam(value = "email", required = false) String email,
                                                    @RequestParam(value = "role", required = false) RoleName roleName);
 
+
+    @Operation(
+            summary = "Find account",
+            description = "Retrieves account with given id"
+    )
+    @ApiResponse(responseCode = "200", description = "Account", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputDTO.class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('ADMIN')")
     @GetMapping(path = "{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> findById(@PathVariable UUID id);
 
+
+    @Operation(
+            summary = "Find self account",
+            description = "Retrieves account for currently authenticated user"
+    )
+    @ApiResponse(responseCode = "200", description = "Account", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputDTO.class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("isAuthenticated()")
     @GetMapping(path = "self", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputSelfDTO> findSelf();
 
+    @Operation(
+            summary = "Find self login attempts",
+            description = "Retrieves list of login attempts for currently authenticated user"
+    )
+    @ApiResponse(responseCode = "200", description = "Login attempts", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = LoginAttemptDTO[].class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Account not found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("isAuthenticated()")
     @GetMapping(path = "/self/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LoginAttemptDTO>> findSelfLoginAttempts();
 
+    @Operation(
+            summary = "Find self attributes",
+            description = "Retrieves list of attributes for currently authenticated user"
+    )
+    @ApiResponse(responseCode = "200", description = "Attributes", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountAttributeDTO[].class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("isAuthenticated()")
     @GetMapping(path = "/self/attribute", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<AccountAttributeDTO>> findSelfAttributes();
 
+    @Operation(
+            summary = "Find login attempts for account",
+            description = "Retrieves list of login attempts for account with given id"
+    )
+    @ApiResponse(responseCode = "200", description = "Login attempts", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = LoginAttemptDTO[].class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('ADMIN')")
     @GetMapping(path = "/{id}/login-attempts", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LoginAttemptDTO>> findLoginAttempts(@PathVariable UUID id);
 
+    @Operation(
+            summary = "Update self account data",
+            description = "Updates account data for currently authenticated user"
+    )
+    @ApiResponse(responseCode = "200", description = "Account", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputSelfDTO.class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "412", description = "Fields that should not be changed were changed", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Account updated by other request", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Account not found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("isAuthenticated()")
     @PatchMapping(path = "self", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputSelfDTO> updateSelfAccountData(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
                                                            @RequestBody @Valid AccountUpdateSelfInfoDTO accountUpdateSelfInfoDTO);
 
+    @Operation(
+            summary = "Update self account language",
+            description = "Updates account language for currently authenticated user"
+    )
+    @ApiResponse(responseCode = "200", description = "Account", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputSelfDTO.class)))
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Account not found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("isAuthenticated()")
     @PostMapping(path = "self/language")
     ResponseEntity<AccountOutputSelfDTO> changeLanguage(@RequestBody @Valid AccountUpdateLanguageDTO accountUpdateLanguageDTO);
