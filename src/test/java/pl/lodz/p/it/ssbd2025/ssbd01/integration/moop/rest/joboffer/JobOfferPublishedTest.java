@@ -5,6 +5,7 @@ import io.restassured.common.mapper.TypeRef;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOfferState;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.TechnologyMapper;
@@ -13,11 +14,12 @@ import java.util.List;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
-class JobOfferFilterTest extends JobOfferIntegrationTestBase{
+class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
+
 
     @Test
-    void shouldFilterJobOffersByTitle() {
-        String title = "Spring";
+    void shouldFindPublishedByTitle() {
+        String title = "published";
         String filter = "title=ilike=%s".formatted(title);
         var response = RestAssured.given()
                 .queryParam("filter", filter)
@@ -49,6 +51,85 @@ class JobOfferFilterTest extends JobOfferIntegrationTestBase{
             assertThat(jobOffer.title()).containsIgnoringCase(title);
         });
     }
+
+    @Test
+    void shouldNotFindArchivedByTitle() {
+        String title = "archived";
+        String filter = "title=ilike=%s".formatted(title);
+        RestAssured.given()
+                .queryParam("filter", filter)
+                .get(BASE_URI + "/published")
+                .then()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        var response = RestAssured.given()
+                .queryParam("filter", filter)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                });
+
+        assertThat(response).isNotEmpty();
+        response.forEach(jobOffer -> {
+            assertThat(jobOffer.title()).containsIgnoringCase(title);
+        });
+    }
+
+    @Test
+    void shouldNotFindPendingByTitle() {
+        String title = "pending";
+        String filter = "title=ilike=%s".formatted(title);
+        RestAssured.given()
+                .queryParam("filter", filter)
+                .get(BASE_URI + "/published")
+                .then()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        var response = RestAssured.given()
+                .queryParam("filter", filter)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                });
+
+        assertThat(response).isNotEmpty();
+        response.forEach(jobOffer -> {
+            assertThat(jobOffer.title()).containsIgnoringCase(title);
+        });
+    }
+
+    @Test
+    void shouldNotFindPendingByState() {
+        String filter = "state=ilike=%s".formatted(JobOfferState.PENDING);
+        RestAssured.given()
+                .queryParam("filter", filter)
+                .get(BASE_URI + "/published")
+                .then()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        var response = RestAssured.given()
+                .queryParam("filter", filter)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                });
+
+        assertThat(response).isNotEmpty();
+    }
+
+
 
     @Test
     void shouldFilterJobOffersByTechnology() {

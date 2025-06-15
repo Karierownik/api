@@ -64,7 +64,7 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
         assertThat(response)
                 .isNotNull()
                 .hasSize(1)
-                .contains(JobOfferMapper.INSTANCE.toJobOfferOutputDto(jobOfferList.getFirst()));
+                .contains(JobOfferMapper.INSTANCE.toJobOfferOutputDto(jobOfferList.getLast()));
     }
 
     @Test
