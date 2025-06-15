@@ -31,6 +31,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "full-time",
                         "IT Jobs",
                         "java-developer",
+                        "https://example.com/jobs/java-dev-123",
                         "https://example.com/jobs/java-dev-123"
                 ),
                 new JobOfferSystemCreateDTO(
@@ -43,6 +44,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "Remote",
                         "Web Development",
                         "react-js",
+                        "https://example.com/jobs/frontend-456",
                         "https://example.com/jobs/frontend-456"
                 ),
                 new JobOfferSystemCreateDTO(
@@ -55,6 +57,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "part-time",
                         "Data Jobs",
                         "data-science",
+                        "https://example.com/jobs/data-scientist-789",
                         "https://example.com/jobs/data-scientist-789"
                 ),
                 new JobOfferSystemCreateDTO(
@@ -67,6 +70,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "On-site",
                         "IT Jobs",
                         "devops",
+                        "https://example.com/jobs/devops-321",
                         "https://example.com/jobs/devops-321"
                 ),
                 new JobOfferSystemCreateDTO(
@@ -79,6 +83,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "Hybrid",
                         "Design Jobs",
                         "ux-design",
+                        "https://example.com/jobs/ux-designer-654",
                         "https://example.com/jobs/ux-designer-654"
                 )
         );
@@ -130,6 +135,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "full-time",
                         "IT Jobs",
                         "java-developer",
+                        "https://example.com/jobs/java-dev-123",
                         "https://example.com/jobs/java-dev-123"
                 )
         );
