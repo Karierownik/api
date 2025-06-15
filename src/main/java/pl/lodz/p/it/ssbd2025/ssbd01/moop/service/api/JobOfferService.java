@@ -50,6 +50,9 @@ public interface JobOfferService {
     @PreAuthorize("hasRole('MODERATOR')")
     void archiveJobOffer(UUID id);
 
+    @PreAuthorize("hasRole('MODERATOR')")
+    void publishJobOffer(UUID id);
+
     @PreAuthorize("permitAll()")
     void archiveJobOfferBySystem(UUID id);
 }
