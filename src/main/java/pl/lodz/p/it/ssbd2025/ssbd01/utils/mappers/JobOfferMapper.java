@@ -5,6 +5,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
@@ -36,9 +37,9 @@ public interface JobOfferMapper {
     JobOfferWithMatchScoreOutputDTO toJobOfferWithMatchScore(JobOfferWithMatchScore jobOfferWithMatchScore);
 
     @Named("mapTechnologies")
-    default Set<String> mapTechnologies(Set<Technology> technologies) {
+    default Set<TechnologyOutputDTO> mapTechnologies(Set<Technology> technologies) {
         return technologies.stream()
-                .map(Technology::getName)
+                .map(TechnologyMapper.INSTANCE::toTechnologyOutputDTO)
                 .collect(Collectors.toSet());
     }
 
