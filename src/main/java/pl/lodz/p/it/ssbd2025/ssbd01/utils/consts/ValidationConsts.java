@@ -169,6 +169,13 @@ public class ValidationConsts {
     public static final String JOB_OFFER_TECHNOLOGIES_NULL = "job.offer.technologies.null";
     public static final int JOB_OFFER_STATE_MAX_LENGTH = 20;
     public static final String JOB_OFFER_EXPIRATION_DATE_PAST = "job.offer.expiration.date.past";
+    public static final String JOB_OFFER_JOB_OFFER_HASH_NULL = "job.offer.job.offer.hash.null";
+    public static final String JOB_OFFER_STATE_NULL = "job.offer.state.null";
+    public static final String JOB_OFFER_EMPLOYMENT_TYPE_NULL = "job.offer.employment.type.null";
+    public static final String JOB_OFFER_WORK_MODE_NULL = "job.offer.work.mode.null";
+
+    /* job offer hash*/
+    public static final String JOB_OFFER_HASH_CONTENT_BLANK = "job.offer.hash.content.blank";
 
     /* login attempt */
 
