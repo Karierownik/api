@@ -11,6 +11,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOffersWithTechnologyExists;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyDescriptionAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyNameAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
@@ -50,19 +51,23 @@ public class TechnologyServiceImpl implements TechnologyService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
-    public Technology updateTechnology(UUID id, Technology technology) {
-        Technology technology1 = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
+    public Technology updateTechnology(UUID id, Technology newTechnology) {
+        Technology technology = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
 
-        if (!technology1.getVersion().equals(technology.getVersion())) {
+        if (!technology.getVersion().equals(newTechnology.getVersion())) {
             throw new AppOptimisticLockException();
         }
 
-        technology1.setName(technology.getName());
-        technology1.setDescription(technology.getDescription());
+        technology.setName(newTechnology.getName());
+        technology.setDescription(newTechnology.getDescription());
         try {
-            return technologyRepository.saveAndFlush(technology1);
+            return technologyRepository.saveAndFlush(technology);
         } catch (DataIntegrityViolationException e) {
-            throw new TechnologyNameAlreadyExistsException();
+            if (e.getMessage().contains("technology_name_key")) {
+                throw new TechnologyNameAlreadyExistsException();
+            } else {
+                throw new TechnologyDescriptionAlreadyExistsException();
+            }
         }
     }
 
