@@ -83,11 +83,11 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
 
     void createInitialJobOffers() {
         List<JobOffer> jobOffers = List.of(
-                new JobOffer("Junior Spring Boot developer", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()), false, null),
-                new JobOffer("React developer", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.get(1), companyList.get(1), technologyList.stream().collect(Collectors.toSet()),  false, null),
-                new JobOffer("Django developer", "content", null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "originUrl", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getLast(), companyList.getLast(), Set.of((technologyList.getLast())),  false, null)
+                new JobOffer("Junior Spring Boot developer", "Content ".repeat(100), null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "https://cloudappz.io/careers/9991", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()), false, null),
+                new JobOffer("React developer", "Content ".repeat(100), null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "https://cloudappz.io/careers/9992", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.get(1), companyList.get(1), technologyList.stream().collect(Collectors.toSet()),  false, null),
+                new JobOffer("Django developer", "Content ".repeat(100), null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "https://cloudappz.io/careers/9993", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.getLast(), companyList.getLast(), Set.of((technologyList.getLast())),  false, null)
         );
 
-        jobOfferList = moopTestService.saveAllJobOffers(jobOffers);
+        jobOfferList = moopTestService.saveAllJobOffersWithHashes(jobOffers);
     }
 }
