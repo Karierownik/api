@@ -12,7 +12,8 @@ public record SpecialisationOutputDTO(
         String name,
         @Sensitive
         String description,
-        SpecialisationDomainOutputDTO domain
+        SpecialisationDomainOutputDTO domain,
+        boolean hasAnyJobOffers
 ) implements SensitiveToString {
 
     @SneakyThrows
