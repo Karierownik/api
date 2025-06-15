@@ -14,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationUpdate
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.SpecialisationController;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.SpecialisationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.SpecialisationMapper;
@@ -31,6 +32,7 @@ import java.util.UUID;
 public class SpecialisationControllerImpl implements SpecialisationController {
 
     private final SpecialisationService specialisationService;
+    private final JobOfferService jobOfferService;
     private static final String SPECIALISATION_CREATE_URL = "%s/api/specialisations/%s";
 
     @Override
@@ -40,7 +42,16 @@ public class SpecialisationControllerImpl implements SpecialisationController {
                 .map(SpecialisationMapper.INSTANCE::toSpecialisationOutputDTO)
                 .toList();
         if (specialisationOutputDTOS.isEmpty()) return ResponseEntity.noContent().build();
-        return ResponseEntity.ok(specialisationOutputDTOS);
+        List<SpecialisationOutputDTO> enrichedDTOs = specialisationOutputDTOS.stream()
+                .map(dto -> new SpecialisationOutputDTO(
+                        dto.id(),
+                        dto.name(),
+                        dto.description(),
+                        dto.domain(),
+                        jobOfferService.countJobOffersForSpecialisation(dto.id()) > 0
+                ))
+                .toList();
+        return ResponseEntity.ok(enrichedDTOs);
     }
 
     @Override

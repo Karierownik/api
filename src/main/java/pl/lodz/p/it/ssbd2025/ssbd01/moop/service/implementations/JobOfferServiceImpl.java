@@ -70,6 +70,11 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Override
+    public int countJobOffersForSpecialisation(UUID specialisationId) {
+        return jobOfferRepository.countJobOffersBySpecialisation_Id(specialisationId);
+    }
+
+    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Retryable(
             retryFor = DataIntegrityViolationException.class,
