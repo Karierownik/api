@@ -10,9 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
-
-import java.util.Map;
 
 @Hidden
 @Order(2)
@@ -20,15 +19,14 @@ import java.util.Map;
 public class ForbiddenExceptionResolver {
 
     @ExceptionHandler(value = AccessDeniedException.class)
-    public ResponseEntity<Map<String, Object>> handleAccessDeniedException(AccessDeniedException e, HttpServletRequest request) {
+    public ResponseEntity<ProblemDetailsDto> handleAccessDeniedException(AccessDeniedException e, HttpServletRequest request) {
 
         String message = I18n.ACCESS_DENIED_EXCEPTION;
         String kebabType = message
                 .replaceFirst("\\.exception$", "")  // remove .exception
                 .replaceAll("\\.", "-");              // zamień kropki na myślniki
 
-        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
-        Map<String, Object> problemDetails = detailsBuilder
+        ProblemDetailsDto problemDetails = ProblemDetailsDto.builder()
                 .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:forbidden." + kebabType)
                 .title("Forbidden")
                 .detail("Access to the requested resource is forbidden.")

@@ -8,9 +8,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.NotFoundException;
-
-import java.util.Map;
 
 @Hidden
 @RestControllerAdvice
@@ -18,15 +17,14 @@ import java.util.Map;
 public class NotFoundExceptionResolver {
 
     @ExceptionHandler(value = {NotFoundException.class})
-    public ResponseEntity<Map<String, Object>> handleNotFoundException(NotFoundException e, HttpServletRequest request) {
+    public ResponseEntity<ProblemDetailsDto> handleNotFoundException(NotFoundException e, HttpServletRequest request) {
 
         String message = e.getMessage();
         String kebabType = message
                 .replaceFirst("\\.exception$", "")  // usuń .exception
                 .replaceAll("\\.", "-");               // zamień kropki na myślniki
 
-        ProblemDetailsBuilder detailsBuilder = new ProblemDetailsBuilder();
-        Map<String, Object> problemDetails = detailsBuilder
+        ProblemDetailsDto problemDetails = ProblemDetailsDto.builder()
                 .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:not-found." + kebabType)
                 .title("Not Found")
                 .detail("The requested resource could not be found.")
