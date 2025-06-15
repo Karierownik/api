@@ -25,6 +25,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.mok.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.TokenService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
@@ -522,7 +523,9 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public Account updateLang(String lang, Account account) {
         String newLang = lang.substring(0, 2);
-        account.setLanguage(newLang);
+        if (Arrays.asList(ValidationConsts.LANGUAGE_NAME_ARRAY).contains(newLang)) {
+            account.setLanguage(newLang);
+        }
 
         return mokAccountRepository.saveAndFlush(account);
     }

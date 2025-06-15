@@ -18,6 +18,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundExcep
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.rest.api.AccountController;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.api.AccountService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.encoders.Base64UUIDencoder;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.AccountAttributeMapper;
@@ -26,6 +27,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LocationMapper;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LoginAttemptMapper;
 
 import java.net.URI;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,6 +44,9 @@ public class AccountControllerImpl implements AccountController {
     @Override
     public ResponseEntity<Void> createCandidateAccount(String language, AccountCreateCandidateDTO accountCreateCandidateDTO) {
         Account account = AccountMapper.INSTANCE.toAccount(accountCreateCandidateDTO, language);
+        if (!Arrays.asList(ValidationConsts.LANGUAGE_NAME_ARRAY).contains(account.getLanguage())) {
+            account.setLanguage("en");
+        }
         Account createdAccount = accountService.createCandidateAccount(account, accountCreateCandidateDTO.location());
         String rootUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         return ResponseEntity.created(URI.create(ACCOUNT_CREATE_URL.formatted(rootUrl, createdAccount.getId()))).build();
