@@ -1,14 +1,12 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Setter
 @Getter
+@ToString
 public class InvalidParam {
 
     private String name;

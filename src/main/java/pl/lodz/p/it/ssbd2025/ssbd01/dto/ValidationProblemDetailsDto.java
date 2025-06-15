@@ -9,6 +9,7 @@ import java.util.List;
 @Setter
 @Getter
 @Builder
+@ToString
 public class ValidationProblemDetailsDto {
     String type;
     String title;
