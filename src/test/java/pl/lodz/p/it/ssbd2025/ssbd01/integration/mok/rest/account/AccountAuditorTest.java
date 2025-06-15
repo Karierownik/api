@@ -41,7 +41,7 @@ class AccountAuditorTest extends AccountIntegrationTestBase {
 
     @Test
     void shouldSetModifiedByTest() {
-        Account account = new Account(TEST_LOGIN, TEST_PASSWORD, TEST_EMAIL, TEST_FIRST_NAME, TEST_LAST_NAME, "EN");
+        Account account = new Account(TEST_LOGIN, TEST_PASSWORD, TEST_EMAIL, TEST_FIRST_NAME, TEST_LAST_NAME, "en");
         Account createdUser = testService.createAccountWithRoles(account, Set.of(RoleName.CANDIDATE));
 
         Account testAccount = testService.findByLogin(TEST_LOGIN);

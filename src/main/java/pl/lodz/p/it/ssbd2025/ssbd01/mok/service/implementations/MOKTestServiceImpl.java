@@ -91,6 +91,7 @@ public class MOKTestServiceImpl {
         account.getRoles().add(findByRoleName(RoleName.CANDIDATE));
         account.setPasswordChangeRequired(true);
         account.setVerified(true);
+        account.setLanguage("en");
         mokAccountRepository.save(account);
         return account;
     }
@@ -105,6 +106,7 @@ public class MOKTestServiceImpl {
         candidate.setActive(true);
         candidate.setVerified(true);
         candidate.setBlockedTill(null);
+        candidate.setLanguage("en");
         Role role = findByRoleName(RoleName.CANDIDATE);
         candidate.getRoles().add(role);
         candidate = saveAndFlush(candidate);
@@ -116,6 +118,7 @@ public class MOKTestServiceImpl {
         moderator.setActive(true);
         moderator.setVerified(true);
         moderator.setBlockedTill(null);
+        moderator.setLanguage("en");
         Role role = findByRoleName(RoleName.MODERATOR);
         moderator.getRoles().add(role);
         moderator = saveAndFlush(moderator);
@@ -127,6 +130,7 @@ public class MOKTestServiceImpl {
         admin.setActive(true);
         admin.setVerified(true);
         admin.setBlockedTill(null);
+        admin.setLanguage("pl");
         Role role = findByRoleName(RoleName.ADMIN);
         admin.getRoles().add(role);
         admin = saveAndFlush(admin);
@@ -138,6 +142,7 @@ public class MOKTestServiceImpl {
         twoFactorAccount.setActive(true);
         twoFactorAccount.setVerified(true);
         twoFactorAccount.setBlockedTill(null);
+        twoFactorAccount.setLanguage("pl");
         twoFactorAccount.setTwoFactorEnabled(true);
         Role role = findByRoleName(RoleName.CANDIDATE);
         twoFactorAccount.getRoles().add(role);

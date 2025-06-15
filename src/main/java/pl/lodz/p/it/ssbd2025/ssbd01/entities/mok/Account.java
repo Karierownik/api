@@ -12,6 +12,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.validators.Language;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -61,6 +62,7 @@ public class Account extends AbstractEntity {
     @NotBlank(message = ValidationConsts.ACCOUNT_LANGUAGE_BLANK)
     @Size(min = ValidationConsts.ACCOUNT_LANGUAGE_LENGTH_INT, max = ValidationConsts.ACCOUNT_LANGUAGE_LENGTH_INT)
     @Column(name = DatabaseConsts.ACCOUNT_LANGUAGE, nullable = false, length = ValidationConsts.ACCOUNT_LANGUAGE_LENGTH_INT)
+    @Language(message = ValidationConsts.ACCOUNT_INVALID_LANGUAGE)
     private String language;
 
     @Column(name = DatabaseConsts.ACCOUNT_TWO_FACTOR_ENABLED, nullable = false, columnDefinition = "boolean default false")
