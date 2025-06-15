@@ -32,6 +32,22 @@ class JobOfferFilterTest extends JobOfferIntegrationTestBase{
         response.forEach(jobOffer -> {
             assertThat(jobOffer.title()).containsIgnoringCase(title);
         });
+
+        response = RestAssured.given()
+                .queryParam("filter", filter)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI + "/unverified")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                });
+
+        assertThat(response).isNotEmpty();
+        response.forEach(jobOffer -> {
+            assertThat(jobOffer.title()).containsIgnoringCase(title);
+        });
     }
 
     @Test

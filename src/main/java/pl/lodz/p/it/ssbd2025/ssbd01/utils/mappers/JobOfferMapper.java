@@ -24,6 +24,7 @@ public interface JobOfferMapper {
     @Mapping(source = "specialisation.name", target = "specialisationName")
     @Mapping(source = "location.name", target = "locationName")
     @Mapping(source = "company.name", target = "companyName")
+    @Mapping(source = "company.email", target = "companyEmail")
     JobOfferDetailsOutputDTO toJobOfferDetailsOutputDto(JobOffer jobOffer);
 
     @Named("mapToJobOffer")

@@ -87,8 +87,8 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<List<JobOfferOutputDTO>> findUnverifiedJobOffers() {
-        return ResponseEntity.ok(jobOfferService.findUnverifiedJobOffers().stream().map(JobOfferMapper.INSTANCE::toJobOfferOutputDto).toList());
+    public ResponseEntity<List<JobOfferOutputDTO>> findUnverifiedJobOffers(String filter) {
+        return ResponseEntity.ok(jobOfferService.findUnverifiedJobOffers(filter).stream().map(JobOfferMapper.INSTANCE::toJobOfferOutputDto).toList());
     }
 
     @Override

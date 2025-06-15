@@ -42,7 +42,7 @@ public interface JobOfferService {
     void deleteUnpublishedJobOffer(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    List<JobOffer> findUnverifiedJobOffers();
+    List<JobOffer> findUnverifiedJobOffers(String filter);
 
     @PreAuthorize("permitAll()")
     List<JobOffer> findAllJobOffersWithHash();

@@ -53,7 +53,7 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
     void shouldFindUnverifiedJobOffersTest() {
         List<JobOfferOutputDTO> response = RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI + "/unverified?filter=state==PENDING")
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
