@@ -183,7 +183,7 @@ public class JobOfferServiceImpl implements JobOfferService {
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Retryable(
-            retryFor = DataIntegrityViolationException.class,
+            retryFor = ObjectOptimisticLockingFailureException.class,
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
