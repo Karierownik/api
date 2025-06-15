@@ -171,8 +171,8 @@ public class JobOfferServiceImpl implements JobOfferService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
-    public List<JobOffer> findUnverifiedJobOffers() {
-        return jobOfferRepository.findAllByState(JobOfferState.PENDING);
+    public List<JobOffer> findUnverifiedJobOffers(String filter) {
+        return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter));
     }
 
     @Override
