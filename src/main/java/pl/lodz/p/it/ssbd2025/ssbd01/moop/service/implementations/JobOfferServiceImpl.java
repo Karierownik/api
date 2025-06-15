@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -64,9 +65,17 @@ public class JobOfferServiceImpl implements JobOfferService {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
+    private Specification<JobOffer> addStateSpecificationToFilter(String filter, JobOfferState state) {
+        Specification<JobOffer> stateSpec = (root, query, cb) ->
+                cb.equal(root.get("state"), state);
+        Specification<JobOffer> filterSpec = RSQLJPASupport.toSpecification(filter);
+        return Specification.where(stateSpec).and(filterSpec);
+    }
+
     @Override
     public List<JobOffer> findAllPublishedJobOffers(String filter) {
-        return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter));
+        Specification<JobOffer> stateSpec = addStateSpecificationToFilter(filter, JobOfferState.PUBLISHED);
+        return jobOfferRepository.findAll(stateSpec);
     }
 
     @Override

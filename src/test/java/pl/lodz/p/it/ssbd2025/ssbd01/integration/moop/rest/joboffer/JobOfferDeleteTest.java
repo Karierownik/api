@@ -11,7 +11,7 @@ class JobOfferDeleteTest extends JobOfferIntegrationTestBase {
 
     @Test
     void shouldDeleteJobOfferTest() {
-        JobOffer jobOffer = jobOfferList.getFirst();
+        JobOffer jobOffer = jobOfferList.getLast();
 
         RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
@@ -68,7 +68,7 @@ class JobOfferDeleteTest extends JobOfferIntegrationTestBase {
 
     @Test
     void shouldNotDeleteJobOffer_OfferArchivedTest() {
-        JobOffer jobOffer = jobOfferList.get(2);
+        JobOffer jobOffer = jobOfferList.get(1);
 
         RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
