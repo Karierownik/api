@@ -8,8 +8,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Domain;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.SpecialisationEmptyDescriptionException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.SpecialisationEmptyNameException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOffersWithSpecialisationExists;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.SpecialisationAlreadyExistException;
@@ -46,14 +44,8 @@ public class SpecialisationServiceImpl implements SpecialisationService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public Specialisation createSpecialisation(Specialisation specialisation, UUID domainId) {
-        if (specialisation.getName() == null || specialisation.getName().isEmpty()) {
-            throw new SpecialisationEmptyNameException();
-        }
         if (specialisationRepository.findByNameIgnoreCase(specialisation.getName()).isPresent()) {
             throw new SpecialisationAlreadyExistException();
-        }
-        if (specialisation.getDescription() == null || specialisation.getDescription().isEmpty()) {
-            throw new SpecialisationEmptyDescriptionException();
         }
         specialisation.setDomain(domainRepository.findById(domainId).orElseThrow(DomainNotFoundException::new));
         try {

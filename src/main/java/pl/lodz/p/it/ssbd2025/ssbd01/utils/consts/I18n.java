@@ -78,8 +78,6 @@ public class I18n {
 
     /* moop specialisation */
     public static final String SPECIALISATION_ALREADY_EXISTS_EXCEPTION = "specialisation.already.exists.exception";
-    public static final String SPECIALISATION_EMPTY_NAME_EXCEPTION = "specialisation.empty.name.exception";
-    public static final String SPECIALISATION_EMPTY_DESCRIPTION_EXCEPTION = "specialisation.empty.description.exception";
     public static final String SPECIALISATION_NOT_FOUND_EXCEPTION = "specialisation.not.found.exception";
 
     /* moop location */
