@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.DuplicatedJobOfferException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferArchivedStateException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferHaveAlreadyBeenPublishedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferPendingStateException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
@@ -199,6 +200,28 @@ public class JobOfferServiceImpl implements JobOfferService {
         }
         jobOffer.getTechnologies().clear();
         jobOffer.setState(JobOfferState.ARCHIVED);
+        jobOfferRepository.saveAndFlush(jobOffer);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
+    @Override
+    public void publishJobOffer(UUID id) {
+        JobOffer jobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
+        if (jobOffer.getState().equals(JobOfferState.ARCHIVED)) {
+            throw new JobOfferArchivedStateException();
+        }
+        if (jobOffer.getState().equals(JobOfferState.PUBLISHED)) {
+            return;
+        }
+        for (Technology tech : jobOffer.getTechnologies()) {
+            tech.setJobOfferCount(tech.getJobOfferCount() + 1);
+        }
+        jobOffer.setState(JobOfferState.PUBLISHED);
         jobOfferRepository.saveAndFlush(jobOffer);
     }
 

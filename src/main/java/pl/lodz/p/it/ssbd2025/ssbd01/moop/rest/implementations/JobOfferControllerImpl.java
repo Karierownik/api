@@ -76,7 +76,8 @@ public class JobOfferControllerImpl implements JobOfferController {
 
     @Override
     public ResponseEntity<Void> publishJobOffer(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        jobOfferService.publishJobOffer(id);
+        return ResponseEntity.noContent().build();
     }
 
     @Override

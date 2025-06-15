@@ -122,6 +122,10 @@ public class MOOPTestServiceImpl {
         return companyRepository.saveAndFlush(company);
     }
 
+    public JobOffer saveAndFlush(JobOffer jobOffer) {
+        return jobOfferRepository.saveAndFlush(jobOffer);
+    }
+
     public List<Technology> saveAllTechnologies(List<Technology> technologies) {
         return technologyRepository.saveAllAndFlush(technologies);
     }
