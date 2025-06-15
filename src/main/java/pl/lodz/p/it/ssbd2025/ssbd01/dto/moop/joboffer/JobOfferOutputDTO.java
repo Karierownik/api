@@ -1,5 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer;
 
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
+
 import java.util.Set;
 import java.util.UUID;
 
@@ -11,5 +13,5 @@ public record JobOfferOutputDTO(
     String workMode,
     String employmentType,
     String specialisationName,
-    Set<String> technologies
+    Set<TechnologyOutputDTO> technologies
 ) {}

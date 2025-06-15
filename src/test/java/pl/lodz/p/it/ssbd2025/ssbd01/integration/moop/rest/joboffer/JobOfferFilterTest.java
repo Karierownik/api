@@ -5,6 +5,9 @@ import io.restassured.common.mapper.TypeRef;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.TechnologyMapper;
 
 import java.util.List;
 
@@ -45,8 +48,9 @@ class JobOfferFilterTest extends JobOfferIntegrationTestBase{
                 .as(new TypeRef<List<JobOfferOutputDTO>>() {});
 
         assertThat(response).isNotEmpty();
+        Technology mongo = moopTestService.findTechnologyByName(technology).orElseThrow(TechnologyNotFoundException::new);
         response.forEach(jobOffer -> {
-            assertThat(jobOffer.technologies()).containsSequence(technology);
+            assertThat(jobOffer.technologies()).contains(TechnologyMapper.INSTANCE.toTechnologyOutputDTO(mongo));
         });
     }
 
