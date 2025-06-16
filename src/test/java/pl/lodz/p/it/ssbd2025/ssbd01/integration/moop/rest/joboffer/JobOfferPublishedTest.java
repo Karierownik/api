@@ -4,6 +4,7 @@ import io.restassured.RestAssured;
 import io.restassured.common.mapper.TypeRef;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOfferState;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
@@ -35,26 +36,34 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
             assertThat(jobOffer.title()).containsIgnoringCase(title);
         });
 
-        response = RestAssured.given()
+
+    }
+
+    @Test
+    void shouldFilterJobOffersByTitle_ModeratorEndpoint() {
+        String title = "pending";
+        String filter = "title=ilike=%s".formatted(title);
+
+        var response = RestAssured.given()
                 .queryParam("filter", filter)
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                .as(new TypeRef<PageDTO<JobOfferOutputDTO>>() {
                 });
 
-        assertThat(response).isNotEmpty();
-        response.forEach(jobOffer -> {
+        assertThat(response.content()).isNotEmpty();
+        response.content().forEach(jobOffer -> {
             assertThat(jobOffer.title()).containsIgnoringCase(title);
         });
     }
 
     @Test
     void shouldNotFindArchivedByTitle() {
-        String title = "archived";
+        String title = "ARCHIVED";
         String filter = "title=ilike=%s".formatted(title);
         RestAssured.given()
                 .queryParam("filter", filter)
@@ -65,16 +74,16 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
         var response = RestAssured.given()
                 .queryParam("filter", filter)
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                .as(new TypeRef<PageDTO<JobOfferOutputDTO>>() {
                 });
 
-        assertThat(response).isNotEmpty();
-        response.forEach(jobOffer -> {
+        assertThat(response.content()).isNotEmpty();
+        response.content().forEach(jobOffer -> {
             assertThat(jobOffer.title()).containsIgnoringCase(title);
         });
     }
@@ -92,16 +101,16 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
         var response = RestAssured.given()
                 .queryParam("filter", filter)
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                .as(new TypeRef<PageDTO<JobOfferOutputDTO>>() {
                 });
 
-        assertThat(response).isNotEmpty();
-        response.forEach(jobOffer -> {
+        assertThat(response.content()).isNotEmpty();
+        response.content().forEach(jobOffer -> {
             assertThat(jobOffer.title()).containsIgnoringCase(title);
         });
     }
@@ -118,15 +127,15 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
         var response = RestAssured.given()
                 .queryParam("filter", filter)
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<List<JobOfferOutputDTO>>() {
+                .as(new TypeRef<PageDTO<JobOfferOutputDTO>>() {
                 });
 
-        assertThat(response).isNotEmpty();
+        assertThat(response.content()).isNotEmpty();
     }
 
 

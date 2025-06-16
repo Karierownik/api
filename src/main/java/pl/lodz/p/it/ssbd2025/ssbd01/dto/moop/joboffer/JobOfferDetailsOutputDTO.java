@@ -19,6 +19,7 @@ public record JobOfferDetailsOutputDTO(
         String employmentType,
         String expertiseArea,
         String companyEmail,
+        String companyImageUrl,
         String specialisationName,
         LocalDate expirationDate,
         Set<TechnologyOutputDTO> technologies

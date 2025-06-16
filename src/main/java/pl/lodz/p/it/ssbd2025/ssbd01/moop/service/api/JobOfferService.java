@@ -1,5 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
@@ -45,7 +47,7 @@ public interface JobOfferService {
     void deleteUnpublishedJobOffer(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    List<JobOffer> findUnverifiedJobOffers(String filter);
+    Page<JobOffer> findUnverifiedJobOffers(String filter, Pageable pageable);
 
     @PreAuthorize("permitAll()")
     List<JobOffer> findAllJobOffersWithHash();

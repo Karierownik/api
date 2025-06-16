@@ -4,6 +4,8 @@ import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -185,8 +187,8 @@ public class JobOfferServiceImpl implements JobOfferService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
-    public List<JobOffer> findUnverifiedJobOffers(String filter) {
-        return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter));
+    public Page<JobOffer> findUnverifiedJobOffers(String filter, Pageable pageable) {
+        return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter), pageable);
     }
 
     @Override

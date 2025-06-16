@@ -1,11 +1,14 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferController;
@@ -53,7 +56,7 @@ public class JobOfferControllerImpl implements JobOfferController {
     @Override
     public ResponseEntity<JobOfferDetailsOutputDTO> findJobOfferById(UUID id) {
         JobOffer foundJobOffer = jobOfferService.findJobOfferById(id);
-        JobOfferDetailsOutputDTO outputDTO =  JobOfferMapper.INSTANCE.toJobOfferDetailsOutputDto(foundJobOffer);
+        JobOfferDetailsOutputDTO outputDTO = JobOfferMapper.INSTANCE.toJobOfferDetailsOutputDto(foundJobOffer);
         return ResponseEntity.ok().eTag(outputDTO.obtainEtag()).body(outputDTO);
     }
 
@@ -87,8 +90,10 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<List<JobOfferOutputDTO>> findUnverifiedJobOffers(String filter) {
-        return ResponseEntity.ok(jobOfferService.findUnverifiedJobOffers(filter).stream().map(JobOfferMapper.INSTANCE::toJobOfferOutputDto).toList());
+    public ResponseEntity<PageDTO<JobOfferOutputDTO>> findUnverifiedJobOffers(String filter, Pageable pageable) {
+        Page<JobOffer> jobOfferPage = jobOfferService.findUnverifiedJobOffers(filter, pageable);
+        return ResponseEntity.ok(JobOfferMapper.INSTANCE.toPageResponse(jobOfferPage));
+
     }
 
     @Override

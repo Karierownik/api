@@ -5,13 +5,13 @@ import io.restassured.common.mapper.TypeRef;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
-import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,9 +51,9 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
 
     @Test
     void shouldFindUnverifiedJobOffersTest() {
-        List<JobOfferOutputDTO> response = RestAssured.given()
+        PageDTO<JobOfferOutputDTO> response = RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .get(BASE_URI + "/unverified?filter=state==PENDING")
+                .get(BASE_URI + "?filter=state==PENDING")
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
@@ -61,16 +61,17 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
                 .as(new TypeRef<>() {
                 });
 
-        assertThat(response)
+        assertThat(response.content())
                 .isNotNull()
                 .hasSize(1)
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("createdAt", "updatedAt")
                 .contains(JobOfferMapper.INSTANCE.toJobOfferOutputDto(jobOfferList.getLast()));
     }
 
     @Test
     void shouldNotFindUnverifiedJobOffersTest_Unauthorized() {
         RestAssured.given()
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.UNAUTHORIZED.value());
 
@@ -80,13 +81,13 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
     void shouldNotFindUnverifiedJobOffersTest_Forbidden() {
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.FORBIDDEN.value());
 
         RestAssured.given()
                 .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
-                .get(BASE_URI + "/unverified")
+                .get(BASE_URI)
                 .then()
                 .statusCode(HttpStatus.FORBIDDEN.value());
     }
