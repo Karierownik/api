@@ -4,6 +4,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
+import org.springframework.data.domain.Page;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
@@ -12,6 +14,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,6 +28,7 @@ public interface JobOfferMapper {
     @Mapping(source = "location.name", target = "locationName")
     @Mapping(source = "company.name", target = "companyName")
     @Mapping(source = "company.email", target = "companyEmail")
+    @Mapping(source = "company.imageUrl", target = "companyImageUrl")
     JobOfferDetailsOutputDTO toJobOfferDetailsOutputDto(JobOffer jobOffer);
 
     @Named("mapToJobOffer")
@@ -32,6 +36,7 @@ public interface JobOfferMapper {
     @Mapping(source = "specialisation.name", target = "specialisationName")
     @Mapping(source = "location.name", target = "locationName")
     @Mapping(source = "company.name", target = "companyName")
+    @Mapping(source = "company.imageUrl", target = "companyImageUrl")
     JobOfferOutputDTO toJobOfferOutputDto(JobOffer jobOffer);
 
     @Mapping(source = "jobOffer", target = "jobOffer", qualifiedByName = "mapToJobOffer")
@@ -88,5 +93,18 @@ public interface JobOfferMapper {
     @Mapping(target = "jobOfferId",source = "id")
     @Mapping(target = "id",source = "jobOfferHash.id")
     JobOfferHashDTO toJobOfferHashDTO(JobOffer jobOffer);
+
+    default PageDTO<JobOfferOutputDTO> toPageResponse(Page<JobOffer> jobOfferPage) {
+        List<JobOfferOutputDTO> dtoList = jobOfferPage.stream().map(INSTANCE::toJobOfferOutputDto).toList();
+
+        return new PageDTO<>(
+                dtoList,
+                jobOfferPage.getNumber(),
+                jobOfferPage.getSize(),
+                jobOfferPage.getTotalElements(),
+                jobOfferPage.getTotalPages(),
+                jobOfferPage.isLast()
+        );
+    }
 
 }

@@ -1,8 +1,11 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,8 +17,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
-public interface JobOfferRepository extends Repository<JobOffer, UUID>, JpaSpecificationExecutor<JobOffer> {
+public interface JobOfferRepository extends Repository<JobOffer, UUID>, JpaSpecificationExecutor<JobOffer>, PagingAndSortingRepository<JobOffer, UUID> {
     List<JobOffer> findAll();
+
+    Page<JobOffer> findAll(Pageable pageable);
 
     Optional<JobOffer> findById(UUID id);
 
