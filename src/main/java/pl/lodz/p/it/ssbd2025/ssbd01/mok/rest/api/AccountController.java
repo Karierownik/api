@@ -28,7 +28,7 @@ public interface AccountController {
             summary = "Registers account",
             description = "Registers account"
     )
-    @ApiResponse(responseCode = "200", description = "Account registered", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = Void.class)), headers = {@Header(name = HttpHeaders.LOCATION, description = "Uri to created account")})
+    @ApiResponse(responseCode = "201", description = "Account registered", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = Void.class)), headers = {@Header(name = HttpHeaders.LOCATION, description = "Uri to created account")})
     @ApiResponse(responseCode = "400", description = "Request body failed validation", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class)))
     @ApiResponse(responseCode = "401", description = "User is authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "409", description = "Account with given email already exists", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
@@ -42,7 +42,7 @@ public interface AccountController {
             summary = "Create account",
             description = "Create account"
     )
-    @ApiResponse(responseCode = "200", description = "Account created", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = Void.class)), headers = {@Header(name = HttpHeaders.LOCATION, description = "Uri to created account")})
+    @ApiResponse(responseCode = "201", description = "Account created", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = Void.class)), headers = {@Header(name = HttpHeaders.LOCATION, description = "Uri to created account")})
     @ApiResponse(responseCode = "400", description = "Request body failed validation", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class)))
     @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
@@ -58,6 +58,7 @@ public interface AccountController {
             description = "Retrieves list of all accounts"
     )
     @ApiResponse(responseCode = "200", description = "Accounts list", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputDTO[].class)))
+    @ApiResponse(responseCode = "204", description = "No accounts found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = Void.class)))
     @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('ADMIN')")
@@ -71,6 +72,7 @@ public interface AccountController {
             description = "Retrieves account with given id"
     )
     @ApiResponse(responseCode = "200", description = "Account", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputDTO.class)), headers = {@Header(name = HttpHeaders.ETAG, description = "Signature of fields that should not be changed")})
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('ADMIN')")
@@ -114,6 +116,7 @@ public interface AccountController {
             description = "Retrieves list of login attempts for account with given id"
     )
     @ApiResponse(responseCode = "200", description = "Login attempts", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = LoginAttemptDTO[].class)))
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "401", description = "User is not authenticated", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "403", description = "User does not have roles required to preform this action", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('ADMIN')")
@@ -165,7 +168,7 @@ public interface AccountController {
             summary = "Request email update for authenticated user",
             description = "Allows an authenticated user to request an email update. Generates a token for email verification and sends it to the new email address. Requires authentication."
     )
-    @ApiResponse(responseCode = "200", description = "Email update request successful, no content returned")
+    @ApiResponse(responseCode = "200", description = "Email update request successful")
     @ApiResponse(responseCode = "400", description = "Request body failed validation", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class))})
     @ApiResponse(responseCode = "400", description = "Account is blocked", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -182,7 +185,8 @@ public interface AccountController {
             summary = "Update email for authenticated user",
             description = "Allows user to update their email using a token. The token must be valid and not expired. Generates a new token for email reverification and sends it to the old email address. Anyone with a valid token can perform this action"
     )
-    @ApiResponse(responseCode = "200", description = "Email updated successfully, no content returned")
+    @ApiResponse(responseCode = "200", description = "Email updated successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid token id format", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "400", description = "Account is blocked", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "400", description = "Token is expired", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "404", description = "Token not found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -198,7 +202,8 @@ public interface AccountController {
             summary = "Revoke email update request",
             description = "Allows user to revoke an email update request using a token. The token must be valid and not expired. Anyone with a valid token can perform this action"
     )
-    @ApiResponse(responseCode = "200", description = "Email update request revoked successfully, no content returned")
+    @ApiResponse(responseCode = "200", description = "Email update request revoked successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid token id format", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "400", description = "Token is expired", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "404", description = "Token not found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "409", description = "Email already exists", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -212,6 +217,7 @@ public interface AccountController {
             description = "Allows an admin to update the email of any account. Requires 'ADMIN' role."
     )
     @ApiResponse(responseCode = "200", description = "Email updated successfully, no content returned")
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "400", description = "Request body failed validation", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class))})
     @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have permission to perform this action", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -239,7 +245,8 @@ public interface AccountController {
             summary = "Block an account",
             description = "Allows an admin to block an account. Requires 'ADMIN' role."
     )
-    @ApiResponse(responseCode = "200", description = "Account blocked successfully, no content returned")
+    @ApiResponse(responseCode = "204", description = "Account blocked successfully, no content returned")
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have permission to perform this action", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -252,7 +259,8 @@ public interface AccountController {
             summary = "Verify email using token",
             description = "Allows an anonymous user to verify their email using a token. The token must be valid and not expired."
     )
-    @ApiResponse(responseCode = "200", description = "Email verified successfully, no content returned")
+    @ApiResponse(responseCode = "200", description = "Email verified successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid token id format", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "400", description = "Token is already used", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "400", description = "Token is expired", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "404", description = "Token not found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -265,7 +273,8 @@ public interface AccountController {
             summary = "Enable two-factor authentication for self",
             description = "Allows an authenticated user to enable two-factor authentication for their account. Requires authentication."
     )
-    @ApiResponse(responseCode = "200", description = "Two-factor authentication enabled successfully, no content returned")
+    @ApiResponse(responseCode = "204", description = "Two-factor authentication enabled successfully, no content returned")
+    @ApiResponse(responseCode = "400", description = "Invalid token id format", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -277,7 +286,7 @@ public interface AccountController {
             summary = "Disable two-factor authentication for self",
             description = "Allows an authenticated user to disable two-factor authentication for their account. Requires authentication."
     )
-    @ApiResponse(responseCode = "200", description = "Two-factor authentication disabled successfully, no content returned")
+    @ApiResponse(responseCode = "204", description = "Two-factor authentication disabled successfully, no content returned")
     @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
@@ -285,42 +294,148 @@ public interface AccountController {
     @PostMapping(path = "self/disable-2fa", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> disable2fa();
 
+    @Operation(
+            summary = "Unblock an account",
+            description = "Allows an admin to unblock user account. Requires 'ADMIN' role."
+    )
+    @ApiResponse(responseCode = "204", description = "Account unblocked successfully, no content returned")
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have permission to perform this action", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("hasAnyRole('ADMIN')")
     @DeleteMapping(path = "{id}/block", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> unblockAccount(@PathVariable UUID id);
 
+    @Operation(
+            summary = "Reset password",
+            description = "Allows an anonymous user to reset their password using a token. The token must be valid and not expired."
+    )
+    @ApiResponse(responseCode = "200", description = "Password reset successful")
+    @ApiResponse(responseCode = "400", description = "Request body failed validation", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Invalid token id format", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Account is blocked", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Token is expired", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Token not found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Account is inactive", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Account is not verified", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Password has been used before", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("isAnonymous()")
     @PostMapping(path = "reset-password", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> resetPassword(@RequestBody @Valid AccountUpdatePasswordDTO accountUpdatePasswordDTO);
 
+    @Operation(
+            summary = "Change password by admin",
+            description = "Allows an admin to change the password of any account. Requires 'ADMIN' role."
+    )
+    @ApiResponse(responseCode = "200", description = "Password changed successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Request body failed validation", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have permission to perform this action", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Password has been used before", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("hasAnyRole('ADMIN')")
     @PostMapping(path = "{id}/change-password", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> changePassword(@PathVariable UUID id, @RequestBody @Valid AccountChangePasswordByAdminDTO accountUpdatePasswordDTO);
 
+    @Operation(
+            summary = "Change own password",
+            description = "Allows an authenticated user to change their own password using their current password. Requires authentication."
+    )
+    @ApiResponse(responseCode = "200", description = "Password changed successfully")
+    @ApiResponse(responseCode = "400", description = "Request body failed validation", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Invalid current password", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have permission to perform this action", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Password has been used before", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("isAuthenticated()")
     @PostMapping(path = "self/change-password", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> changeSelfPassword(@RequestBody @Valid AccountChangeSelfPasswordDTO accountChangeSelfPasswordDTO);
 
+    @Operation(
+            summary = "Add role to account",
+            description = "Allows an admin to add a role to an account. Requires 'ADMIN' role."
+    )
+    @ApiResponse(responseCode = "200", description = "Role added successfully", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputDTO.class))})
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Invalid role name in request parameter", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have permission to perform this action", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Role not found, the specified role does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Role already assigned to account", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("hasAnyRole('ADMIN')")
     @PostMapping(path = "{id}/add-role", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> addRoleToAccount(@PathVariable UUID id, @RequestParam RoleName roleName);
 
+    @Operation(
+            summary = "Remove role from account",
+            description = "Allows an admin to remove a role from an account. Requires 'ADMIN' role."
+    )
+    @ApiResponse(responseCode = "200", description = "Role removed successfully", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AccountOutputDTO.class))})
+    @ApiResponse(responseCode = "400", description = "Invalid UUID format in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Invalid role name", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have permission to perform this action", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Role not found, the specified role does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Role not found in account", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Last role removal not allowed", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("hasAnyRole('ADMIN')")
     @PostMapping(path = "{id}/remove-role", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountOutputDTO> removeRoleFromAccount(@PathVariable UUID id, @RequestParam RoleName roleName);
 
+    @Operation(
+            summary = "Find all locations",
+            description = "Allows anyone to retrieve a list of all locations."
+    )
+    @ApiResponse(responseCode = "200", description = "Locations retrieved successfully", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = LocationOutputDTO[].class))})
     @PreAuthorize("permitAll()")
     @GetMapping(path = "locations", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<LocationOutputDTO>> findAllLocations();
 
+    @Operation(
+            summary = "Log role change",
+            description = "Allows an authenticated user to log a role change. Requires authentication."
+    )
+    @ApiResponse(responseCode = "204", description = "Role change logged successfully, no content returned")
+    @ApiResponse(responseCode = "400", description = "Invalid role name in request path variable", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Invalid role name", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("isAuthenticated()")
     @PostMapping(path = "log/role-change/{role}", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> logRoleChange(@PathVariable RoleName role);
 
+    @Operation(
+            summary = "Update account attribute",
+            description = "Allows an authenticated user to update their account attribute. Requires authentication."
+    )
+    @ApiResponse(responseCode = "204", description = "Account attribute updated successfully, no content returned")
+    @ApiResponse(responseCode = "400", description = "Request body failed validation", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated or does not have the required role", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Attribute not found, the specified attribute does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Account not found, the specified account does not exist", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("isAuthenticated()")
     @PostMapping(path = "/self/attribute")
     ResponseEntity<Void> updateSelfAttribute(@RequestBody @Valid AccountAttributeDTO accountAttributeDTO);
 
+    @Operation(
+            summary = "Unblock account after inactivity",
+            description = "Allows an anonymous user to unblock an account that was blocked due to inactivity. The token must be valid and not expired."
+    )
+    @ApiResponse(responseCode = "204", description = "Account unblocked successfully, no content returned")
+    @ApiResponse(responseCode = "400", description = "Invalid token id format", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Token is already used", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "400", description = "Token is expired", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "404", description = "Token not found", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
+    @ApiResponse(responseCode = "409", description = "Optimistic lock exception, the account data in the database has been modified since it was last read", content = { @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class))})
     @PreAuthorize("isAnonymous()")
     @DeleteMapping(path = "inactivity-block", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> unblockAfterInactivity(@RequestParam String tokenId);
