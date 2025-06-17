@@ -59,22 +59,6 @@ class TechnologyCreateTest extends TechnologyIntegrationTestBase {
     }
 
     @Test
-    void shouldNotCreateTechnology_SimilarNameAlreadyExists() {
-        String technologyName = "mongodb";
-        TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO(technologyName, "Description");
-
-        RestAssured.given()
-                .contentType(ContentType.JSON)
-                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .body(technologyCreateDTO)
-                .post(BASE_URI)
-                .then()
-                .statusCode(HttpStatus.CONFLICT.value());
-
-        assertEquals(0, moopTestService.findAllTechnologies().stream().filter(t -> t.getName().equals(technologyName)).count());
-    }
-
-    @Test
     void shouldNotCreateTechnology_Unauthorized() {
         String technologyName = "anything";
         TechnologyCreateDTO technologyCreateDTO = new TechnologyCreateDTO(technologyName, "Description");

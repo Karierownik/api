@@ -43,10 +43,17 @@ public class TechnologyServiceImpl implements TechnologyService {
 
     @Override
     public Technology createTechnology(Technology technology) {
-        technologyRepository.findByNameIgnoreCase(technology.getName()).ifPresent(t -> {
-            throw new TechnologyNameAlreadyExistsException();
-        });
-        return technologyRepository.saveAndFlush(technology);
+        try {
+            return technologyRepository.saveAndFlush(technology);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getMessage().contains("technology_name_key")) {
+                throw new TechnologyNameAlreadyExistsException();
+            } else if (e.getMessage().contains("technology_description_key")) {
+                throw new TechnologyDescriptionAlreadyExistsException();
+            } else {
+                throw e;
+            }
+        }
     }
 
     @Override
