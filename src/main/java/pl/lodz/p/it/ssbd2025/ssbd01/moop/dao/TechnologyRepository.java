@@ -18,10 +18,6 @@ public interface TechnologyRepository extends Repository<Technology, UUID>, JpaS
 
     List<Technology> findAll();
 
-    List<Technology> findByNameContainingIgnoreCase(String name);
-
-    Optional<Technology> findByNameIgnoreCase(String name);
-
     Technology saveAndFlush(Technology technology);
 
     <S extends Technology> List<S> saveAllAndFlush(Iterable<S> entities);
