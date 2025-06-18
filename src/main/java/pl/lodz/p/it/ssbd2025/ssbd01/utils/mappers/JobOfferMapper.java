@@ -5,6 +5,7 @@ import org.mapstruct.factory.Mappers;
 import org.springframework.data.domain.Page;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
@@ -66,7 +67,16 @@ public interface JobOfferMapper {
     @Mapping(target = "originUrl", source = "originUrl")
     @Mapping(target = "employmentType",source = "type",qualifiedByName = "mapType")
     @Mapping(target = "workMode", constant = "NO_PREFERENCE")
+    @Mapping(target = "technologies", source = "technologies", qualifiedByName = "mapDtoToTechnologies")
     JobOffer toJobOffer(JobOfferSystemCreateDTO jobOfferSystemCreateDTO);
+
+
+    @Named("mapDtoToTechnologies")
+    default Set<Technology> mapDtoToTechnologies(List<TechnologyCreateDTO> technologyCreateDTOS) {
+        return technologyCreateDTOS.stream()
+                .map(TechnologyMapper.INSTANCE::toTechnology)
+                .collect(Collectors.toSet());
+    }
 
     @Named("mapLocation")
     default Location mapLocation(String location) {
