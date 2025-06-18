@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,6 +29,9 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @NoArgsConstructor
 public class Company extends AbstractEntity {
 
+    @NotBlank(message = ValidationConsts.COMPANY_NAME_BLANK)
+    @Size(min = ValidationConsts.COMPANY_NAME_MIN_LENGTH, message = ValidationConsts.COMPANY_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.COMPANY_NAME_MAX_LENGTH, message = ValidationConsts.COMPANY_NAME_TOO_LONG)
     @Column(name = DatabaseConsts.COMPANY_NAME, unique = true, nullable = false, length = ValidationConsts.COMPANY_NAME_MAX_LENGTH)
     private String name;
 
