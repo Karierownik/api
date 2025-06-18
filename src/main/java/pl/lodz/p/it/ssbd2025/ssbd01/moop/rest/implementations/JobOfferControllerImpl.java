@@ -11,8 +11,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.SpecialisationService;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
@@ -28,6 +31,8 @@ public class JobOfferControllerImpl implements JobOfferController {
 
     private static final String JOB_OFFER_CREATE_URL = "%s/api/job-offers/%s";
     private final JobOfferService jobOfferService;
+    private final SpecialisationService specialisationService;
+    private final TechnologyService technologyService;
 
     @Override
     public ResponseEntity<List<JobOfferWithMatchScoreOutputDTO>> findMatchingJobOffers(String login) {
@@ -68,8 +73,25 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<JobOfferOutputDTO> updateJobOffer(UUID id, JobOfferUpdateDTO jobOfferUpdateDTO) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public ResponseEntity<JobOfferDetailsOutputDTO> updateJobOffer(String ifMatch,
+                                                            JobOfferUpdateDTO jobOfferUpdateDTO) {
+        String etag = jobOfferUpdateDTO.obtainEtag();
+        if (!etag.equals(ifMatch.replace("\"", ""))) {
+            throw new PreconditionFailedException();
+        }
+
+        JobOffer updatedFields = JobOfferMapper.INSTANCE.toJobOffer(jobOfferUpdateDTO);
+
+        JobOffer updatedJobOffer = jobOfferService.updateJobOffer(
+                jobOfferUpdateDTO.id(),
+                updatedFields,
+                jobOfferUpdateDTO.specialisationId(),
+                jobOfferUpdateDTO.technologyIds(),
+                jobOfferUpdateDTO.locationId(),
+                jobOfferUpdateDTO.companyId()
+        );
+        JobOfferDetailsOutputDTO outputDTO = JobOfferMapper.INSTANCE.toJobOfferDetailsOutputDto(updatedJobOffer);
+        return ResponseEntity.ok(outputDTO);
     }
 
     @Override

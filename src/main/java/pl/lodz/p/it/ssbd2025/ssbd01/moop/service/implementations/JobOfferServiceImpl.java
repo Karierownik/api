@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.DuplicatedJobOfferException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferArchivedStateException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferHaveAlreadyBeenPublishedException;
@@ -24,12 +25,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
 import java.time.LocalDate;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @AllArgsConstructor
@@ -134,6 +133,45 @@ public class JobOfferServiceImpl implements JobOfferService {
         return jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
     }
 
+    @Transactional(transactionManager = "moopTransactionManager", propagation = Propagation.REQUIRES_NEW)
+    @Override
+    public JobOffer updateJobOffer(UUID id, JobOffer updatedFields, UUID specialisationId, Set<UUID> technologies, UUID locationId,  UUID companyId) {
+        JobOffer existingJobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
+
+        if (!existingJobOffer.equalsVersion(updatedFields)) {
+            throw new AppOptimisticLockException();
+        }
+
+        if (specialisationId != null) {
+            Specialisation specialisation = specialisationRepository.findById(specialisationId)
+                    .orElseThrow(SpecialisationNotFoundException::new);
+            updatedFields.setSpecialisation(specialisation);
+        }
+
+        if (technologies != null) {
+            Set<Technology> updatedTechnologies = new HashSet<>();
+            technologies.stream().map(technologyName ->
+                            technologyRepository.findById(technologyName).orElseThrow(TechnologyNotFoundException::new))
+                    .forEach(updatedTechnologies::add);
+            updatedFields.setTechnologies(updatedTechnologies);
+        }
+
+        if (companyId != null) {
+            Company company = companyRepository.findById(companyId)
+                    .orElseThrow(CompanyNotFoundException::new);
+            updatedFields.setCompany(company);
+        }
+
+        if (locationId != null) {
+            Location location = moopLocationRepository.findById(locationId)
+                    .orElseThrow(LocationNotFoundException::new);
+            updatedFields.setLocation(location);
+        }
+
+        JobOfferMapper.INSTANCE.updateJobOffer(updatedFields, existingJobOffer);
+        return jobOfferRepository.saveAndFlush(existingJobOffer);
+    }
+
     @Override
     public JobOffer createJobOffer(JobOffer jobOffer, Set<UUID> technologyIds, UUID specialisationId, UUID locationId, UUID companyId) {
 
@@ -167,11 +205,6 @@ public class JobOfferServiceImpl implements JobOfferService {
         }
         jobOffer.setState(JobOfferState.PUBLISHED);
         return jobOfferRepository.saveAndFlush(jobOffer);
-    }
-
-    @Override
-    public JobOffer updateJobOffer(JobOffer jobOffer) {
-        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
