@@ -58,4 +58,12 @@ public class Technology extends AbstractEntity {
         this.jobOfferCount = jobOfferCount;
         this.imageUrl = imageUrl;
     }
+
+    public void incrementJobOfferCount() {
+        this.jobOfferCount++;
+    }
+
+    public void decrementJobOfferCount() {
+        this.jobOfferCount--;
+    }
 }
