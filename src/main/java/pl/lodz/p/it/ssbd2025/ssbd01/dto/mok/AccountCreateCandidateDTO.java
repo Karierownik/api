@@ -1,7 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.mok;
 
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
@@ -35,7 +38,7 @@ public record AccountCreateCandidateDTO(
     @Sensitive
     String lastName,
 
-    @Pattern(regexp = "^$|^(?=.{3,30}$)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,}(?:[\\s-][A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,})*)$", message = ValidationConsts.ACCOUNT_LOCATION_INVALID_FORMAT)
+    @Pattern(regexp = "^$|^(?=.{2,30}$)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,}(?:[\\s-][A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,})*)$", message = ValidationConsts.ACCOUNT_LOCATION_INVALID_FORMAT)
     String location
 ) implements SensitiveToString {
     @SneakyThrows

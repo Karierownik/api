@@ -300,7 +300,7 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
     void shouldNotCreateJobOffer_ContentTooShortTest() {
         JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
                 "DevOps Engineer",
-                "We are looking for a DevOps Engineer to join our team.",
+                "We are looking",
                 companyList.getFirst().getId(),
                 locationList.getFirst().getId(),
                 WorkMode.HYBRID,
