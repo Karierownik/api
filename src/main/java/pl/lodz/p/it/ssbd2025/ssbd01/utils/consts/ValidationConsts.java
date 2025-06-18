@@ -168,7 +168,7 @@ public class ValidationConsts {
     public static final String JOB_OFFER_TITLE_TOO_SHORT = "job.offer.title.too.short";
     public static final int JOB_OFFER_TITLE_MAX_LENGTH = 400;
     public static final String JOB_OFFER_TITLE_TOO_LONG = "job.offer.title.too.long";
-    public static final int JOB_OFFER_CONTENT_MIN_LENGTH = 400;
+    public static final int JOB_OFFER_CONTENT_MIN_LENGTH = 20;
     public static final String JOB_OFFER_CONTENT_TOO_SHORT = "job.offer.content.too.short";
     public static final int JOB_OFFER_CONTENT_MAX_LENGTH = 20480;
     public static final String JOB_OFFER_CONTENT_TOO_LONG = "job.offer.content.too.long";

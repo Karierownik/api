@@ -47,7 +47,7 @@ class AccountLocationTest extends AccountIntegrationTestBase {
 
     @ParameterizedTest(name = "[{index}] {1}")
     @CsvSource({
-            "'aa', 'Location too short'",
+            "'a', 'Location too short'",
             "'a'.repeat(101), 'Location too long'",
             "'InvalidLocation123', 'Invalid format with numbers'",
             "'aaaa  aaaa', 'Too many spaces'",
