@@ -11,7 +11,9 @@ mc alias set local http://minio1:9000 admin admin123
 echo "Tworzę bucket 'technology'..."
 mc mb -p local/technology || echo "Bucket 'technology' już istnieje"
 
-mc mb -p local/company || echo "Bucket 'technology' już istnieje"
+mc mb -p local/company || echo "Bucket 'company' już istnieje"
+
+mc mb -p local/applications || echo "Bucket 'applications' już istnieje"
 
 mc anonymous set download local/technology
 

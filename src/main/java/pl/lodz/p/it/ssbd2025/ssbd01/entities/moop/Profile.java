@@ -62,7 +62,7 @@ public class Profile extends AbstractEntity {
     @Enumerated(value = EnumType.STRING)
     private EmploymentType employmentType;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
     @JoinTable(
             name = DatabaseConsts.PROFILE_LOCATION_TABLE,
             joinColumns = @JoinColumn(

@@ -64,7 +64,6 @@ public class DatabaseConsts {
     /* job offer */
     public static final String JOB_OFFER_TABLE = "job_offer";
     public static final String JOB_OFFER_JOB_TITLE = "job_title";
-    public static final String JOB_OFFER_COMPANY_NAME = "company_name";
     public static final String JOB_OFFER_CONTENT = "content";
     public static final String JOB_OFFER_WORK_MODE = "work_mode";
     public static final String JOB_OFFER_ORIGIN_URL = "origin_url";
@@ -152,18 +151,15 @@ public class DatabaseConsts {
     public static final String COMPANY_IMGURL = "img_url";
     public static final String COMPANY_EMAIL = "email";
 
-    /* employment type*/
-
-    public static final String EMPLOYMENT_TYPE_NAME = "name";
 
     /* job application */
     public static final String JOB_APPLICATION_TABLE = "job_application";
     public static final String JOB_APPLICATION_JOB_OFFER_ID = "job_offer_id";
     public static final String JOB_APPLICATION_JOB_OFFER_ID_FK = "job_application_job_offer_id_fk";
     public static final String JOB_APPLICATION_CV_FILE_PATH = "cv_file_path";
-    public static final String JOB_APPLICATION_EMAIL_TO_SEND_TO = "email_to_send_to";
-    public static final String JOB_APPLICATION_ACCOUNT_ID = "job_application_account_id";
-    public static final String JOB_APPLICATION_ACCOUNT_ID_FK = "job_application_account_id_fk";
+    public static final String JOB_APPLICATION_PROFILE_ID = "profile_id";
+    public static final String JOB_APPLICATION_PROFILE_ID_FK = "job_application_profile_id_fk";
+    public static final String JOB_APPLICATION_JOB_OFFER_PROFILE_UNIQUE = "job_application_job_offer_profile_unique";
 
     /* job offer hash */
     public static final String HASH_TABLE = "job_offer_hash";

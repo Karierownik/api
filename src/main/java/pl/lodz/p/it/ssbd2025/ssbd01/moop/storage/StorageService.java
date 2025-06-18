@@ -5,6 +5,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public interface StorageService {
+    void validateIsPDf(MultipartFile file);
+
     String uploadTechnologyImage(MultipartFile file);
 
     String uploadCompanyImage(MultipartFile file);
@@ -12,4 +14,6 @@ public interface StorageService {
     String uploadAccountImage(MultipartFile file);
 
     void removeFile(String fileUrl);
+
+    String uploadApplicationPdfFile(MultipartFile file);
 }

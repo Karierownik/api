@@ -7,16 +7,13 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.mok.AccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobOfferNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.SpecialisationNotFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 
@@ -189,10 +186,17 @@ public class MOOPTestServiceImpl {
 
     public JobApplication createJobOfferApplicationForCandidate(JobOffer jobOffer, Account account) {
         return jobApplicationRepository.saveAndFlush(new JobApplication(
-                mOOPAccountRepository.findByLogin(account.getLogin()).orElseThrow(AccountNotFoundException::new),
+                profileRepository.findProfileByAccountLogin(account.getLogin()).orElseThrow(ProfileNotFoundException::new),
                 jobOfferRepository.findById(jobOffer.getId()).orElseThrow(JobOfferNotFoundException::new),
-                "cvPath",
-                "email@email.com"));
+                "cvPath"));
+    }
+
+    public Profile createProfileForAccount(Account account, Set<Technology> technologies, WorkMode workMode, EmploymentType employmentType, Set<Location> locations, int applicationLimit) {
+        return profileRepository.saveAndFlush(new Profile(account, technologies, workMode, employmentType, locations, applicationLimit));
+    }
+
+    public JobApplication findJobApplicationById(UUID id) {
+        return jobApplicationRepository.findById(id).orElseThrow(JobApplicationNotFoundException::new);
     }
 
     public void deleteJobApplicationsInBatch() {
