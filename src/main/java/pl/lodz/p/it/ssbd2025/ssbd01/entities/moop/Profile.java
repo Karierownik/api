@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
@@ -26,6 +28,8 @@ import java.util.Set;
 @AllArgsConstructor
 public class Profile extends AbstractEntity {
 
+    @NotNull(message = ValidationConsts.PROFILE_ACCOUNT_NULL)
+    @Valid
     @OneToOne
     @JoinColumn(name = DatabaseConsts.PROFILE_ACCOUNT_ID,
             nullable = false,
@@ -54,14 +58,17 @@ public class Profile extends AbstractEntity {
     )
     private Set<Technology> technologies = new HashSet<>();
 
+    @NotNull(message = ValidationConsts.PROFILE_PREFERRED_WORK_MODE_NULL)
     @Column(name = DatabaseConsts.PROFILE_PREFERRED_WORK_MODE, length = ValidationConsts.WORK_MODE_NAME_MAX_LENGTH)
     @Enumerated(value = EnumType.STRING)
     private WorkMode preferredWorkMode;
 
+    @NotNull(message = ValidationConsts.PROFILE_EMPLOYMENT_TYPE_NULL)
     @Column(name = DatabaseConsts.PROFILE_EMPLOYMENT_TYPE_NAME, length = ValidationConsts.EMPLOYMENT_TYPE_NAME_MAX_LENGTH)
     @Enumerated(value = EnumType.STRING)
     private EmploymentType employmentType;
 
+    @Valid
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
     @JoinTable(
             name = DatabaseConsts.PROFILE_LOCATION_TABLE,

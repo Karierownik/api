@@ -1,6 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,9 +26,15 @@ import java.util.List;
 @NoArgsConstructor
 public class Domain extends AbstractEntity {
 
+    @NotBlank(message = ValidationConsts.DOMAIN_NAME_BLANK)
+    @Pattern(regexp = "^[A-Za-z\\- ]+$", message = ValidationConsts.DOMAIN_NAME_INVALID_FORMAT)
+    @Size(min = ValidationConsts.DOMAIN_NAME_MIN_LENGTH, message = ValidationConsts.DOMAIN_NAME_TOO_SHORT)
+    @Size(max = ValidationConsts.DOMAIN_NAME_MAX_LENGTH, message = ValidationConsts.DOMAIN_NAME_TOO_LONG)
     @Column(name = DatabaseConsts.DOMAIN_NAME, unique = true, nullable = false, length = ValidationConsts.DOMAIN_NAME_MAX_LENGTH)
     private String name;
 
+    @NotBlank(message = ValidationConsts.DOMAIN_DESCRIPTION_BLANK)
+    @Size(max = ValidationConsts.DOMAIN_DESCRIPTION_MAX_LENGTH, message = ValidationConsts.DOMAIN_DESCRIPTION_TOO_LONG)
     @Column(name = DatabaseConsts.DOMAIN_DESCRIPTION, nullable = false, length = ValidationConsts.DOMAIN_DESCRIPTION_MAX_LENGTH)
     private String description;
 

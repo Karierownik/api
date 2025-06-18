@@ -70,6 +70,10 @@ public class ValidationConsts {
 
     public static final int DOMAIN_NAME_MIN_LENGTH = 2;
     public static final int DOMAIN_NAME_MAX_LENGTH = 50;
+    public static final String DOMAIN_NAME_BLANK = "domain.name.blank";
+    public static final String DOMAIN_DESCRIPTION_BLANK = "domain.description.blank";
+    public static final String DOMAIN_NAME_INVALID_FORMAT = "domain.name.invalid.format";
+    public static final String DOMAIN_DESCRIPTION_TOO_LONG = "domain.description.too.long";
 
     public static final int DOMAIN_DESCRIPTION_MAX_LENGTH = 128;
 
@@ -84,6 +88,8 @@ public class ValidationConsts {
     public static final String COMPANY_EMAIL_BLANK = "company.email.blank";
     public static final String COMPANY_EMAIL_INVALID_FORMAT = "company.email.invalid.format";
     public static final String COMPANY_NAME_BLANK = "company.name.blank";
+    public static final String COMPANY_NAME_TOO_SHORT = "company.name.too.short";
+    public static final String COMPANY_NAME_TOO_LONG = "company.name.too.long";
 
     /* specialisation */
 
@@ -150,6 +156,10 @@ public class ValidationConsts {
     public static final String PROFILE_LOCATIONS_IS_NULL = "profile.locations.is.null";
     public static final String PROFILE_EMPLOYMENT_TYPE_IS_NULL = "profile.employment.type.is.null";
     public static final String PROFILE_PREFERRED_WORK_MODE_IS_NULL = "profile.preferred.work.mode.is.null";
+
+    public static final String PROFILE_ACCOUNT_NULL = "profile.account.null";
+    public static final String PROFILE_PREFERRED_WORK_MODE_NULL = "profile.preferred.work.mode.null";
+    public static final String PROFILE_EMPLOYMENT_TYPE_NULL = "profile.employment.type.null";
 
     /* job offer */
     public static final String JOB_OFFER_TITLE_BLANK = "job.offer.title.blank";

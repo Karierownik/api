@@ -26,7 +26,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldUpdateProfile() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
@@ -67,7 +67,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldUpdateProfile_ShouldClearTechnologiesAndLocations() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
@@ -106,7 +106,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldNotUpdateProfile_LocationNotFound() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
@@ -141,7 +141,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldNotUpdateProfile_TechnologyNotFound() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
@@ -176,7 +176,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldNotUpdateProfile_PreconditionFailed() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
@@ -210,7 +210,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldNotUpdateProfile_Unauthorized() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
@@ -230,7 +230,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldNotUpdateProfile_Forbidden() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
@@ -261,7 +261,7 @@ public class ProfileUpdateTest extends ProfileIntegrationTestBase {
     @ParameterizedTest
     @MethodSource("invalidProfileUpdateInputs")
     void shouldNotUpdateProfile_InvalidInputs(UUID id, Long version, Set<UUID> technologies, WorkMode preferredWorkMode, EmploymentType employmentType, Set<UUID> locations, String expectedError) {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 

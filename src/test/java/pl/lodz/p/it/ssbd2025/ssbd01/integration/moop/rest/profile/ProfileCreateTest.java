@@ -107,7 +107,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
 
     @Test
     void shouldNotCreateProfile_ProfileAlreadyExists() {
-        Profile candidateProfile = new Profile();
+        Profile candidateProfile = new Profile(candidate, Set.of(), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(), 10);
         candidateProfile.setAccount(candidate);
         moopTestService.saveAndFlush(candidateProfile);
 
