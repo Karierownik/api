@@ -72,8 +72,10 @@ public class TechnologyServiceImpl implements TechnologyService {
         } catch (DataIntegrityViolationException e) {
             if (e.getMessage().contains("technology_name_key")) {
                 throw new TechnologyNameAlreadyExistsException();
-            } else {
+            } else if (e.getMessage().contains("technology_description_key")) {
                 throw new TechnologyDescriptionAlreadyExistsException();
+            } else {
+                throw e;
             }
         }
     }
