@@ -41,6 +41,12 @@ public class SpecialisationServiceImpl implements SpecialisationService {
         return specialisationRepository.findById(id).orElseThrow(SpecialisationNotFoundException::new);
     }
 
+    @Override
+    public Specialisation findSpecialisationByName(String name) {
+        return specialisationRepository.findByNameIgnoreCase(name)
+                .orElseThrow(SpecialisationNotFoundException::new);
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public Specialisation createSpecialisation(Specialisation specialisation, UUID domainId) {

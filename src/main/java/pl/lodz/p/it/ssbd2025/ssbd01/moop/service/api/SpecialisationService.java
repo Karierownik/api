@@ -16,6 +16,9 @@ public interface SpecialisationService {
     @PreAuthorize("permitAll()")
     Specialisation findSpecialisationById(UUID id);
 
+    @PreAuthorize("permitAll()")
+    Specialisation findSpecialisationByName(String name);
+
     @PreAuthorize("hasRole('MODERATOR')")
     Specialisation createSpecialisation(Specialisation specialisation, UUID domainId);
 

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -51,8 +52,9 @@ public interface JobOfferController {
 
     //MOOP-11
     @PreAuthorize("hasAnyRole('MODERATOR')")
-    @PatchMapping("/{id}")
-    ResponseEntity<JobOfferOutputDTO> updateJobOffer(@PathVariable UUID id, @RequestBody JobOfferUpdateDTO jobOfferUpdateDTO);
+    @PatchMapping
+    ResponseEntity<JobOfferDetailsOutputDTO> updateJobOffer(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
+                                                     @RequestBody @Valid JobOfferUpdateDTO jobOfferUpdateDTO);
 
     //MOOP-12
     @PreAuthorize("hasAnyRole('MODERATOR')")

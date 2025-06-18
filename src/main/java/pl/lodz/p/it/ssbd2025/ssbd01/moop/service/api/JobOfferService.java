@@ -41,7 +41,9 @@ public interface JobOfferService {
     JobOffer createJobOffer(JobOffer jobOffer, Set<UUID> technologyIds, UUID specialisationId, UUID locationId, UUID companyId);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    JobOffer updateJobOffer(JobOffer jobOffer);
+    JobOffer updateJobOffer(UUID id, JobOffer jobOffer, UUID specialisationId,
+                            Set<UUID> technologyIds,
+                            UUID locationId, UUID companyId);
 
     @PreAuthorize("hasRole('MODERATOR')")
     void deleteUnpublishedJobOffer(UUID id);

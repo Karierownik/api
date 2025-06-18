@@ -1,8 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 import org.springframework.data.domain.Page;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
@@ -18,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Mapper
+@Mapper (nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE, unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface JobOfferMapper {
 
     JobOfferMapper INSTANCE = Mappers.getMapper(JobOfferMapper.class);
@@ -41,6 +39,11 @@ public interface JobOfferMapper {
 
     @Mapping(source = "jobOffer", target = "jobOffer", qualifiedByName = "mapToJobOffer")
     JobOfferWithMatchScoreOutputDTO toJobOfferWithMatchScore(JobOfferWithMatchScore jobOfferWithMatchScore);
+
+    @Mapping(target = "technologies", ignore = true)
+    JobOffer toJobOffer(JobOfferUpdateDTO jobOfferUpdateDTO);
+
+    void updateJobOffer(JobOffer updatedFields, @MappingTarget JobOffer jobOffer);
 
     @Named("mapTechnologies")
     default Set<TechnologyOutputDTO> mapTechnologies(Set<Technology> technologies) {

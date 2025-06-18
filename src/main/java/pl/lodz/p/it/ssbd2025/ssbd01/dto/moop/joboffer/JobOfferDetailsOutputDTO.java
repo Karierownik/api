@@ -2,14 +2,15 @@ package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer;
 
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 
-import java.time.LocalDate;
 import java.util.Set;
+import java.time.LocalDate;
 import java.util.UUID;
 
 public record JobOfferDetailsOutputDTO(
-        UUID id,
-        String version,
+        @Etaggable UUID id,
+        @Etaggable String version,
         String title,
         String companyName,
         String content,
