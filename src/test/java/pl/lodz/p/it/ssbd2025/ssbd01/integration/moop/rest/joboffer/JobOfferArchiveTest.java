@@ -164,7 +164,7 @@ class JobOfferArchiveTest extends JobOfferIntegrationTestBase {
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .post(BASE_URI + "/" + createdJobOffer.getId() + "/archive")
                 .then()
-                .statusCode(HttpStatus.OK.value());
+                .statusCode(HttpStatus.CONFLICT.value());
 
         LocalDateTime archivedDate = moopTestService.findJobOfferById(createdJobOffer.getId()).getModifiedAt().truncatedTo(ChronoUnit.MILLIS);
 
@@ -191,7 +191,7 @@ class JobOfferArchiveTest extends JobOfferIntegrationTestBase {
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .post(BASE_URI + "/" + createdJobOffer.getId() + "/archive")
                 .then()
-                .statusCode(HttpStatus.OK.value());
+                .statusCode(HttpStatus.CONFLICT.value());
 
         LocalDateTime archiveDate2 = moopTestService.findJobOfferById(createdJobOffer.getId()).getModifiedAt().truncatedTo(ChronoUnit.MILLIS);
         assertThat(archiveDate).isEqualTo(archiveDate2);

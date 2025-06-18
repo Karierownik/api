@@ -3,9 +3,9 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -209,7 +209,9 @@ public class JobOfferServiceImpl implements JobOfferService {
             throw new JobOfferPendingStateException();
         }
         if (jobOffer.getState().equals(JobOfferState.ARCHIVED)) {
-            return;
+            throw new JobOfferArchivedStateException();
+//            return;
+
         }
         for (Technology tech : jobOffer.getTechnologies()) {
             tech.setJobOfferCount(tech.getJobOfferCount() - 1);
