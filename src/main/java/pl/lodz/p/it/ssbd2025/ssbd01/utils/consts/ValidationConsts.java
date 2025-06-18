@@ -179,6 +179,9 @@ public class ValidationConsts {
     /* job offer hash*/
     public static final String JOB_OFFER_HASH_CONTENT_BLANK = "job.offer.hash.content.blank";
 
+    /* job offer application */
+    public static final String JOB_OFFER_APPLICATION_CV_FILE_BLANK = "job.offer.application.cv.file.blank";
+
     /* login attempt */
 
     public static final int LOGIN_ATTEMPT_IP_ADDRESS_MAX_LENGTH = 15;

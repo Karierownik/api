@@ -11,4 +11,6 @@ import java.util.UUID;
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
 public interface MOOPAccountRepository extends Repository<Account, UUID> {
     Optional<Account> findByLogin(String login);
+
+
 }

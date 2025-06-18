@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.email.MailService;
 import pl.lodz.p.it.ssbd2025.ssbd01.mok.service.implementations.MOKTestServiceImpl;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations.MOOPTestServiceImpl;
+import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.providers.AuthProvider;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -38,6 +39,9 @@ public abstract class IntegrationTestBase extends PostgresContainer {
 
     @MockitoBean
     protected MailService mailService;
+
+    @MockitoBean
+    protected StorageService storageService;
 
     @BeforeEach
     public void setup() {

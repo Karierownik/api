@@ -16,6 +16,7 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.PayloadTooLargeException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
@@ -142,6 +143,27 @@ public class BuiltinExceptionResolver {
                 .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
                 .title("Bad request")
                 .detail("Header is missing")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
+    }
+
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ResponseEntity<ProblemDetailsDto> handlePayloadTooLarge(PayloadTooLargeException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsDto problemDetails = ProblemDetailsDto.builder()
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Bad request")
+                .detail("Payload is too large")
                 .exception(e.getClass().getSimpleName())
                 .status(HttpStatus.BAD_REQUEST.value())
                 .instance(request.getRequestURI())

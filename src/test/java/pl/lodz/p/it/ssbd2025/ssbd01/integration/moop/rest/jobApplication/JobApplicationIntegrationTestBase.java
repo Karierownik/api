@@ -9,6 +9,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.integration.IntegrationTestBase;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -21,6 +22,7 @@ public abstract class JobApplicationIntegrationTestBase extends IntegrationTestB
     protected List<JobOffer> jobOfferList = new ArrayList<>();
     protected List<Company> companyList = new ArrayList<>();
     protected JobApplication jobApplication;
+    protected Profile profile;
 
     @Override
     @BeforeEach
@@ -32,6 +34,7 @@ public abstract class JobApplicationIntegrationTestBase extends IntegrationTestB
         createInitialDomains();
         createInitialSpecialisations();
         createInitialJobOffers();
+        createInitialProfile();
         createInitialApplication();
     }
 
@@ -81,5 +84,9 @@ public abstract class JobApplicationIntegrationTestBase extends IntegrationTestB
 
     private void createInitialApplication() {
         jobApplication = moopTestService.createJobOfferApplicationForCandidate(jobOfferList.getFirst(), candidate);
+    }
+
+    private void createInitialProfile() {
+        profile = moopTestService.createProfileForAccount(candidate, Set.of(technologyList.getFirst()), WorkMode.NO_PREFERENCE, EmploymentType.NO_PREFERENCE, Set.of(new Location("Łódź")), 2);
     }
 }

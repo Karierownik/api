@@ -30,11 +30,6 @@ public class JobOfferControllerImpl implements JobOfferController {
     private final JobOfferService jobOfferService;
 
     @Override
-    public ResponseEntity<Void> applyForJobOffer() {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
     public ResponseEntity<List<JobOfferWithMatchScoreOutputDTO>> findMatchingJobOffers(String login) {
         return ResponseEntity.ok(
                 jobOfferService.findJobOffersMatchingCandidate(login)

@@ -7,17 +7,17 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
-import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
 
 @Table(name = DatabaseConsts.JOB_APPLICATION_TABLE,
         indexes = {
-                @Index(name = DatabaseIndexConsts.JOB_APPLICATION_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.JOB_APPLICATION_ACCOUNT_ID),
+                @Index(name = DatabaseIndexConsts.JOB_APPLICATION_ACCOUNT_ID_INDEX, columnList = DatabaseConsts.JOB_APPLICATION_PROFILE_ID),
                 @Index(name = DatabaseIndexConsts.JOB_APPLICATION_JOB_OFFER_ID_INDEX, columnList = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID),
                 @Index(name = DatabaseIndexConsts.JOB_APPLICATION_CREATED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_CREATED_BY),
                 @Index(name = DatabaseIndexConsts.JOB_APPLICATION_MODIFIED_BY_INDEX, columnList = DatabaseConsts.ABSTRACT_ENTITY_MODIFIED_BY)
-        })
+        },
+uniqueConstraints = @UniqueConstraint(name = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_PROFILE_UNIQUE, columnNames = {DatabaseConsts.JOB_APPLICATION_PROFILE_ID, DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID}))
 @Entity
 @Getter
 @Setter
@@ -27,13 +27,13 @@ public class JobApplication extends AbstractEntity {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = DatabaseConsts.JOB_APPLICATION_ACCOUNT_ID,
+    @JoinColumn(name = DatabaseConsts.JOB_APPLICATION_PROFILE_ID,
             referencedColumnName = DatabaseConsts.ID,
-            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_APPLICATION_ACCOUNT_ID_FK),
+            foreignKey = @ForeignKey(name = DatabaseConsts.JOB_APPLICATION_PROFILE_ID_FK),
             nullable = false,
             updatable = false
     )
-    private Account account;
+    private Profile profile;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID,
@@ -46,8 +46,5 @@ public class JobApplication extends AbstractEntity {
 
     @Column(name = DatabaseConsts.JOB_APPLICATION_CV_FILE_PATH)
     private String cvFilePath;
-
-    @Column(name = DatabaseConsts.JOB_APPLICATION_EMAIL_TO_SEND_TO, nullable = false)
-    private String emailToSendTo;
 
 }

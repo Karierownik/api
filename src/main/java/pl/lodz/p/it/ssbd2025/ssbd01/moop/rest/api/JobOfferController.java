@@ -29,11 +29,6 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 @MethodCallLogged
 public interface JobOfferController {
 
-    //MOOP-4
-    @PreAuthorize("hasAnyRole('CANDIDATE')")
-    @GetMapping("/apply")
-    ResponseEntity<Void> applyForJobOffer();
-
     //MOOP-5
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @GetMapping("/matching")

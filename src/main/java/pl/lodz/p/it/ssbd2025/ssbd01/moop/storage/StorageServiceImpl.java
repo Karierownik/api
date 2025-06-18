@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BadFileTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.ImageDeleteException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.ImageUploadException;
 
 import java.io.InputStream;
 import java.util.List;
@@ -35,7 +34,8 @@ public class StorageServiceImpl implements StorageService {
                             .build());
             return "/" + bucketName + "/" + fileName;
         } catch (Exception e) {
-            throw new ImageUploadException();
+           // throw new ImageUploadException();
+            throw new RuntimeException(e);
         }
     }
 
@@ -60,6 +60,13 @@ public class StorageServiceImpl implements StorageService {
         }
     }
 
+    @Override
+    public void validateIsPDf(MultipartFile file) {
+        if (!"application/pdf".equals(file.getContentType())) {
+            throw new BadFileTypeException();
+        }
+    }
+
     private String generateFileName() {
         return UUID.randomUUID().toString();
     }
@@ -80,5 +87,10 @@ public class StorageServiceImpl implements StorageService {
     public String uploadAccountImage(MultipartFile file) {
         validateIsImage(file);
         return uploadFile(ACCOUNT_IMAGE_BUCKET, file);
+    }
+
+    @Override
+    public String uploadApplicationPdfFile(MultipartFile file) {
+        return uploadFile(JOB_APPLICATIONS_PDF_BUCKET, file);
     }
 }

@@ -10,7 +10,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobApplication;
 public interface JobApplicationMapper {
     JobApplicationMapper INSTANCE = Mappers.getMapper(JobApplicationMapper.class);
 
-    @Mapping(source = "account.id", target = "accountID")
+    @Mapping(source = "profile.id", target = "profileId")
     @Mapping(source = "jobOffer.id", target = "jobOfferID")
     JobOfferApplicationOutputDTO toJobOfferApplicationOutputDTO(JobApplication jobApplication);
 

@@ -2,7 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 
 public class I18n {
 
-
     private I18n() {
     }
 
@@ -71,6 +70,9 @@ public class I18n {
     public static final String IMAGE_UPLOAD_EXCEPTION = "image.upload.exception";
     public static final String IMAGE_DELETE_EXCEPTION = "image.delete.exception";
 
+    public static final String APPLICATION_LIMIT_EXCEEDED_EXCEPTION = "application.limit.exceeded.exception";
+    public static final String JOB_APPLICATION_ALREADY_EXISTS_EXCEPTION = "job.application.already.exists.exception";
+
 
     /* moop domain */
     public static final String DOMAIN_NOT_FOUND_EXCEPTION = "domain.not.found.exception";
@@ -91,5 +93,8 @@ public class I18n {
 
     /* moop company */
     public static final String COMPANY_NOT_FOUND_EXCEPTION = "company.not.found.exception";
+
+    /* moop job application */
+    public static final String JOB_APPLICATION_NOT_FOUND_EXCEPTION = "job.application.not.found.exception";
 
 }

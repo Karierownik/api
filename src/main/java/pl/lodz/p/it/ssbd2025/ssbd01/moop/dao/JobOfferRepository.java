@@ -24,6 +24,8 @@ public interface JobOfferRepository extends Repository<JobOffer, UUID>, JpaSpeci
 
     Optional<JobOffer> findById(UUID id);
 
+    Optional<JobOffer> findByIdAndState(UUID id, JobOfferState state);
+
     @Query("SELECT j FROM JobOffer j LEFT JOIN FETCH j.technologies LEFT JOIN FETCH j.jobOfferHash WHERE j.title = :title")
     Optional<JobOffer> findByTitleWithTechnologiesAndJobOfferHash(String title);
 
