@@ -314,8 +314,8 @@ public class JobOfferServiceImpl implements JobOfferService {
                     }
 
                     if (jobOffer.getState().equals(JobOfferState.PUBLISHED)) {
-                        jobOffer.getTechnologies().forEach(technology ->
-                                technology.setJobOfferCount(technology.getJobOfferCount() - 1)
+                        jobOffer.getTechnologies().forEach(
+                                Technology::decrementJobOfferCount
                         );
                         jobOffer.getTechnologies().clear();
                         jobOffer.setState(JobOfferState.ARCHIVED);
