@@ -40,7 +40,7 @@ public class TokenServiceImpl implements TokenService {
 
     private final PasswordEncoder passwordEncoder;
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createPasswordResetToken(Account account) {
         Token token = new Token(TokenType.PASSWORD_RESET, account, LocalDateTime.now().plusMinutes(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES));
@@ -53,7 +53,7 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES * 60));
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     public void resendTokenIfExists(UUID tokenId) {
         Token token = tokenRepository.findById(tokenId).orElseThrow(TokenNotFoundException::new);
         Locale accountLang = Locale.forLanguageTag(token.getAccount().getLanguage());
@@ -69,7 +69,7 @@ public class TokenServiceImpl implements TokenService {
         }
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createChangeEmailToken(Account account, String newEmail) {
         Token token = new Token(newEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusMinutes(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES));
@@ -81,7 +81,7 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_CHANGE_TOKEN_EXPIRATION_MINUTES * 60));
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createRevokeEmailChangeToken(Account account, String oldEmail) {
         Token token = new Token(oldEmail, TokenType.CHANGE_EMAIL, account, LocalDateTime.now().plusHours(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS));
@@ -91,7 +91,7 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.REVOKE_EMAIL_CHANGE_TOKEN_EXPIRATION_HOURS * 60 * 60));
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createActivationToken(Account account) {
         Token token = tokenRepository.save(
@@ -105,7 +105,7 @@ public class TokenServiceImpl implements TokenService {
         taskScheduler.schedule(() -> applicationContext.getBean(TokenServiceImpl.class).deleteById(token.getId()), Instant.now().plusSeconds(ApplicationConsts.EMAIL_VERIFICATION_TOKEN_EXPIRATION_HOURS * 60 * 60));
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createTwoFactorAuthToken(Account account, String authCode) {
         tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.TWO_FACTOR_AUTH).ifPresent(tokenRepository::delete);
@@ -161,7 +161,7 @@ public class TokenServiceImpl implements TokenService {
         mailService.sendOneTimePasswordMail(account.getEmail(), accountLang, password);
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void createUnblockAfterInactivityToken(Account account) {
         tokenRepository.findByAccount_IdAndTokenType(account.getId(), TokenType.UNBLOCK_ACCOUNT).ifPresent(tokenRepository::delete);
@@ -172,7 +172,7 @@ public class TokenServiceImpl implements TokenService {
     }
 
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "mokTransactionManager")
     @Override
     public Token findValidTokenByAccountIdAndTokenType(UUID accountId, TokenType type) {
         Token token = tokenRepository.findByAccount_IdAndTokenType(accountId, type).orElseThrow(TokenNotFoundException::new);
@@ -182,7 +182,7 @@ public class TokenServiceImpl implements TokenService {
         return token;
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, transactionManager = "mokTransactionManager")
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false, transactionManager = "mokTransactionManager")
     @Override
     public void deleteById(UUID tokenId){
         tokenRepository.deleteById(tokenId);
