@@ -2,7 +2,6 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -50,7 +49,6 @@ public class JobOffer extends AbstractEntity {
     private String content;
 
     @Column(name = DatabaseConsts.JOB_OFFER_EXPIRATION_DATE)
-    @Future(message = ValidationConsts.JOB_OFFER_EXPIRATION_DATE_PAST)
     private LocalDate expirationDate;
 
     @ManyToOne(cascade = CascadeType.PERSIST)
