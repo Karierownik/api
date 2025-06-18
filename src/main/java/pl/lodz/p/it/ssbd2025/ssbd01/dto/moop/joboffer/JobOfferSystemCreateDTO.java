@@ -1,9 +1,11 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer;
 
 import lombok.SneakyThrows;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
+import java.util.List;
 import java.util.Objects;
 
 public record JobOfferSystemCreateDTO(
@@ -17,7 +19,8 @@ public record JobOfferSystemCreateDTO(
         String categoryLabel,
         String categoryTag,
         String redirectUrl,
-        String originUrl
+        String originUrl,
+        List<TechnologyCreateDTO> technologies
 ) implements SensitiveToString {
     @SneakyThrows
     @Override

@@ -15,10 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.DuplicatedJobOfferException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferArchivedStateException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferHaveAlreadyBeenPublishedException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOfferPendingStateException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
@@ -29,6 +26,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -87,7 +85,7 @@ public class JobOfferServiceImpl implements JobOfferService {
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Retryable(
-            retryFor = DataIntegrityViolationException.class,
+            retryFor = {TechnologyNameAlreadyExistsException.class, CompanyAlreadyExistsException.class, ProfileLocationAlreadyExistsException.class},
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
@@ -102,7 +100,12 @@ public class JobOfferServiceImpl implements JobOfferService {
                     .orElseGet(() -> {
                         Location newLocation = new Location(unifiedLocationName);
                         // should throw DataIntegrityViolationException if name already exists
-                        return moopLocationRepository.saveAndFlush(newLocation);
+                        try {
+                            return moopLocationRepository.saveAndFlush(newLocation);
+                        } catch (DataIntegrityViolationException e) {
+                            throw new ProfileLocationAlreadyExistsException();
+                        }
+
                     });
             jobOffer.setLocation(location);
         }
@@ -111,8 +114,28 @@ public class JobOfferServiceImpl implements JobOfferService {
             Company newCompany = new Company();
             newCompany.setName(jobOffer.getCompany().getName());
             // should throw DataIntegrityViolationException if name already exists
-            return companyRepository.saveAndFlush(newCompany);
+            try {
+                return companyRepository.saveAndFlush(newCompany);
+            } catch (DataIntegrityViolationException e) {
+                throw new CompanyAlreadyExistsException();
+            }
         });
+
+        jobOffer.setTechnologies(jobOffer.getTechnologies().stream()
+                .map(technology -> technologyRepository.findByName(technology.getName())
+                        .orElseGet(() -> {
+                            Technology newTechnology = new Technology();
+                            newTechnology.setName(technology.getName());
+                            newTechnology.setDescription(technology.getDescription());
+                            try {
+                                return technologyRepository.saveAndFlush(newTechnology);
+                            } catch (DataIntegrityViolationException e) {
+                                throw new TechnologyNameAlreadyExistsException();
+                            }
+                        }))
+                .collect(Collectors.toSet()));
+
+
         jobOffer.setSpecialisation(
                 specialisationRepository.findFirstByOrderByIdAsc().orElseThrow(SpecialisationNotFoundException::new)
         );

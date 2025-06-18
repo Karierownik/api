@@ -5,11 +5,14 @@ import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferSystemCreateDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -32,7 +35,8 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "IT Jobs",
                         "java-developer",
                         "https://example.com/jobs/java-dev-123",
-                        "https://example.com/jobs/java-dev-123"
+                        "https://example.com/jobs/java-dev-123",
+                        List.of()
                 ),
                 new JobOfferSystemCreateDTO(
                         "Frontend React Engineer",
@@ -45,7 +49,8 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "Web Development",
                         "react-js",
                         "https://example.com/jobs/frontend-456",
-                        "https://example.com/jobs/frontend-456"
+                        "https://example.com/jobs/frontend-456",
+                        List.of()
                 ),
                 new JobOfferSystemCreateDTO(
                         "Data Scientist",
@@ -58,7 +63,8 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "Data Jobs",
                         "data-science",
                         "https://example.com/jobs/data-scientist-789",
-                        "https://example.com/jobs/data-scientist-789"
+                        "https://example.com/jobs/data-scientist-789",
+                        List.of()
                 ),
                 new JobOfferSystemCreateDTO(
                         "DevOps Engineer",
@@ -71,7 +77,8 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "IT Jobs",
                         "devops",
                         "https://example.com/jobs/devops-321",
-                        "https://example.com/jobs/devops-321"
+                        "https://example.com/jobs/devops-321",
+                        List.of(new TechnologyCreateDTO("Test", "1001010101100110"))
                 ),
                 new JobOfferSystemCreateDTO(
                         "UX Designer",
@@ -84,7 +91,8 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "Design Jobs",
                         "ux-design",
                         "https://example.com/jobs/ux-designer-654",
-                        "https://example.com/jobs/ux-designer-654"
+                        "https://example.com/jobs/ux-designer-654",
+                        List.of(new TechnologyCreateDTO("Test", "1001010101100110"))
                 )
         );
         RestAssured.given()
@@ -122,6 +130,45 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
     }
 
     @Test
+    void shouldCreateJobOffer_WithTechnologies() {
+        moopTestService.deleteJobOffersInBatch();
+        JobOfferSystemCreateDTO createDTO = new JobOfferSystemCreateDTO(
+                "Senior Java Developer",
+                "New York",
+                "TechCorp Inc.",
+                "Content ".repeat(100),
+                "full-time",
+                "Software Engineering",
+                "full-time",
+                "IT Jobs",
+                "java-developer",
+                "https://example.com/jobs/java-dev-123",
+                "https://example.com/jobs/java-dev-123",
+                List.of(
+                        new TechnologyCreateDTO("Technology1", "description1010101010011010101"),
+                        new TechnologyCreateDTO("Technology2", "description1010101010101010101")
+                )
+        );
+        List<JobOfferSystemCreateDTO> dtoList = List.of(
+                createDTO
+        );
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(dtoList)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.OK.value());
+
+        createDTO.technologies().forEach(tech -> {
+            Optional<Technology> technology = moopTestService.findTechnologyByName(tech.name());
+            assertTrue(technology.isPresent());
+            Technology actual = technology.get();
+            assertEquals(tech.name(), actual.getName());
+            assertEquals(tech.description(), actual.getDescription());
+        });
+    }
+
+    @Test
     void shouldCreateJobOffer_BlankLocation() {
         moopTestService.deleteJobOffersInBatch();
         List<JobOfferSystemCreateDTO> dtoList = List.of(
@@ -136,7 +183,8 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                         "IT Jobs",
                         "java-developer",
                         "https://example.com/jobs/java-dev-123",
-                        "https://example.com/jobs/java-dev-123"
+                        "https://example.com/jobs/java-dev-123",
+                        List.of()
                 )
         );
         RestAssured.given()
