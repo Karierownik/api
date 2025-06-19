@@ -10,7 +10,7 @@ import java.util.UUID;
 public interface JobOfferApplicationService {
 
     @PreAuthorize("hasRole('CANDIDATE')")
-    List<JobApplication> getJobOffersForUser(String login);
+    List<JobApplication> findJobApplicationsByAccountLogin(String login);
 
     @PreAuthorize("hasRole('CANDIDATE')")
     JobApplication createJobOfferApplication(String login, UUID jobOfferId, MultipartFile file);

@@ -27,4 +27,6 @@ public interface TechnologyRepository extends Repository<Technology, UUID>, JpaS
     void deleteAllInBatch();
 
     void deleteById(UUID id);
+
+    Optional<Object> findByNameIgnoreCase(String name);
 }

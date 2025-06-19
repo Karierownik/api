@@ -3,6 +3,9 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +20,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobOfferNotFoundExc
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobApplicationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
-import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPAccountRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferApplicationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.time.LocalDateTime;
@@ -29,19 +32,19 @@ import java.util.UUID;
 
 @Service
 @MethodCallLogged
+@OptimisticLockHandling
 @RequiredArgsConstructor
 @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
 public class JobOfferApplicationServiceImpl implements JobOfferApplicationService {
 
     private final JobApplicationRepository jobApplicationRepository;
     private final JobOfferRepository jobOfferRepository;
-    private final MOOPAccountRepository moopAccountRepository;
     private final StorageService storageService;
     private final ProfileRepository profileRepository;
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
-    public List<JobApplication> getJobOffersForUser(String login) {
+    public List<JobApplication> findJobApplicationsByAccountLogin(String login) {
         List<JobApplication> applications = jobApplicationRepository.findAllJobApplicationsByProfile_Account_Login(login);
 
         applications.forEach(application -> Hibernate.initialize(application.getJobOffer()));
@@ -55,6 +58,12 @@ public class JobOfferApplicationServiceImpl implements JobOfferApplicationServic
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     public JobApplication createJobOfferApplication(String login, UUID jobOfferId, MultipartFile file) {
         JobOffer jobOffer = jobOfferRepository.findByIdAndState(jobOfferId, JobOfferState.PUBLISHED)
                 .orElseThrow(JobOfferNotFoundException::new);

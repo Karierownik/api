@@ -17,19 +17,24 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.DomainRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.SpecialisationRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.SpecialisationService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@OptimisticLockHandling
 @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public class SpecialisationServiceImpl implements SpecialisationService {
 
     private final SpecialisationRepository specialisationRepository;
     private final DomainRepository domainRepository;
     private final JobOfferRepository jobOfferRepository;
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public List<Specialisation> getSpecialisations(String filter) {
         return specialisationRepository.findAll(RSQLJPASupport.toSpecification(filter));

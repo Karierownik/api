@@ -18,4 +18,6 @@ public class ApplicationConsts {
 
     public static final int TWO_FACTOR_AUTH_TOKEN_EXPIRATION_MINUTES = 5;
     public static final int UNBLOCK_AFTER_INACTIVITY_EXPIRATION_HOURS = 24;
+
+    public static final int JOB_OFFER_EXPIRATION_DAYS = 30;
 }

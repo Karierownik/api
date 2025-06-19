@@ -12,7 +12,8 @@ public record JobOfferSystemCreateDTO(
         String title,
         String location,
         String company,
-        @Sensitive String description,
+        @Sensitive
+        String description,
         String contractType,
         String department,
         String type,
@@ -26,10 +27,5 @@ public record JobOfferSystemCreateDTO(
     @Override
     public String toString() {
         return sensitiveToString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(title, location, company, description, contractType, department, type, redirectUrl);
     }
 }

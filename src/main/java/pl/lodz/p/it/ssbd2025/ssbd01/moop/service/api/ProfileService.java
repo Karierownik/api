@@ -12,9 +12,6 @@ public interface ProfileService {
     Profile createProfile(String login, Profile profile, Set<UUID> locationsIds, Set<UUID> technologiesIds);
 
     @PreAuthorize("hasRole('CANDIDATE')")
-    Profile findById(UUID id);
-
-    @PreAuthorize("hasRole('CANDIDATE')")
     Profile findByAccountLogin(String login);
 
     @PreAuthorize("hasRole('CANDIDATE')")
