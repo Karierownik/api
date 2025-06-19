@@ -1,7 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
 import io.github.perplexhub.rsql.RSQLJPASupport;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -18,31 +18,40 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
+@OptimisticLockHandling
 @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public class TechnologyServiceImpl implements TechnologyService {
     private final TechnologyRepository technologyRepository;
     private final StorageService storageService;
     private final JobOfferRepository jobOfferRepository;
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public List<Technology> getTechnologies(String filter) {
         return technologyRepository.findAll(RSQLJPASupport.toSpecification(filter));
     }
 
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
+    @Override
     public Technology getTechnologyById(UUID id) {
         return technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public Technology createTechnology(Technology technology) {
+        if (technologyRepository.findByNameIgnoreCase(technology.getName()).isPresent()) {
+            throw new TechnologyNameAlreadyExistsException();
+        }
         try {
             return technologyRepository.saveAndFlush(technology);
         } catch (DataIntegrityViolationException e) {
@@ -56,8 +65,8 @@ public class TechnologyServiceImpl implements TechnologyService {
         }
     }
 
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Override
     public Technology updateTechnology(UUID id, Technology newTechnology) {
         Technology technology = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
 
@@ -80,8 +89,8 @@ public class TechnologyServiceImpl implements TechnologyService {
         }
     }
 
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Override
     public void deleteTechnology(UUID id) {
         if (jobOfferRepository.countJobOffersByTechnologies_Id(id) > 0) {
             throw new JobOffersWithTechnologyExists();
@@ -89,6 +98,7 @@ public class TechnologyServiceImpl implements TechnologyService {
         technologyRepository.deleteById(id);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public Technology uploadTechnologyImage(UUID id, MultipartFile file) {
         Technology technology = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
@@ -104,6 +114,7 @@ public class TechnologyServiceImpl implements TechnologyService {
         return technology;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public void removeTechnologyImage(UUID id) {
         Technology technology = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);

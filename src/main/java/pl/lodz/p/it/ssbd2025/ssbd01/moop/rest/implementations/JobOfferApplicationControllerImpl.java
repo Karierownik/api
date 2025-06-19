@@ -36,7 +36,7 @@ public class JobOfferApplicationControllerImpl implements JobOfferApplicationCon
 
     @Override
     public ResponseEntity<List<JobOfferApplicationOutputDTO>> findMyJobOfferApplications(String login) {
-        return ResponseEntity.ok(jobOfferApplicationService.getJobOffersForUser(login).stream().map(JobApplicationMapper.INSTANCE::toJobOfferApplicationOutputDTO).toList());
+        return ResponseEntity.ok(jobOfferApplicationService.findJobApplicationsByAccountLogin(login).stream().map(JobApplicationMapper.INSTANCE::toJobOfferApplicationOutputDTO).toList());
     }
 
     @Override

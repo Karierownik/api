@@ -8,8 +8,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Account;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ProfileAlreadyExistsException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.LocationNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.MOOPAccountRepository;
@@ -18,6 +18,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.TechnologyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.ProfileService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.Set;
 import java.util.UUID;
@@ -26,7 +27,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @OptimisticLockHandling
-@Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager")
+@Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public class ProfileServiceImpl implements ProfileService {
     private final MOOPLocationRepository moopLocationRepository;
     private final TechnologyRepository technologyRepository;
@@ -34,6 +36,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final MOOPAccountRepository moopAccountRepository;
 
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public Profile createProfile(String login, Profile profile, Set<UUID> locationsIds, Set<UUID> technologiesIds) {
         Account account = moopAccountRepository.findByLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
@@ -54,16 +57,13 @@ public class ProfileServiceImpl implements ProfileService {
         return profileRepository.saveAndFlush(profile);
     }
 
-    @Override
-    public Profile findById(UUID id) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public Profile findByAccountLogin(String login) {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileNotFoundException::new);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public Profile updateProfile(String login, Profile profile, Set<UUID> locationsIds, Set<UUID> technologiesIds) {
         Profile profileToUpdate = profileRepository.findProfileByAccountLogin(login)

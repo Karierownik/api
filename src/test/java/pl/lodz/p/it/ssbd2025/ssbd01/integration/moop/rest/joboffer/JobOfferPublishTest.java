@@ -8,11 +8,14 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOfferState;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JobOfferPublishTest extends JobOfferIntegrationTestBase {
@@ -53,7 +56,7 @@ class JobOfferPublishTest extends JobOfferIntegrationTestBase {
     }
 
     @Test
-    void shouldPublishJobOffer_Idempotent() {
+    void shouldPublishJobOffer_AlreadyPublishedException() {
         JobOffer jobOffer = jobOfferList.getFirst();
         jobOffer.setState(JobOfferState.PENDING);
         moopTestService.saveAndFlush(jobOffer);
@@ -66,17 +69,20 @@ class JobOfferPublishTest extends JobOfferIntegrationTestBase {
                 .then()
                 .statusCode(HttpStatus.NO_CONTENT.value());
 
+        LocalDateTime ogDate = moopTestService.findJobOfferById(jobOffer.getId()).getModifiedAt().truncatedTo(ChronoUnit.MILLIS);
+
         RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .post(BASE_URI + "/" + jobOffer.getId() + "/publish")
                 .then()
-                .statusCode(HttpStatus.NO_CONTENT.value());
+                .statusCode(HttpStatus.CONFLICT.value());
 
         JobOffer publishedJobOffer = moopTestService.findJobOfferById(jobOffer.getId());
         assertEquals(JobOfferState.PUBLISHED, publishedJobOffer.getState());
         for (Technology technology : publishedJobOffer.getTechnologies()) {
             assertEquals(countsBefore.get(technology.getId()) + 1, technology.getJobOfferCount());
         }
+        assertThat(publishedJobOffer.getModifiedAt().truncatedTo(ChronoUnit.MILLIS)).isEqualTo(ogDate);
     }
 
     @Test

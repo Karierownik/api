@@ -159,7 +159,7 @@ class JobOfferArchiveTest extends JobOfferIntegrationTestBase {
 
         LocalDateTime ogDate = moopTestService.findJobOfferById(createdJobOffer.getId()).getModifiedAt().truncatedTo(ChronoUnit.MILLIS);
 
-        // Archive again (idempotent)
+        // Archive again
         RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .post(BASE_URI + "/" + createdJobOffer.getId() + "/archive")

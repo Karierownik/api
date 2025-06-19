@@ -17,9 +17,6 @@ import java.util.UUID;
 public interface JobOfferService {
 
     @PreAuthorize("hasRole('CANDIDATE')")
-    void applyForJobOffer(String login, UUID jobOfferId);
-
-    @PreAuthorize("hasRole('CANDIDATE')")
     List<JobOfferWithMatchScore> findJobOffersMatchingCandidate(String login);
 
     @PreAuthorize("permitAll()")

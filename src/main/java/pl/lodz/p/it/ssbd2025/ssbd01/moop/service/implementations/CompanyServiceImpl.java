@@ -16,6 +16,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.CompanyRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.CompanyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
 import java.util.List;
 import java.util.UUID;
@@ -24,6 +25,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @OptimisticLockHandling
 @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
+@MethodCallLogged
 public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final StorageService storageService;
@@ -64,11 +66,13 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     public Company findById(UUID id) {
         return companyRepository.findById(id).orElseThrow(CompanyNotFoundException::new);
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     public List<Company> findCompanies(String filter) {
         if (filter == null || filter.isEmpty()) {
             return companyRepository.findAll();

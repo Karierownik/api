@@ -17,6 +17,8 @@ public record SpecialisationUpdateDTO(
         @Etaggable
         @NotNull(message = ValidationConsts.SPECIALISATION_ID_NULL)
         UUID id,
+
+        @Sensitive
         @NotBlank(message = ValidationConsts.SPECIALISATION_NAME_BLANK)
         @Size(min = ValidationConsts.SPECIALISATION_NAME_MIN_LENGTH, message = ValidationConsts.SPECIALISATION_NAME_TOO_SHORT)
         @Size(max = ValidationConsts.SPECIALISATION_NAME_MAX_LENGTH, message = ValidationConsts.SPECIALISATION_NAME_TOO_LONG)

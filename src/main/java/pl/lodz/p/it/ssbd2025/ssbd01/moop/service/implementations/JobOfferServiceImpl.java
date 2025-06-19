@@ -1,7 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
 import io.github.perplexhub.rsql.RSQLJPASupport;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,15 +22,21 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.JOB_OFFER_EXPIRATION_DAYS;
+
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
+@OptimisticLockHandling
 @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = false)
+@MethodCallLogged
 public class JobOfferServiceImpl implements JobOfferService {
 
     private final JobOfferRepository jobOfferRepository;
@@ -41,11 +47,8 @@ public class JobOfferServiceImpl implements JobOfferService {
     private final JobOfferHashRepository jobOfferHashRepository;
     private final ProfileRepository profileRepository;
 
-    @Override
-    public void applyForJobOffer(String login, UUID jobOfferId) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public List<JobOfferWithMatchScore> findJobOffersMatchingCandidate(String login) {
         Profile profile = profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileNotFoundException::new);
@@ -59,6 +62,7 @@ public class JobOfferServiceImpl implements JobOfferService {
                 .toList();
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public List<JobOffer> getJobOffers() {
         throw new UnsupportedOperationException("Not supported yet.");
@@ -71,19 +75,21 @@ public class JobOfferServiceImpl implements JobOfferService {
         return Specification.where(stateSpec).and(filterSpec);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public List<JobOffer> findAllPublishedJobOffers(String filter) {
         Specification<JobOffer> stateSpec = addStateSpecificationToFilter(filter, JobOfferState.PUBLISHED);
         return jobOfferRepository.findAll(stateSpec);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public int countJobOffersForSpecialisation(UUID specialisationId) {
         return jobOfferRepository.countJobOffersBySpecialisation_Id(specialisationId);
     }
 
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Override
     @Retryable(
             retryFor = {TechnologyNameAlreadyExistsException.class, CompanyAlreadyExistsException.class, ProfileLocationAlreadyExistsException.class},
             maxAttemptsExpression = "${retry.max.attempts}",
@@ -150,7 +156,7 @@ public class JobOfferServiceImpl implements JobOfferService {
         jobOfferRepository.saveAndFlush(jobOffer);
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public JobOffer findJobOfferById(UUID id) {
         return jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
@@ -195,7 +201,13 @@ public class JobOfferServiceImpl implements JobOfferService {
         return jobOfferRepository.saveAndFlush(existingJobOffer);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     public JobOffer createJobOffer(JobOffer jobOffer, Set<UUID> technologyIds, UUID specialisationId, UUID locationId, UUID companyId) {
 
         String hashContent = JobOfferHashGenerator.generateHash(jobOffer.getTitle(), jobOffer.getContent());
@@ -220,18 +232,18 @@ public class JobOfferServiceImpl implements JobOfferService {
             Technology technology = technologyRepository.findById(technologyId)
                     .orElseThrow(TechnologyNotFoundException::new);
             jobOffer.getTechnologies().add(technology);
-            technology.setJobOfferCount(technology.getJobOfferCount() + 1);
+            technology.incrementJobOfferCount();
         }
 
         if (jobOffer.getExpirationDate() == null) {
-            jobOffer.setExpirationDate(LocalDate.now().plusDays(30));
+            jobOffer.setExpirationDate(LocalDate.now().plusDays(JOB_OFFER_EXPIRATION_DAYS));
         }
         jobOffer.setState(JobOfferState.PUBLISHED);
         return jobOfferRepository.saveAndFlush(jobOffer);
     }
 
+    @Transactional(transactionManager = "moopTransactionManager", readOnly = false, propagation = Propagation.REQUIRES_NEW)
     @Override
-    @Transactional(transactionManager = "moopTransactionManager", propagation = Propagation.REQUIRES_NEW)
     public void deleteUnpublishedJobOffer(UUID id) {
         JobOffer jobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
         if (jobOffer.getState().equals(JobOfferState.PENDING)) {
@@ -241,19 +253,20 @@ public class JobOfferServiceImpl implements JobOfferService {
         throw new JobOfferHaveAlreadyBeenPublishedException();
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = true)
     public Page<JobOffer> findUnverifiedJobOffers(String filter, Pageable pageable) {
         return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter), pageable);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public List<JobOffer> findAllJobOffersWithHash() {
         return jobOfferRepository.findAllByJobOfferHashIsNotNullAndIsExternalOfferIsTrue();
     }
 
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Override
     @Retryable(
             retryFor = ObjectOptimisticLockingFailureException.class,
             maxAttemptsExpression = "${retry.max.attempts}",
@@ -266,11 +279,9 @@ public class JobOfferServiceImpl implements JobOfferService {
         }
         if (jobOffer.getState().equals(JobOfferState.ARCHIVED)) {
             throw new JobOfferArchivedStateException();
-//            return;
-
         }
         for (Technology tech : jobOffer.getTechnologies()) {
-            tech.setJobOfferCount(tech.getJobOfferCount() - 1);
+            tech.decrementJobOfferCount();
         }
         jobOffer.getTechnologies().clear();
         jobOffer.setState(JobOfferState.ARCHIVED);
@@ -278,29 +289,29 @@ public class JobOfferServiceImpl implements JobOfferService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
+    @Override
     @Retryable(
             retryFor = ObjectOptimisticLockingFailureException.class,
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
-    @Override
     public void publishJobOffer(UUID id) {
         JobOffer jobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
         if (jobOffer.getState().equals(JobOfferState.ARCHIVED)) {
             throw new JobOfferArchivedStateException();
         }
         if (jobOffer.getState().equals(JobOfferState.PUBLISHED)) {
-            return;
+            throw new JobOfferPublishedStateException();
         }
         for (Technology tech : jobOffer.getTechnologies()) {
-            tech.setJobOfferCount(tech.getJobOfferCount() + 1);
+            tech.incrementJobOfferCount();
         }
         jobOffer.setState(JobOfferState.PUBLISHED);
         jobOfferRepository.saveAndFlush(jobOffer);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW, transactionManager = "moopTransactionManager", readOnly = false)
     @Retryable(
             retryFor = ObjectOptimisticLockingFailureException.class,
             maxAttemptsExpression = "${retry.max.attempts}",

@@ -30,7 +30,7 @@ public record JobOfferUpdateDTO(
         WorkMode workMode,
         EmploymentType employmentType,
 
-        String originURL,
+        String originUrl,
 
         @Size(max = ValidationConsts.JOB_OFFER_EXPERTISE_AREA_MAX_LENGTH, message = ValidationConsts.JOB_OFFER_EXPERTISE_AREA_TOO_LONG)
         String expertiseArea,
