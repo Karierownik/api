@@ -1,16 +1,20 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.storage;
 
+import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
+import io.minio.http.Method;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BadFileTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.ImageDeleteException;
 
 import java.io.InputStream;
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.MinioConsts.*;
 
@@ -87,6 +91,38 @@ public class StorageServiceImpl implements StorageService {
     public String uploadAccountImage(MultipartFile file) {
         validateIsImage(file);
         return uploadFile(ACCOUNT_IMAGE_BUCKET, file);
+    }
+
+    private String generatePresignedUrl(String bucketName,
+                                        String objectName,
+                                        int expiryDuration,
+                                        TimeUnit timeUnit) {
+        try {
+            GetPresignedObjectUrlArgs args = GetPresignedObjectUrlArgs.builder()
+                    .method(Method.GET)
+                    .bucket(bucketName)
+                    .object(objectName)
+                    .expiry(expiryDuration, timeUnit)
+                    .build();
+
+            String fullPresignedUrl = minioClient.getPresignedObjectUrl(args);
+            URI uri = new URI(fullPresignedUrl);
+            return uri.getPath() + (uri.getQuery() != null ? "?" + uri.getQuery() : "");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public String getPresignedCvUrl(String cvUrl) {
+        String[] urlParts = cvUrl.split("/");
+        String objectName = urlParts[urlParts.length - 1];
+        return generatePresignedUrl(
+                JOB_APPLICATIONS_PDF_BUCKET,
+                objectName,
+                2,
+                TimeUnit.HOURS
+        );
     }
 
     @Override

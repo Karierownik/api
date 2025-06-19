@@ -83,12 +83,12 @@ public class CompanyServiceImpl implements CompanyService {
         if (file == null || file.isEmpty()) {
             throw new NoFileSelectedException();
         }
-        if (company.getImageUrl() != null) {
-            storageService.removeFile(company.getImageUrl());
-        }
         company.setImageUrl(
                 storageService.uploadCompanyImage(file)
         );
+        if (company.getImageUrl() != null) {
+            storageService.removeFile(company.getImageUrl());
+        }
         companyRepository.saveAndFlush(company);
         return company;
     }

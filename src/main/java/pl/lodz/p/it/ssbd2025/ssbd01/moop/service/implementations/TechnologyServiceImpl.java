@@ -95,12 +95,12 @@ public class TechnologyServiceImpl implements TechnologyService {
         if (file == null || file.isEmpty()) {
             throw new NoFileSelectedException();
         }
-        if (technology.getImageUrl() != null) {
-            storageService.removeFile(technology.getImageUrl());
-        }
         technology.setImageUrl(
                 storageService.uploadTechnologyImage(file)
         );
+        if (technology.getImageUrl() != null) {
+            storageService.removeFile(technology.getImageUrl());
+        }
         return technology;
     }
 

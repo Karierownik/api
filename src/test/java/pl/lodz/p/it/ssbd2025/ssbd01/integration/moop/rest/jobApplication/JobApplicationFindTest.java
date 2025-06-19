@@ -24,9 +24,7 @@ class JobApplicationFindTest extends JobApplicationIntegrationTestBase {
                 .as(new TypeRef<>() {
                 });
 
-        assertEquals(profile.getId(), outputDTOs.getFirst().profileId());
-        assertEquals(jobOfferList.getFirst().getId(), outputDTOs.getFirst().jobOfferID());
-        assertEquals("cvPath", outputDTOs.getFirst().cvFilePath());
+        assertEquals(jobOfferList.getFirst().getId(), outputDTOs.getFirst().jobOffer().id());
     }
 
     @Test
