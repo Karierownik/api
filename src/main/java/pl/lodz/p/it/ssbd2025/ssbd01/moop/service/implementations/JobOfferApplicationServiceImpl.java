@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
 import lombok.RequiredArgsConstructor;
+import org.hibernate.Hibernate;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -41,7 +42,16 @@ public class JobOfferApplicationServiceImpl implements JobOfferApplicationServic
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     public List<JobApplication> getJobOffersForUser(String login) {
-        return jobApplicationRepository.findAllJobApplicationsByProfile_Account_Login(login);
+        List<JobApplication> applications = jobApplicationRepository.findAllJobApplicationsByProfile_Account_Login(login);
+
+        applications.forEach(application -> Hibernate.initialize(application.getJobOffer()));
+
+        return applications.stream()
+                .map(application -> {
+                    application.setCvFilePath(storageService.getPresignedCvUrl(application.getCvFilePath()));
+                    return application;
+                })
+                .toList();
     }
 
     @Override

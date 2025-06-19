@@ -13,6 +13,8 @@ public interface StorageService {
 
     String uploadAccountImage(MultipartFile file);
 
+    String getPresignedCvUrl(String cvUrl);
+
     void removeFile(String fileUrl);
 
     String uploadApplicationPdfFile(MultipartFile file);
