@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferApplicationOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferShortApplicationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobApplication;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobApplicationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferApplicationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferApplicationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
@@ -35,6 +37,18 @@ public class JobOfferApplicationControllerImpl implements JobOfferApplicationCon
     @Override
     public ResponseEntity<List<JobOfferApplicationOutputDTO>> findMyJobOfferApplications(String login) {
         return ResponseEntity.ok(jobOfferApplicationService.getJobOffersForUser(login).stream().map(JobApplicationMapper.INSTANCE::toJobOfferApplicationOutputDTO).toList());
+    }
+
+    @Override
+    public ResponseEntity<JobOfferShortApplicationOutputDTO> findMyApplicationByJobOfferId(UUID id, String login) {
+        JobOfferShortApplicationOutputDTO outputDTO;
+        try {
+            JobApplication jobApplication = jobOfferApplicationService.getJobApplicationForJobOffer(login, id);
+            outputDTO = JobApplicationMapper.INSTANCE.toJobOfferShortApplicationOutputDTO(jobApplication, true);
+        } catch (JobApplicationNotFoundException e) {
+            outputDTO = new JobOfferShortApplicationOutputDTO(false, null);
+        }
+        return ResponseEntity.ok(outputDTO);
     }
 
     @Override

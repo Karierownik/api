@@ -7,6 +7,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferApplicationOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferShortApplicationOutputDTO;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +23,10 @@ public interface JobOfferApplicationController {
     @GetMapping()
     ResponseEntity<List<JobOfferApplicationOutputDTO>> findMyJobOfferApplications(@AuthenticationPrincipal String login);
 
+    @PreAuthorize("hasAnyRole('CANDIDATE')")
+    @GetMapping(path = "{jobOfferId}")
+    ResponseEntity<JobOfferShortApplicationOutputDTO> findMyApplicationByJobOfferId(@PathVariable("jobOfferId") UUID id,
+                                                                                    @AuthenticationPrincipal String login);
 
     // MOOP-4
     @PreAuthorize("hasAnyRole('CANDIDATE')")

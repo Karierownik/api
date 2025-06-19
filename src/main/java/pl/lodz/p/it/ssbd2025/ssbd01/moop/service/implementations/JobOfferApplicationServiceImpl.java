@@ -13,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOfferState;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ApplicationLimitExceededException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobApplicationAlreadyExistsException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobApplicationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobOfferNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobApplicationRepository;
@@ -80,5 +81,11 @@ public class JobOfferApplicationServiceImpl implements JobOfferApplicationServic
         }
 
         return jobApplication;
+    }
+
+    @Override
+    public JobApplication getJobApplicationForJobOffer(String login, UUID jobOfferId) {
+        return jobApplicationRepository.findJobApplicationByJobOfferIdAndProfile_Account_Login(jobOfferId, login)
+                .orElseThrow(JobApplicationNotFoundException::new);
     }
 }
