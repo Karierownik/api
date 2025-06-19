@@ -16,6 +16,8 @@ public interface JobApplicationRepository extends Repository<JobApplication, UUI
 
     List<JobApplication> findAllJobApplicationsByProfile_Account_Login(String login);
 
+    Optional<JobApplication> findJobApplicationByJobOfferIdAndProfile_Account_Login(UUID jobOfferId, String login);
+
     List<JobApplication> findAllByProfile_Account_LoginAndCreatedAtAfter(String login, LocalDateTime createdAtAfter);
 
     void deleteAllInBatch();

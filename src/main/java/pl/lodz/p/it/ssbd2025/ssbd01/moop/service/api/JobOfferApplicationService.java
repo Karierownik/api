@@ -14,4 +14,7 @@ public interface JobOfferApplicationService {
 
     @PreAuthorize("hasRole('CANDIDATE')")
     JobApplication createJobOfferApplication(String login, UUID jobOfferId, MultipartFile file);
+
+    @PreAuthorize("hasRole('CANDIDATE')")
+    JobApplication getJobApplicationForJobOffer(String login, UUID jobOfferId);
 }
