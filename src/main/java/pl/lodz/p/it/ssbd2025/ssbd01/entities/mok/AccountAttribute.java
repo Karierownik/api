@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.mok;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +27,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 public class AccountAttribute {
 
     @Id
+    @Valid
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_ACCOUNT_ID, nullable = false,
             referencedColumnName = DatabaseConsts.ID,
@@ -32,12 +35,14 @@ public class AccountAttribute {
     private Account account;
 
     @Id
+    @Valid
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_ATTRIBUTE_ID, nullable = false,
             referencedColumnName = DatabaseConsts.ID,
             foreignKey = @ForeignKey(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_ATTRIBUTE_ID_FK))
     private Attribute attribute;
 
+    @NotBlank(message = ValidationConsts.ATTRIBUTE_VALUE_BLANK)
     @Column(name = DatabaseConsts.ACCOUNT_ATTRIBUTE_VALUE, length = ValidationConsts.ATTRIBUTE_VALUE_MAX_LENGTH, nullable = false, updatable = true)
     private String value;
 

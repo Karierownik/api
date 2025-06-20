@@ -122,6 +122,10 @@ public class ValidationConsts {
     public static final String ATTRIBUTE_VALUE_TOO_SHORT = "attribute.value.too.short";
     public static final String ATTRIBUTE_NAME_TOO_LONG = "attribute.name.too.long";
     public static final String ATTRIBUTE_VALUE_TOO_LONG = "attribute.value.too.long";
+    public static final String ATTRIBUTE_VALUE_NULL = "attribute.value.null";
+    public static final String ACCOUNT_ATTRIBUTE_ID_ACCOUNT_ID_NULL = "account.attribute.id.account.id.null";
+    public static final String ACCOUNT_ATTRIBUTE_ID_ATTRIBUTE_ID_NULL = "account.attribute.id.attribute.id.null";
+
 
 
     /* technology */
