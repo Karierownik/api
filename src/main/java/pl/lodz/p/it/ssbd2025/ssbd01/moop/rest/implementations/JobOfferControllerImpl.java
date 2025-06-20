@@ -61,6 +61,13 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
+    public ResponseEntity<JobOfferDetailsOutputDTO> findPublishedJobOfferById(UUID id) {
+        JobOffer foundJobOffer = jobOfferService.findPublishedJobOfferById(id);
+        JobOfferDetailsOutputDTO outputDTO = JobOfferMapper.INSTANCE.toJobOfferDetailsOutputDto(foundJobOffer);
+        return ResponseEntity.ok().eTag(outputDTO.obtainEtag()).body(outputDTO);
+    }
+
+    @Override
     public ResponseEntity<Void> createJobOffer(JobOfferCreateDTO jobOfferCreateDTO) {
         JobOffer jobOffer = JobOfferMapper.INSTANCE.toJobOffer(jobOfferCreateDTO);
         JobOffer createdJobOffer = jobOfferService.createJobOffer(jobOffer,

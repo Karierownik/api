@@ -162,6 +162,12 @@ public class JobOfferServiceImpl implements JobOfferService {
         return jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
+    @Override
+    public JobOffer findPublishedJobOfferById(UUID id) {
+        return jobOfferRepository.findByIdAndState(id, JobOfferState.PUBLISHED).orElseThrow(JobOfferNotFoundException::new);
+    }
+
     @Transactional(transactionManager = "moopTransactionManager", propagation = Propagation.REQUIRES_NEW)
     @Override
     public JobOffer updateJobOffer(UUID id, JobOffer updatedFields, UUID specialisationId, Set<UUID> technologies, UUID locationId,  UUID companyId) {
