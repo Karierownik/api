@@ -76,7 +76,6 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/accounts/locations",
-                                        "/api/job-offers/{id}",
                                         "/api/job-offers/published/{id}",
                                         "/api/job-offers/published",
                                         "/api/domains",

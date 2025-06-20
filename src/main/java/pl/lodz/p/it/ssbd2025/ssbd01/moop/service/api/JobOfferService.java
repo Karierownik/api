@@ -31,7 +31,7 @@ public interface JobOfferService {
     @PreAuthorize("permitAll()")
     void createUnverifiedJobOffer(JobOffer jobOffer);
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasRole('MODERATOR')")
     JobOffer findJobOfferById(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")

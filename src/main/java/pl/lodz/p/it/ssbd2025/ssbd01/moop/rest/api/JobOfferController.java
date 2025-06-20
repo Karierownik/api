@@ -41,7 +41,7 @@ public interface JobOfferController {
     ResponseEntity<List<JobOfferOutputDTO>> findAllPublishedJobOffers(@RequestParam(value = "filter", required = false) String filter);
 
     //MOOP-9
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('MODERATOR')")
     @GetMapping("/{id}")
     ResponseEntity<JobOfferDetailsOutputDTO> findJobOfferById(@PathVariable UUID id);
 

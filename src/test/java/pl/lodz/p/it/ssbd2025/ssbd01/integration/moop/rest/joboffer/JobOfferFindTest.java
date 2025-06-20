@@ -20,6 +20,54 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class JobOfferFindTest extends JobOfferIntegrationTestBase {
 
     @Test
+    void shouldFindJobOfferTest() {
+        JobOffer jobOffer = jobOfferList.getFirst();
+
+        JobOfferDetailsOutputDTO foundJobOfferDTO = RestAssured.given()
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI + "/" + jobOffer.getId())
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract().body().as(JobOfferDetailsOutputDTO.class);
+
+        assertThat(foundJobOfferDTO).isNotNull();
+        assertEquals(foundJobOfferDTO.id(), jobOffer.getId());
+        assertEquals(foundJobOfferDTO.title(), jobOffer.getTitle());
+        assertEquals(foundJobOfferDTO.content(), jobOffer.getContent());
+        assertEquals(foundJobOfferDTO.locationName(), jobOffer.getLocation().getName());
+        assertEquals(foundJobOfferDTO.workMode(), jobOffer.getWorkMode().name());
+        assertEquals(foundJobOfferDTO.originUrl(), jobOffer.getOriginUrl());
+        assertEquals(foundJobOfferDTO.employmentType(), jobOffer.getEmploymentType().name());
+        assertEquals(foundJobOfferDTO.expertiseArea(), jobOffer.getExpertiseArea());
+    }
+
+    @Test
+    void shouldNotFindJobOfferTest() {
+        RestAssured.given()
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI + "/" + UUID.randomUUID())
+                .then()
+                .statusCode(HttpStatus.NOT_FOUND.value())
+                .body("message", Matchers.equalTo(I18n.JOB_OFFER_NOT_FOUND_EXCEPTION));
+    }
+
+    @Test
+    void shouldNotFindJobOfferTest_Forbidden() {
+        JobOffer jobOffer = jobOfferList.getFirst();
+        RestAssured.given()
+                .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
+                .get(BASE_URI + "/" + jobOffer.getId())
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+
+        RestAssured.given()
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .get(BASE_URI + "/" + jobOffer.getId())
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
     void shouldFindPublishedJobOfferTest() {
         JobOffer jobOffer = jobOfferList.getFirst();
 
