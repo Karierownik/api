@@ -107,7 +107,7 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
     }
 
     @Test
-    void shouldFindUnverifiedJobOffersTest() {
+    void shouldFindJobOffersByStatusTest() {
         PageDTO<JobOfferOutputDTO> response = RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .get(BASE_URI + "?filter=state==PENDING")
@@ -126,7 +126,7 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
     }
 
     @Test
-    void shouldNotFindUnverifiedJobOffersTest_Unauthorized() {
+    void shouldNotFindJobOffersByStatusTest_Unauthorized() {
         RestAssured.given()
                 .get(BASE_URI)
                 .then()
@@ -135,7 +135,7 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
     }
 
     @Test
-    void shouldNotFindUnverifiedJobOffersTest_Forbidden() {
+    void shouldNotFindJobOffersByStatusTest_Forbidden() {
         RestAssured.given()
                 .cookie(adminAuthCookie.getName(), adminAuthCookie.getValue())
                 .get(BASE_URI)

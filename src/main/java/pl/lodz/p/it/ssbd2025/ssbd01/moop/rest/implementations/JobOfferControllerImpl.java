@@ -114,8 +114,8 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<PageDTO<JobOfferOutputDTO>> findUnverifiedJobOffers(String filter, Pageable pageable) {
-        Page<JobOffer> jobOfferPage = jobOfferService.findUnverifiedJobOffers(filter, pageable);
+    public ResponseEntity<PageDTO<JobOfferOutputDTO>> findJobOffersByStatus(String filter, Pageable pageable) {
+        Page<JobOffer> jobOfferPage = jobOfferService.findJobOffersByStatus(filter, pageable);
         return ResponseEntity.ok(JobOfferMapper.INSTANCE.toPageResponse(jobOfferPage));
 
     }

@@ -49,7 +49,7 @@ public interface JobOfferService {
     void deleteUnpublishedJobOffer(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    Page<JobOffer> findUnverifiedJobOffers(String filter, Pageable pageable);
+    Page<JobOffer> findJobOffersByStatus(String filter, Pageable pageable);
 
     @PreAuthorize("permitAll()")
     List<JobOffer> findAllJobOffersWithHash();
