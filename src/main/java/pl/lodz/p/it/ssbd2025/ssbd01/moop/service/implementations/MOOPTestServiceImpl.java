@@ -35,7 +35,7 @@ public class MOOPTestServiceImpl {
     private final MOOPAccountRepository mOOPAccountRepository;
 
     public Profile findByAccountLogin(String login) {
-        return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileAccountNotFoundException::new);
+        return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileNotFoundException::new);
     }
 
     public List<Technology> findAllTechnologies() {
