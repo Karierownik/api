@@ -385,4 +385,34 @@ class JobOfferCreateTest extends JobOfferIntegrationTestBase {
         assertThat(moopTestService.findAllJobOffers()).hasSize(3);
     }
 
+    @Test
+    void shouldNotCreateJobOffer_TechnologyListEmpty() {
+        JobOfferCreateDTO jobOfferCreateDTO = new JobOfferCreateDTO(
+                "DevOps Engineer",
+                "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you." +
+                        "We are looking for a DevOps Engineer to join our team. But we are not going to pay you.",
+                companyList.getFirst().getId(),
+                locationList.getFirst().getId(),
+                WorkMode.HYBRID,
+                EmploymentType.NO_PREFERENCE,
+                "",
+                "Architecture & Development",
+                specialisationList.getFirst().getId(),
+                Set.of(),
+                null
+        );
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .body(jobOfferCreateDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        assertThat(moopTestService.findAllJobOffers()).hasSize(3);
+    }
 }

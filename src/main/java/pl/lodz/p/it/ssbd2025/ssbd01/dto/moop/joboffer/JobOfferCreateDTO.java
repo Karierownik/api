@@ -1,9 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer;
 
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.SneakyThrows;
 import org.hibernate.validator.constraints.URL;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
@@ -46,7 +43,7 @@ public record JobOfferCreateDTO(
         @NotNull(message = ValidationConsts.JOB_OFFER_SPECIALISATION_NULL)
         UUID specialisationId,
 
-        @NotNull(message = ValidationConsts.JOB_OFFER_TECHNOLOGIES_NULL)
+        @NotEmpty(message = ValidationConsts.JOB_OFFER_TECHNOLOGIES_EMPTY)
         Set<UUID> technologyIds,
 
         @Future(message = ValidationConsts.JOB_OFFER_EXPIRATION_DATE_PAST)
