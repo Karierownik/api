@@ -1,8 +1,11 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer;
 
+import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
 import java.time.LocalDate;
 import java.util.Set;
@@ -13,6 +16,7 @@ public record JobOfferDetailsOutputDTO(
         @Etaggable String version,
         String title,
         String companyName,
+        @Sensitive
         String content,
         String locationName,
         String workMode,
@@ -25,4 +29,10 @@ public record JobOfferDetailsOutputDTO(
         String specialisationName,
         LocalDate expirationDate,
         Set<TechnologyOutputDTO> technologies
-) implements EtagSignature {}
+) implements EtagSignature, SensitiveToString {
+    @SneakyThrows
+    @Override
+    public String toString() {
+        return sensitiveToString();
+    }
+}

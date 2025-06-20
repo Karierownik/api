@@ -6,7 +6,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
 import java.util.List;
-import java.util.Objects;
 
 public record JobOfferSystemCreateDTO(
         String title,

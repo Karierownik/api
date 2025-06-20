@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology;
 
+import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
 import java.util.UUID;
 
@@ -12,5 +14,11 @@ public record TechnologyOutputDTO(
         String description,
         int jobOfferCount,
         String imageUrl
-) {
+) implements SensitiveToString {
+
+        @SneakyThrows
+        @Override
+        public String toString() {
+                return sensitiveToString();
+        }
 }

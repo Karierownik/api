@@ -2,10 +2,12 @@ package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
 import java.util.UUID;
 
@@ -25,5 +27,11 @@ public record TechnologyUpdateDTO(
         String description,
 
         @Etaggable Long version
-) implements EtagSignature {
+) implements EtagSignature, SensitiveToString {
+
+        @SneakyThrows
+        @Override
+        public String toString() {
+                return sensitiveToString();
+        }
 }
