@@ -102,7 +102,7 @@ class JobOfferUpdateTest extends JobOfferIntegrationTestBase {
     }
 
     @Test
-    void shouldNotRemoveTechnologiesInPublishedOffer_Conflict() {
+    void shouldNotRemoveTechnologiesInPublishedOffer_BadRequest() {
         JobOfferUpdateDTO updateDTO = new JobOfferUpdateDTO(jobOfferList.getFirst().getId(), 0L, null,
                 null, null,
                 null, null, null, null, null, null, Set.of(), null);
@@ -110,20 +110,19 @@ class JobOfferUpdateTest extends JobOfferIntegrationTestBase {
         String ifMatch = updateDTO.obtainEtag();
         RestAssured.given()
                 .contentType(ContentType.JSON).header(HttpHeaders.IF_MATCH, ifMatch).body(updateDTO).cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .patch(BASE_URI).then().statusCode(HttpStatus.CONFLICT.value());
+                .patch(BASE_URI).then().statusCode(HttpStatus.BAD_REQUEST.value());
     }
 
     @Test
-    void shouldRemoveTechnologiesInPendingOffer() {
+    void shouldNotRemoveTechnologiesInPendingOffer_BadRequest() {
         JobOfferUpdateDTO updateDTO = new JobOfferUpdateDTO(jobOfferList.get(2).getId(), 0L, null,
                 null, null,
                 null, null, null, null, null, null, Set.of(), null);
 
         String ifMatch = updateDTO.obtainEtag();
-        JobOfferDetailsOutputDTO jobOfferDetailsOutputDTO = RestAssured.given()
+        RestAssured.given()
                 .contentType(ContentType.JSON).header(HttpHeaders.IF_MATCH, ifMatch).body(updateDTO).cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
-                .patch(BASE_URI).then().statusCode(HttpStatus.OK.value()).extract().body().as(JobOfferDetailsOutputDTO.class);
-        assertEquals(0, jobOfferDetailsOutputDTO.technologies().size());
+                .patch(BASE_URI).then().statusCode(HttpStatus.BAD_REQUEST.value());
 
 
     }

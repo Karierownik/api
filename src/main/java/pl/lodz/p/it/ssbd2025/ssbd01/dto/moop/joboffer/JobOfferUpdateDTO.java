@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Size;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
@@ -41,4 +42,11 @@ public record JobOfferUpdateDTO(
 
         @Future(message = ValidationConsts.JOB_OFFER_EXPIRATION_DATE_PAST)
         LocalDate expirationDate
-) implements EtagSignature {}
+) implements EtagSignature {
+
+        @AssertTrue(message = ValidationConsts.JOB_OFFER_TECHNOLOGIES_EMPTY)
+        private boolean isTechnologyIds() {
+                return technologyIds == null || !technologyIds.isEmpty();
+        }
+
+}
