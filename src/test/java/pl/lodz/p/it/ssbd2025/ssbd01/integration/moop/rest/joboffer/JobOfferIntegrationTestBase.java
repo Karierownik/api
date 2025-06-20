@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.joboffer;
 
+import org.assertj.core.util.Sets;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -8,6 +9,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.integration.IntegrationTestBase;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -57,9 +59,9 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
 
     void createInitialTechnologies() {
         List<Technology> technologies = List.of(
-                new Technology("Nie podoba", "Mi sie no, szczególnie że nie spełniają wymogów Walidacji", 0, null),
-                new Technology("W jaki sposob", "inicjalizujemy", 1, null),
-                new Technology("Dane", "data processing engine", 3, null),
+                new Technology("Nie podoba", "Mi sie no, szczególnie że nie spełniają wymogów Walidacji", 1, null),
+                new Technology("W jaki sposob", "inicjalizujemy", 0, null),
+                new Technology("Dane", "data processing engine", 0, null),
                 new Technology("MongoDB", "NoSql Document Database", 0, null)
         );
         technologyList = moopTestService.saveAllTechnologies(technologies);
@@ -83,7 +85,7 @@ public abstract class JobOfferIntegrationTestBase extends IntegrationTestBase {
 
     void createInitialJobOffers() {
         List<JobOffer> jobOffers = List.of(
-                new JobOffer("published", "Content ".repeat(100), null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "https://cloudappz.io/careers/9991", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.getFirst(), companyList.getFirst(), technologyList.stream().collect(Collectors.toSet()), false, null),
+                new JobOffer("published", "Content ".repeat(100), null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "https://cloudappz.io/careers/9991", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PUBLISHED, specialisationList.getFirst(), companyList.getFirst(), Sets.newHashSet(Collections.singletonList(technologyList.getFirst())), false, null),
                 new JobOffer("archived", "Content ".repeat(100), null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "https://cloudappz.io/careers/9992", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.ARCHIVED, specialisationList.get(1), companyList.get(1), technologyList.stream().collect(Collectors.toSet()),  false, null),
                 new JobOffer("pending", "Content ".repeat(100), null, new Location("Krakow"), WorkMode.NO_PREFERENCE, "https://cloudappz.io/careers/9993", EmploymentType.NO_PREFERENCE, "expertiseArea", JobOfferState.PENDING, specialisationList.getLast(), companyList.getLast(), Set.of((technologyList.getLast())),  false, null)
         );

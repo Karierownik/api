@@ -170,8 +170,13 @@ public class JobOfferServiceImpl implements JobOfferService {
 
     @Transactional(transactionManager = "moopTransactionManager", propagation = Propagation.REQUIRES_NEW)
     @Override
+    @Retryable(
+            retryFor = ObjectOptimisticLockingFailureException.class,
+            maxAttemptsExpression = "${retry.max.attempts}",
+            backoff = @Backoff(delayExpression = "${retry.max.delay}")
+    )
     public JobOffer updateJobOffer(UUID id, JobOffer updatedFields, UUID specialisationId, Set<UUID> technologies, UUID locationId,  UUID companyId) {
-        JobOffer existingJobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
+        JobOffer existingJobOffer = jobOfferRepository.findByIdAndStateIsNot(id, JobOfferState.ARCHIVED).orElseThrow(JobOfferNotFoundException::new);
 
         if (!existingJobOffer.equalsVersion(updatedFields)) {
             throw new AppOptimisticLockException();
@@ -181,14 +186,6 @@ public class JobOfferServiceImpl implements JobOfferService {
             Specialisation specialisation = specialisationRepository.findById(specialisationId)
                     .orElseThrow(SpecialisationNotFoundException::new);
             updatedFields.setSpecialisation(specialisation);
-        }
-
-        if (technologies != null) {
-            Set<Technology> updatedTechnologies = new HashSet<>();
-            technologies.stream().map(technologyName ->
-                            technologyRepository.findById(technologyName).orElseThrow(TechnologyNotFoundException::new))
-                    .forEach(updatedTechnologies::add);
-            updatedFields.setTechnologies(updatedTechnologies);
         }
 
         if (companyId != null) {
@@ -201,6 +198,35 @@ public class JobOfferServiceImpl implements JobOfferService {
             Location location = moopLocationRepository.findById(locationId)
                     .orElseThrow(LocationNotFoundException::new);
             updatedFields.setLocation(location);
+        }
+
+        if (technologies != null) {
+            Set<Technology> updatedTechnologies = new HashSet<>();
+            technologies.stream().map(technologyName ->
+                            technologyRepository.findById(technologyName).orElseThrow(TechnologyNotFoundException::new))
+                    .forEach(updatedTechnologies::add);
+            updatedFields.setTechnologies(updatedTechnologies);
+
+            // logic for published offer
+            if (existingJobOffer.getState().equals(JobOfferState.PUBLISHED)) {
+                if (updatedTechnologies.isEmpty()) throw new NoTechnologiesInJobOfferException();
+                // increment in each new technology
+                Set<Technology> addedTechnologies = updatedFields.getTechnologies().stream()
+                        .filter(technology -> !existingJobOffer.getTechnologies().contains(technology))
+                        .map(technology -> {
+                            technology.incrementJobOfferCount();
+                            return technology;
+                        }).collect(Collectors.toSet());
+                // decrement in each removed technology
+                Set<Technology> removedTechnologies = existingJobOffer.getTechnologies().stream()
+                        .filter(technology -> !updatedFields.getTechnologies().contains(technology))
+                        .map(technology -> {
+                            technology.decrementJobOfferCount();
+                            return technology;
+                        }).collect(Collectors.toSet());
+                addedTechnologies.addAll(removedTechnologies);
+                technologyRepository.saveAllAndFlush(addedTechnologies);
+            }
         }
 
         JobOfferMapper.INSTANCE.updateJobOffer(updatedFields, existingJobOffer);

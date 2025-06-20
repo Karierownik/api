@@ -142,8 +142,8 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
 
     @Test
     void shouldFilterJobOffersByTechnology() {
-        String technology = "MongoDB";
-        String filter = "technologies.name=ilike=%s".formatted(technology);
+        String technology = technologyList.getFirst().getName();
+        String filter = "technologies.name=ilike=\"%s\"".formatted(technology);
         var response = RestAssured.given()
                 .queryParam("filter", filter)
                 .get(BASE_URI + "/published")
