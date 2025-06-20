@@ -86,6 +86,20 @@ class JobOfferPublishTest extends JobOfferIntegrationTestBase {
     }
 
     @Test
+    void shouldNotPublishJobOffer_NoTechnologies() {
+        JobOffer jobOffer = jobOfferList.getFirst();
+        jobOffer.setTechnologies(Set.of());
+        jobOffer.setState(JobOfferState.PENDING);
+        moopTestService.saveAndFlush(jobOffer);
+
+        RestAssured.given()
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .post(BASE_URI + "/" + jobOffer.getId() + "/publish")
+                .then()
+                .statusCode(HttpStatus.CONFLICT.value());
+    }
+
+    @Test
     void shouldNotPublishJobOffer_Forbidden() {
         JobOffer jobOffer = jobOfferList.getFirst();
         jobOffer.setState(JobOfferState.PENDING);
