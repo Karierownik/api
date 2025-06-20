@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.entities.mok;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 @AllArgsConstructor
 public class Attribute extends AbstractEntity {
 
+    @NotBlank(message = ValidationConsts.ATTRIBUTE_NAME_BLANK)
     @Column(name = DatabaseConsts.ATTRIBUTE_NAME, unique = true, nullable = false, length = ValidationConsts.ATTRIBUTE_NAME_MAX_LENGTH, updatable = false)
     private String name;
 
