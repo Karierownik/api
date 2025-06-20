@@ -309,6 +309,9 @@ public class JobOfferServiceImpl implements JobOfferService {
         if (jobOffer.getState().equals(JobOfferState.PUBLISHED)) {
             throw new JobOfferPublishedStateException();
         }
+        if (jobOffer.getTechnologies().isEmpty()) {
+            throw new NoTechnologiesInJobOfferException();
+        }
         for (Technology tech : jobOffer.getTechnologies()) {
             tech.incrementJobOfferCount();
         }

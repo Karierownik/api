@@ -61,6 +61,7 @@ public class I18n {
     public static final String JOB_OFFER_PENDING_STATE_EXCEPTION = "job.offer.pending.state.exception";
     public static final String JOB_OFFER_PUBLISHED_STATE_EXCEPTION = "job.offer.published.state.exception";
     public static final String JOB_OFFER_ARCHIVED_STATE_EXCEPTION = "job.offer.archived.state.exception";
+    public static final String NO_TECHNOLOGY_IN_JOB_OFFER_EXCEPTION = "job.offer.no.technology.exception";
     public static final String TECHNOLOGY_NAME_ALREADY_EXISTS_EXCEPTION = "technology.name.already.exists.exception";
     public static final String TECHNOLOGY_DESCRIPTION_ALREADY_EXISTS_EXCEPTION = "technology.description.already.exists.exception";
     public static final String TECHNOLOGY_NAME_EMPTY_EXCEPTION = "technology.name.empty.exception";
