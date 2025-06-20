@@ -45,6 +45,10 @@ public interface JobOfferController {
     @GetMapping("/{id}")
     ResponseEntity<JobOfferDetailsOutputDTO> findJobOfferById(@PathVariable UUID id);
 
+    @PreAuthorize("permitAll()")
+    @GetMapping("/published/{id}")
+    ResponseEntity<JobOfferDetailsOutputDTO> findPublishedJobOfferById(@PathVariable UUID id);
+
     //MOOP-10
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

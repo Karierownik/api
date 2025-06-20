@@ -20,11 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class JobOfferFindTest extends JobOfferIntegrationTestBase {
 
     @Test
-    void shouldFindJobOfferTest() {
+    void shouldFindPublishedJobOfferTest() {
         JobOffer jobOffer = jobOfferList.getFirst();
 
         JobOfferDetailsOutputDTO foundJobOfferDTO = RestAssured.given()
-                .get(BASE_URI + "/" + jobOffer.getId())
+                .get(BASE_URI + "/published/" + jobOffer.getId())
                 .then()
                 .statusCode(HttpStatus.OK.value())
                 .extract().body().as(JobOfferDetailsOutputDTO.class);
@@ -41,9 +41,18 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
     }
 
     @Test
-    void shouldNotFindJobOfferTest() {
+    void shouldNotFindPublishedJobOfferTest() {
         RestAssured.given()
-                .get(BASE_URI + "/" + UUID.randomUUID())
+                .get(BASE_URI + "/published/" + UUID.randomUUID())
+                .then()
+                .statusCode(HttpStatus.NOT_FOUND.value())
+                .body("message", Matchers.equalTo(I18n.JOB_OFFER_NOT_FOUND_EXCEPTION));
+    }
+
+    @Test
+    void shouldNotFindPublishedJobOfferTest_OfferIsPending() {
+        RestAssured.given()
+                .get(BASE_URI + "/published/" + jobOfferList.getLast().getId())
                 .then()
                 .statusCode(HttpStatus.NOT_FOUND.value())
                 .body("message", Matchers.equalTo(I18n.JOB_OFFER_NOT_FOUND_EXCEPTION));

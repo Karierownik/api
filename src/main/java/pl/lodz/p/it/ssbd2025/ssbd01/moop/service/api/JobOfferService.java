@@ -37,6 +37,9 @@ public interface JobOfferService {
     @PreAuthorize("hasRole('MODERATOR')")
     JobOffer createJobOffer(JobOffer jobOffer, Set<UUID> technologyIds, UUID specialisationId, UUID locationId, UUID companyId);
 
+    @PreAuthorize("permitAll()")
+    JobOffer findPublishedJobOfferById(UUID id);
+
     @PreAuthorize("hasRole('MODERATOR')")
     JobOffer updateJobOffer(UUID id, JobOffer jobOffer, UUID specialisationId,
                             Set<UUID> technologyIds,
