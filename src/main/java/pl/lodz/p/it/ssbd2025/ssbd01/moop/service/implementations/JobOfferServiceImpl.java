@@ -209,7 +209,6 @@ public class JobOfferServiceImpl implements JobOfferService {
 
             // logic for published offer
             if (existingJobOffer.getState().equals(JobOfferState.PUBLISHED)) {
-                if (updatedTechnologies.isEmpty()) throw new NoTechnologiesInJobOfferException();
                 // increment in each new technology
                 Set<Technology> addedTechnologies = updatedFields.getTechnologies().stream()
                         .filter(technology -> !existingJobOffer.getTechnologies().contains(technology))
