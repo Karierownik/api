@@ -4,8 +4,8 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.EtagSignature;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 
-import java.util.Set;
 import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 
 public record JobOfferDetailsOutputDTO(
@@ -20,6 +20,7 @@ public record JobOfferDetailsOutputDTO(
         String employmentType,
         String expertiseArea,
         String companyEmail,
+        String state,
         String companyImageUrl,
         String specialisationName,
         LocalDate expirationDate,
