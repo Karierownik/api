@@ -68,6 +68,7 @@ public class CompanyControllerImpl implements CompanyController {
 
     @Override
     public ResponseEntity<CompanyOutputDTO> uploadCompanyImage(UUID id, MultipartFile file) {
+
         Company company = companyService.uploadImage(id, file);
         return ResponseEntity.ok()
                 .body(CompanyMapper.INSTANCE.toCompanyOutputDTO(company));

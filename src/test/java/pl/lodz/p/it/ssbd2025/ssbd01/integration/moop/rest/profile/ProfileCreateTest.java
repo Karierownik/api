@@ -8,7 +8,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.profile.ProfileCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.WorkMode;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileAccountNotFoundException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 
 import java.util.Set;
 import java.util.UUID;
@@ -22,7 +22,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
         Set<UUID> technologies = Set.of(technologyList.get(0).getId(), technologyList.get(1).getId());
         Set<UUID> locations = Set.of(locationList.get(0).getId(), locationList.get(1).getId());
         ProfileCreateDTO createDTO = new ProfileCreateDTO(
-                technologies, WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), locations);
+                technologies, WorkMode.HYBRID, EmploymentType.NO_PREFERENCE, locations);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -46,7 +46,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
     @Test
     void shouldCreateProfile_EmptySets() {
         ProfileCreateDTO createDTO = new ProfileCreateDTO(
-                Set.of(), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of());
+                Set.of(), WorkMode.HYBRID, EmploymentType.NO_PREFERENCE, Set.of());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -67,7 +67,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
     @Test
     void shouldCreateProfile_EmptyLocationSet() {
         ProfileCreateDTO createDTO = new ProfileCreateDTO(
-                Set.of(technologyList.getFirst().getId()), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of());
+                Set.of(technologyList.getFirst().getId()), WorkMode.HYBRID, EmploymentType.NO_PREFERENCE, Set.of());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -87,7 +87,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
     @Test
     void shouldCreateProfile_EmptyTechnologySet() {
         ProfileCreateDTO createDTO = new ProfileCreateDTO(
-                Set.of(), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of(locationList.getFirst().getId()));
+                Set.of(), WorkMode.HYBRID, EmploymentType.NO_PREFERENCE, Set.of(locationList.getFirst().getId()));
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -112,7 +112,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
         moopTestService.saveAndFlush(candidateProfile);
 
         ProfileCreateDTO createDTO = new ProfileCreateDTO(
-                Set.of(), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of());
+                Set.of(), WorkMode.HYBRID, EmploymentType.NO_PREFERENCE, Set.of());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -126,7 +126,7 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
     @Test
     void shouldNotCreateProfile_TechnologyDoesNotExist() {
         ProfileCreateDTO createDTO = new ProfileCreateDTO(
-                Set.of(UUID.randomUUID()), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of());
+                Set.of(UUID.randomUUID()), WorkMode.HYBRID, EmploymentType.NO_PREFERENCE, Set.of());
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -137,13 +137,13 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
                 .statusCode(HttpStatus.NOT_FOUND.value());
 
         String login = candidate.getLogin();
-        assertThrows(ProfileAccountNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
+        assertThrows(ProfileNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
     }
 
     @Test
     void shouldNotCreateProfile_LocationDoesNotExist() {
         ProfileCreateDTO createDTO = new ProfileCreateDTO(
-                Set.of(), WorkMode.HYBRID.name(), EmploymentType.NO_PREFERENCE.name(), Set.of(UUID.randomUUID()));
+                Set.of(), WorkMode.HYBRID, EmploymentType.NO_PREFERENCE, Set.of(UUID.randomUUID()));
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -154,6 +154,45 @@ class ProfileCreateTest extends ProfileIntegrationTestBase {
                 .statusCode(HttpStatus.NOT_FOUND.value());
 
         String login = candidate.getLogin();
-        assertThrows(ProfileAccountNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
+        assertThrows(ProfileNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
     }
+
+    @Test
+    void shouldNotCreateProfile_EmploymentTypeIsNull() {
+        Set<UUID> technologies = Set.of(technologyList.get(0).getId(), technologyList.get(1).getId());
+        Set<UUID> locations = Set.of(locationList.get(0).getId(), locationList.get(1).getId());
+        ProfileCreateDTO createDTO = new ProfileCreateDTO(
+                technologies, WorkMode.HYBRID, null, locations);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .body(createDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        String login = candidate.getLogin();
+        assertThrows(ProfileNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
+    }
+
+    @Test
+    void shouldNotCreateProfile_WorkModeIsNull() {
+        Set<UUID> technologies = Set.of(technologyList.get(0).getId(), technologyList.get(1).getId());
+        Set<UUID> locations = Set.of(locationList.get(0).getId(), locationList.get(1).getId());
+        ProfileCreateDTO createDTO = new ProfileCreateDTO(
+                technologies, null, EmploymentType.NO_PREFERENCE, locations);
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .body(createDTO)
+                .post(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+
+        String login = candidate.getLogin();
+        assertThrows(ProfileNotFoundException.class, () -> moopTestService.findByAccountLogin(login));
+    }
+
 }
