@@ -10,7 +10,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.TechnologyTreeProjection;
 import java.util.List;
 import java.util.UUID;
 
-@Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
+@Transactional(propagation = Propagation.MANDATORY, readOnly = true, transactionManager = "moopTransactionManager")
 public interface TechnologyTreeRepository extends Repository<Domain, UUID> {
 
     @Query("""
