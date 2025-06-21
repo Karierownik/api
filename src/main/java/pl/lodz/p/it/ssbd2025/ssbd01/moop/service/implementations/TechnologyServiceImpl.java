@@ -98,7 +98,7 @@ public class TechnologyServiceImpl implements TechnologyService {
         technologyRepository.deleteById(id);
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")
     @Override
     public Technology uploadTechnologyImage(UUID id, MultipartFile file) {
         Technology technology = technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
