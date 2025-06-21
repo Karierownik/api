@@ -19,6 +19,8 @@ public interface TechnologyTreeProjection {
 
     String getTechnologyDescription();
 
+    Integer getTechnologyJobOfferCount();
+
     String getTechnologyImageUrl();
 
     String getTechnologyName();
