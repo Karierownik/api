@@ -121,8 +121,14 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
         assertThat(response.content())
                 .isNotNull()
                 .hasSize(1)
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("createdAt", "updatedAt")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields(
+                        "createdAt",
+                        "modifiedAt",
+                        "technologies.createdAt",
+                        "technologies.modifiedAt"
+                )
                 .contains(JobOfferMapper.INSTANCE.toJobOfferOutputDto(jobOfferList.getLast()));
+
     }
 
     @Test

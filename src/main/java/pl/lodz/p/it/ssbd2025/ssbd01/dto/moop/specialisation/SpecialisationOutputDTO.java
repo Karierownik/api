@@ -4,6 +4,7 @@ import lombok.SneakyThrows;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record SpecialisationOutputDTO(
@@ -13,7 +14,9 @@ public record SpecialisationOutputDTO(
         @Sensitive
         String description,
         SpecialisationDomainOutputDTO domain,
-        boolean hasAnyJobOffers
+        boolean hasAnyJobOffers,
+        LocalDateTime modifiedAt,
+        LocalDateTime createdAt
 ) implements SensitiveToString {
 
     @SneakyThrows

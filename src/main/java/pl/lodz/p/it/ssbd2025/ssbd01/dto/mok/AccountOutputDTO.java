@@ -6,6 +6,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.utils.etag.Etaggable;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.Sensitive;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.sensitivedatahider.SensitiveToString;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,7 +21,9 @@ public record AccountOutputDTO(
         boolean verified,
         List<String> roles,
         String language,
-        boolean blockedForInactivity
+        boolean blockedForInactivity,
+        LocalDateTime modifiedAt,
+        LocalDateTime createdAt
 ) implements EtagSignature, SensitiveToString {
     @SneakyThrows
     @Override

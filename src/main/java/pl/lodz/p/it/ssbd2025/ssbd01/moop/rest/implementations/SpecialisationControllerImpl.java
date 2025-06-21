@@ -48,7 +48,9 @@ public class SpecialisationControllerImpl implements SpecialisationController {
                         dto.name(),
                         dto.description(),
                         dto.domain(),
-                        jobOfferService.countJobOffersForSpecialisation(dto.id()) > 0
+                        jobOfferService.countJobOffersForSpecialisation(dto.id()) > 0,
+                        dto.modifiedAt(),
+                        dto.createdAt()
                 ))
                 .toList();
         return ResponseEntity.ok(enrichedDTOs);
