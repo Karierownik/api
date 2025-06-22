@@ -220,4 +220,9 @@ public class ValidationConsts {
     public static final String ONE_TIME_CODE_TOO_SHORT = "one.time.code.too.short";
     public static final String ONE_TIME_CODE_TOO_LONG = "one.time.code.too.long";
 
+    /* job application */
+    public static final String JOB_APPLICATION_PROFILE_NOT_NULL = "job.application.profile.not.null";
+    public static final String JOB_APPLICATION_JOB_OFFER_NOT_NULL = "job.application.job.offer.not.null";
+    public static final String JOB_APPLICATION_CV_FILE_PATH_NOT_BLANK = "job.application.cv.file.path.not.blank";
+
 }
