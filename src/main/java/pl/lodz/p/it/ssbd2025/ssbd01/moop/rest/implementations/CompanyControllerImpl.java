@@ -1,12 +1,15 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
@@ -51,6 +54,21 @@ public class CompanyControllerImpl implements CompanyController {
                 .stream().map(CompanyMapper.INSTANCE::toCompanyOutputDTO).toList();
         if (companyOutputDTOS.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(companyOutputDTOS);
+    }
+
+    @Override
+    public ResponseEntity<PageDTO<CompanyOutputDTO>> findAllPageable(String filter, Pageable pageable) {
+        Page<Company> page = companyService.findAllCompaniesWithOffers(filter, pageable);
+        List<CompanyOutputDTO> companyOutputDTOS = page.getContent().stream().map(CompanyMapper.INSTANCE::toCompanyOutputDTO).toList();
+        return ResponseEntity.ok().body(
+                new PageDTO<>(
+                        companyOutputDTOS,
+                        page.getNumber(),
+                        page.getSize(),
+                        page.getTotalElements(),
+                        page.getTotalPages(),
+                        page.isLast()
+                ));
     }
 
     @Override

@@ -1,5 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,7 +17,12 @@ public interface TechnologyService {
     List<Technology> getTechnologies(String filter);
 
     @PreAuthorize("permitAll()")
+    Page<Technology> getAllTechnologiesPageable(String filter, Pageable pageable);
+
+    @PreAuthorize("permitAll()")
     Technology getTechnologyById(UUID id);
+
+
 
     @PreAuthorize("hasRole('MODERATOR')")
     Technology createTechnology(Technology technology);

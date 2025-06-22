@@ -1,5 +1,9 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.dao;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +18,9 @@ public interface CompanyRepository extends Repository<Company, UUID> {
 
     Optional<Company> findByNameIgnoreCase(String name);
 
-    List<Company> findByNameContainingIgnoreCase(String name);;
+    List<Company> findByNameContainingIgnoreCase(String name);
+
+    Page<Company> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
     Optional<Company> findByName(String name);
 
@@ -27,4 +33,14 @@ public interface CompanyRepository extends Repository<Company, UUID> {
     Company saveAndFlush(Company company);
 
     List<Company> findAll();
+
+    Page<Company> findAll(Pageable pageable);
+
+    @Query("SELECT c FROM Company c JOIN JobOffer jo ON jo.company.name ILIKE :name")
+    Page<Company> findAllWithOffersByNameContainingIgnoreCase(String name, Pageable pageable);
+
+    @Query("SELECT c FROM Company c JOIN JobOffer jo ON jo.company.id=jo.company.id WHERE jo.state='PUBLISHED'")
+    Page<Company> findAllWithOffers(Pageable pageable);
+
+    Page<Company> findAll(Specification<Company> specification, Pageable pageable);
 }

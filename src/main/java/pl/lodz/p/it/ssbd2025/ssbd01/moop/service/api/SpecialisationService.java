@@ -1,5 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
@@ -12,6 +14,9 @@ public interface SpecialisationService {
 
     @PreAuthorize("permitAll()")
     List<Specialisation> getSpecialisations(String filter);
+
+    @PreAuthorize("permitAll()")
+    Page<Specialisation> getSpecialisations(String filter, Pageable pageable);
 
     @PreAuthorize("permitAll()")
     Specialisation findSpecialisationById(UUID id);

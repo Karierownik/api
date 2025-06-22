@@ -2,12 +2,15 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
@@ -39,6 +42,23 @@ public class TechnologyControllerImpl implements TechnologyController {
                 .toList();
         if (technologyOutputDTOS.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(technologyOutputDTOS);
+    }
+
+    @Override
+    public ResponseEntity<PageDTO<TechnologyOutputDTO>> getAllTechnologiesPageable(String filter, Pageable pageable) {
+        Page<Technology> technologiesPage = technologyService.getAllTechnologiesPageable(filter, pageable);
+
+        List<TechnologyOutputDTO> technologyOutputDTOS = technologiesPage.getContent().stream()
+                .map(TechnologyMapper.INSTANCE::toTechnologyOutputDTO).toList();
+
+        return ResponseEntity.ok(new PageDTO<>(
+                technologyOutputDTOS,
+                technologiesPage.getNumber(),
+                technologiesPage.getSize(),
+                technologiesPage.getTotalElements(),
+                technologiesPage.getTotalPages(),
+                technologiesPage.isLast()
+        ));
     }
 
     @Override
