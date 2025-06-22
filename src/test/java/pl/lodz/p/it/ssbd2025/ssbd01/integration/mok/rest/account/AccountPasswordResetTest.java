@@ -147,7 +147,7 @@ class AccountPasswordResetTest extends AccountIntegrationTestBase {
                 .body(accountUpdatePasswordDTO)
                 .post(BASE_URI + "/reset-password")
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value())
+                .statusCode(HttpStatus.CONFLICT.value())
                 .body("message", containsString(I18n.TOKEN_EXPIRED_EXCEPTION));
 
         Account updatedAccount = testService.findByLogin(admin.getLogin());
