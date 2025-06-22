@@ -78,6 +78,9 @@ public class SecurityConfig {
                                         "/api/accounts/locations",
                                         "/api/job-offers/published/{id}",
                                         "/api/job-offers/published",
+                                        "/api/technologies/paginated",
+                                        "/api/companies/paginated",
+                                        "/api/specialisations/paginated",
                                         "/api/domains",
                                         "/api/specialisations",
                                         "/api/companies",
@@ -101,7 +104,8 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(customizer -> customizer
                         .authenticationEntryPoint(customAuthenticationEntryPoint())
-                );
+                )
+        ;
         return http.build();
     }
 

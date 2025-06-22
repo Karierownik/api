@@ -3,6 +3,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -78,6 +80,12 @@ public class CompanyServiceImpl implements CompanyService {
             return companyRepository.findAll();
         }
         return companyRepository.findByNameContainingIgnoreCase(filter);
+    }
+
+    @Override
+    public Page<Company> findAllCompaniesWithOffers(String name, Pageable pageable) {
+        if(name == null || name.isEmpty()) return companyRepository.findAllWithOffers(pageable);
+        return companyRepository.findAllWithOffersByNameContainingIgnoreCase(name, pageable);
     }
 
     @Override

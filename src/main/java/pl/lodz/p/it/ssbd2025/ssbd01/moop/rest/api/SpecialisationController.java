@@ -6,11 +6,13 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ValidationProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationCreateDTO;
@@ -30,6 +32,10 @@ public interface SpecialisationController {
     @PreAuthorize("permitAll()")
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<SpecialisationOutputDTO>> getAllSpecialisations(@RequestParam(required = false) String filter);
+
+    @PreAuthorize("permitAll()")
+    @GetMapping(value = "paginated", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<PageDTO<SpecialisationOutputDTO>> getAllSpecialisationsPageable(@RequestParam(required = false) String filter, Pageable pageable);
 
     //MOOP-19
     @Operation(

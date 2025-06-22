@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Transactional(propagation = Propagation.MANDATORY, transactionManager = "moopTransactionManager")
-public interface TechnologyRepository extends Repository<Technology, UUID>, JpaSpecificationExecutor<Technology> {
+public interface TechnologyRepository extends Repository<Technology, UUID>, JpaSpecificationExecutor<Technology>, TechnologyRepositoryCustom {
     Optional<Technology> findByName(String name);
 
     Optional<Technology> findById(UUID technologyUuid);

@@ -3,6 +3,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 import io.github.perplexhub.rsql.RSQLJPASupport;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,11 @@ public class SpecialisationServiceImpl implements SpecialisationService {
     @Override
     public List<Specialisation> getSpecialisations(String filter) {
         return specialisationRepository.findAll(RSQLJPASupport.toSpecification(filter));
+    }
+
+    @Override
+    public Page<Specialisation> getSpecialisations(String filter, Pageable pageable) {
+        return specialisationRepository.findAll(RSQLJPASupport.toSpecification(filter), pageable);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")

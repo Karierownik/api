@@ -2,11 +2,14 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationOutputForUpdateDTO;
@@ -54,6 +57,32 @@ public class SpecialisationControllerImpl implements SpecialisationController {
                 ))
                 .toList();
         return ResponseEntity.ok(enrichedDTOs);
+    }
+
+    @Override
+    public ResponseEntity<PageDTO<SpecialisationOutputDTO>> getAllSpecialisationsPageable(String filter, Pageable pageable) {
+        Page<Specialisation> page = specialisationService.getSpecialisations(filter, pageable);
+        List<SpecialisationOutputDTO> specialisationOutputDTOS = page.getContent().stream()
+                .map(SpecialisationMapper.INSTANCE::toSpecialisationOutputDTO).toList();
+        List<SpecialisationOutputDTO> enrichedDTOs = specialisationOutputDTOS.stream()
+                .map(dto -> new SpecialisationOutputDTO(
+                        dto.id(),
+                        dto.name(),
+                        dto.description(),
+                        dto.domain(),
+                        jobOfferService.countJobOffersForSpecialisation(dto.id()) > 0,
+                        dto.modifiedAt(),
+                        dto.createdAt()
+                ))
+                .toList();
+        return ResponseEntity.ok(new PageDTO<>(
+                enrichedDTOs,
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast()
+        ));
     }
 
     @Override
