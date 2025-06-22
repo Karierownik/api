@@ -24,6 +24,7 @@ public interface TechnologyTreeRepository extends Repository<Domain, UUID> {
              LEFT JOIN Specialisation s ON s.domain.id = d.id
              LEFT JOIN JobOffer jo ON jo.specialisation.id = s.id
              LEFT JOIN jo.technologies t
+             WHERE jo.state='PUBLISHED'
             """)
     List<TechnologyTreeProjection> findDomainHierarchy();
 
