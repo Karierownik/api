@@ -28,5 +28,5 @@ public interface TechnologyRepository extends Repository<Technology, UUID>, JpaS
 
     void deleteById(UUID id);
 
-    Optional<Object> findByNameIgnoreCase(String name);
+    Optional<Technology> findByNameIgnoreCase(String name);
 }

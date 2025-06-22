@@ -124,7 +124,7 @@ public class JobOfferServiceImpl implements JobOfferService {
             jobOffer.setLocation(location);
         }
 
-        Company company = companyRepository.findByName(jobOffer.getCompany().getName()).orElseGet(() -> {
+        Company company = companyRepository.findByNameIgnoreCase(jobOffer.getCompany().getName()).orElseGet(() -> {
             Company newCompany = new Company();
             newCompany.setName(jobOffer.getCompany().getName());
             // should throw DataIntegrityViolationException if name already exists
@@ -136,7 +136,7 @@ public class JobOfferServiceImpl implements JobOfferService {
         });
 
         jobOffer.setTechnologies(jobOffer.getTechnologies().stream()
-                .map(technology -> technologyRepository.findByName(technology.getName())
+                .map(technology -> technologyRepository.findByNameIgnoreCase(technology.getName())
                         .orElseGet(() -> {
                             Technology newTechnology = new Technology();
                             newTechnology.setName(technology.getName());
