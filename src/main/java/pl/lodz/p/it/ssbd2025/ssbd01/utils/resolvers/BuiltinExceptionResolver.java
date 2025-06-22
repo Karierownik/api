@@ -83,7 +83,7 @@ public class BuiltinExceptionResolver {
                 .exception(e.getClass().getSimpleName())
                 .status(HttpStatus.BAD_REQUEST.value())
                 .instance(request.getRequestURI())
-                .message(e.getMessage())
+                .message(I18n.ARGUMENT_TYPE_MISMATCH_EXCEPTION)
                 .build();
 
         return ResponseEntity

@@ -2,6 +2,8 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 
 public class I18n {
 
+
+
     private I18n() {
     }
 
@@ -22,6 +24,7 @@ public class I18n {
     public static final String RSQL_INVALID_REQUEST_EXCEPTION = "rsql.invalid.request.exception";
     public static final String RSQL_PARSE_EXCEPTION = "rsql.parse.exception";
     public static final String RSQL_INVALID_PROPERTY_SPECIFIED_FOR_CONDITION_EXCEPTION = "rsql.invalid.property.specified.for.condition.exception";
+    public static final String ARGUMENT_TYPE_MISMATCH_EXCEPTION = "argument.type.mismatch.exception";
 
     /* mok exceptions*/
     public static final String INVALID_LOGIN_OR_PASSWORD = "invalid.login.or.password";

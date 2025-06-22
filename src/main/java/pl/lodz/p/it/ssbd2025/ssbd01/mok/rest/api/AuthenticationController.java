@@ -60,7 +60,7 @@ public interface AuthenticationController {
                                            @RequestBody @Valid LoginDTO loginDTO, HttpServletRequest request, HttpServletResponse response);
 
     @Operation(
-            summary = "MOK 14 - Logout from the account. Allowed roles: AUTHENTICATED"
+            summary = "MOK.14 - Logout from the account. Allowed roles: AUTHENTICATED"
     )
     @ApiResponse(responseCode = "204", description = "Logout successful, user logged out",
             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
@@ -140,7 +140,7 @@ public interface AuthenticationController {
                                                       HttpServletResponse response);
 
     @Operation(
-            summary ="Change own password"
+            summary ="MOK.3 - Change own password. Allowed roles: ADMIN, MODERATOR, PASSWORD"
     )
     @ApiResponse(responseCode = "204", description = "Password change successful, user logged in",
             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema()),
