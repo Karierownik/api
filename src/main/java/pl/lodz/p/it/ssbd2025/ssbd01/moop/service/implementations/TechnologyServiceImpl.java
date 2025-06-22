@@ -13,7 +13,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobOffersWithTechnologyExists;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyDescriptionAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.TechnologyNameAlreadyExistsException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
@@ -66,8 +65,6 @@ public class TechnologyServiceImpl implements TechnologyService {
         } catch (DataIntegrityViolationException e) {
             if (e.getMessage().contains("technology_name_key")) {
                 throw new TechnologyNameAlreadyExistsException();
-            } else if (e.getMessage().contains("technology_description_key")) {
-                throw new TechnologyDescriptionAlreadyExistsException();
             } else {
                 throw e;
             }
@@ -90,8 +87,6 @@ public class TechnologyServiceImpl implements TechnologyService {
         } catch (DataIntegrityViolationException e) {
             if (e.getMessage().contains("technology_name_key")) {
                 throw new TechnologyNameAlreadyExistsException();
-            } else if (e.getMessage().contains("technology_description_key")) {
-                throw new TechnologyDescriptionAlreadyExistsException();
             } else {
                 throw e;
             }
