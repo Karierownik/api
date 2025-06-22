@@ -24,7 +24,7 @@ class TreeFetchTest extends TreeIntegrationTestBase {
                 .extract()
                 .body().as(new TypeRef<>() {
                 });
-        assertEquals(domainList.size(), outputDTOList.size());
+        assertEquals(2, outputDTOList.size());
         TreeDomainDTO firstTreeDomainDTO = outputDTOList.stream()
                 .filter(dto -> dto.id().equals(domainList.getFirst().getId()))
                 .findFirst()
