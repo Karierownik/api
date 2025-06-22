@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LocationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
@@ -45,9 +46,14 @@ public interface JobOfferController {
     @GetMapping("/{id}")
     ResponseEntity<JobOfferDetailsOutputDTO> findJobOfferById(@PathVariable UUID id);
 
+    //MOOP-8
     @PreAuthorize("permitAll()")
     @GetMapping("/published/{id}")
     ResponseEntity<JobOfferDetailsOutputDTO> findPublishedJobOfferById(@PathVariable UUID id);
+
+    @PreAuthorize("permitAll()")
+    @GetMapping(value = "locations/paginated",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<PageDTO<LocationOutputDTO>> findAllLocations(@RequestParam(value = "name", required = false) String name, Pageable pageable);
 
     //MOOP-10
     @PreAuthorize("hasAnyRole('MODERATOR')")

@@ -82,6 +82,14 @@ public class JobOfferServiceImpl implements JobOfferService {
         return jobOfferRepository.findAll(stateSpec);
     }
 
+    @Override
+    public Page<Location> findAllLocations(String name, Pageable pageable) {
+        if (name == null || name.isEmpty()) {
+            return moopLocationRepository.findAllWithOffers(pageable);
+        }
+        return moopLocationRepository.findAllByNameWithOffersContainingIgnoreCase(name, pageable);
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public int countJobOffersForSpecialisation(UUID specialisationId) {

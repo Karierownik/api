@@ -9,7 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LocationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.preconditionfailed.PreconditionFailedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferController;
@@ -18,6 +20,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.SpecialisationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.TechnologyService;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.LocationMapper;
 
 import java.net.URI;
 import java.util.List;
@@ -65,6 +68,22 @@ public class JobOfferControllerImpl implements JobOfferController {
         JobOffer foundJobOffer = jobOfferService.findPublishedJobOfferById(id);
         JobOfferDetailsOutputDTO outputDTO = JobOfferMapper.INSTANCE.toJobOfferDetailsOutputDto(foundJobOffer);
         return ResponseEntity.ok().eTag(outputDTO.obtainEtag()).body(outputDTO);
+    }
+
+    @Override
+    public ResponseEntity<PageDTO<LocationOutputDTO>> findAllLocations(String name, Pageable pageable) {
+        Page<Location> locationsPage = jobOfferService.findAllLocations(name, pageable);
+        List<LocationOutputDTO> locationOutputDTOS = locationsPage.getContent().stream()
+                .map(LocationMapper.INSTANCE::toLocationOutputDTO)
+                .toList();
+        return ResponseEntity.ok(new PageDTO<>(
+                locationOutputDTOS,
+                locationsPage.getNumber(),
+                locationsPage.getSize(),
+                locationsPage.getTotalElements(),
+                locationsPage.getTotalPages(),
+                locationsPage.isLast()
+        ));
     }
 
     @Override
