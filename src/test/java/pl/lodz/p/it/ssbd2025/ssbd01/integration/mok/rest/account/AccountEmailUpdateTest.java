@@ -83,7 +83,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .patch(BASE_URI + "/update-email?tokenId=" + Base64UUIDencoder.encode(expiredToken.getId()))
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value()); // TokenExpiredException -> 400
+                .statusCode(HttpStatus.CONFLICT.value()); // TokenExpiredException -> 400
     }
 
     @Test
@@ -138,7 +138,7 @@ class AccountEmailUpdateTest extends AccountIntegrationTestBase {
                 .contentType(ContentType.JSON)
                 .patch(BASE_URI + "/revoke-email-update?tokenId=" + Base64UUIDencoder.encode(expired.getId()))
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.CONFLICT.value());
     }
 
     @Test

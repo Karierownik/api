@@ -164,7 +164,7 @@ class Account2FATest extends AccountIntegrationTestBase{
                 .body(twoFactorCodeDTO)
                 .post( "api/auth/two-factor" )
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.CONFLICT.value());
     }
 
 

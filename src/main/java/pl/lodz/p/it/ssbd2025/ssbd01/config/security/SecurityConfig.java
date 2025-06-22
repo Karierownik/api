@@ -23,12 +23,16 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.util.List;
 
@@ -40,6 +44,8 @@ public class SecurityConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
     private final CustomUserDetailsService customUserDetailsService;
+
+    private final HandlerExceptionResolver handlerExceptionResolver;
 
     @Value("${frontend.server.url}")
     private String frontendDomain;
@@ -104,6 +110,7 @@ public class SecurityConfig {
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(customizer -> customizer
+                        .accessDeniedHandler(customAccessDeniedHandler())
                         .authenticationEntryPoint(customAuthenticationEntryPoint())
                 )
         ;
@@ -132,6 +139,24 @@ public class SecurityConfig {
                         "message": "Unauthorized"
                     }
                     """);
+        };
+    }
+
+    @Bean
+    public AccessDeniedHandler customAccessDeniedHandler() {
+        return (request, response, accessDeniedException) -> {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String clientIp = getClientIp(request);
+            String requestUri = request.getRequestURI();
+            String method = request.getMethod();
+
+            // Log who tried to access what
+            log.warn("Forbidden access attempt - Endpoint: {} {}, IP: {}, User: {}, Error: {}",
+                    method, requestUri, clientIp,
+                    authentication != null ? authentication.getName() : "unknown",
+                    accessDeniedException.getMessage());
+            handlerExceptionResolver.resolveException(request, response, null, accessDeniedException);
+
         };
     }
 

@@ -227,6 +227,6 @@ class AccountOneTimePasswordTest extends AccountIntegrationTestBase {
                 .body(oneTimeCodeDTO)
                 .post("api/auth/code-login/verify")
                 .then()
-                .statusCode(HttpStatus.BAD_REQUEST.value());
+                .statusCode(HttpStatus.CONFLICT.value());
     }
 }
