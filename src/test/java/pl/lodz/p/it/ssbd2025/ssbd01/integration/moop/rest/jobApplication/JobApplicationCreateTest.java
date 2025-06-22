@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 
 class JobApplicationCreateTest extends JobApplicationIntegrationTestBase {
 
@@ -23,6 +24,7 @@ class JobApplicationCreateTest extends JobApplicationIntegrationTestBase {
         moopTestService.createJobOfferApplicationForCandidate(jobOfferList.getLast(), candidate);
         UUID jobOfferId = jobOfferList.get(1).getId();
         MockMultipartFile cvFile = new MockMultipartFile("cvFile", "cvPath", "application/pdf", "cvContent".getBytes());
+        when(storageService.uploadApplicationPdfFile(any())).thenReturn("cv/path/file.pdf");
         String location = RestAssured.given().with()
                 .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
                 .multiPart("file",cvFile.getName(), cvFile.getBytes(), MediaType.APPLICATION_PDF_VALUE)
@@ -40,6 +42,7 @@ class JobApplicationCreateTest extends JobApplicationIntegrationTestBase {
         moopTestService.createJobOfferApplicationForCandidate(jobOfferList.getLast(), candidate);
         UUID jobOfferId = jobOfferList.get(1).getId();
         MockMultipartFile cvFile = new MockMultipartFile("cvFile", "cvPath", "application/pdf", "cvContent".getBytes());
+        when(storageService.uploadApplicationPdfFile(any())).thenReturn("cv/path/file.pdf");
         String location = RestAssured.given().with()
                 .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
                 .multiPart("file",cvFile.getName(), cvFile.getBytes(), MediaType.APPLICATION_PDF_VALUE)
@@ -62,6 +65,7 @@ class JobApplicationCreateTest extends JobApplicationIntegrationTestBase {
         moopTestService.createJobOfferApplicationForCandidate(jobOfferList.get(1), candidate);
         UUID jobOfferId = jobOfferList.get(1).getId();
         MockMultipartFile cvFile = new MockMultipartFile("cvFile", "cvPath", "application/pdf", "cvContent".getBytes());
+        when(storageService.uploadApplicationPdfFile(any())).thenReturn("cv/path/file.pdf");
         RestAssured.given().with()
                 .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
                 .multiPart("file",cvFile.getName(), cvFile.getBytes(), MediaType.APPLICATION_PDF_VALUE)

@@ -1,6 +1,7 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.moop;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,6 +10,7 @@ import lombok.Setter;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.AbstractEntity;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.DatabaseIndexConsts;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ValidationConsts;
 
 @Table(name = DatabaseConsts.JOB_APPLICATION_TABLE,
         indexes = {
@@ -25,7 +27,7 @@ uniqueConstraints = @UniqueConstraint(name = DatabaseConsts.JOB_APPLICATION_JOB_
 @AllArgsConstructor
 public class JobApplication extends AbstractEntity {
 
-    @NotNull
+    @NotNull(message = ValidationConsts.JOB_APPLICATION_PROFILE_NOT_NULL)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.JOB_APPLICATION_PROFILE_ID,
             referencedColumnName = DatabaseConsts.ID,
@@ -35,6 +37,7 @@ public class JobApplication extends AbstractEntity {
     )
     private Profile profile;
 
+    @NotNull(message = ValidationConsts.JOB_APPLICATION_JOB_OFFER_NOT_NULL)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = DatabaseConsts.JOB_APPLICATION_JOB_OFFER_ID,
             referencedColumnName = DatabaseConsts.ID,
@@ -44,6 +47,7 @@ public class JobApplication extends AbstractEntity {
     )
     private JobOffer jobOffer;
 
+    @NotBlank(message = ValidationConsts.JOB_APPLICATION_CV_FILE_PATH_NOT_BLANK)
     @Column(name = DatabaseConsts.JOB_APPLICATION_CV_FILE_PATH)
     private String cvFilePath;
 
