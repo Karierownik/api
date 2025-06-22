@@ -36,10 +36,10 @@ public interface CompanyRepository extends Repository<Company, UUID> {
 
     Page<Company> findAll(Pageable pageable);
 
-    @Query("SELECT c FROM Company c JOIN JobOffer jo ON jo.company.id=c.id  WHERE jo.company.name ILIKE %:name% AND jo.state='PUBLISHED'")
+    @Query("SELECT DISTINCT c FROM Company c JOIN JobOffer jo ON jo.company.id=c.id  WHERE jo.company.name ILIKE %:name% AND jo.state='PUBLISHED'")
     Page<Company> findAllWithOffersByNameContainingIgnoreCase(String name, Pageable pageable);
 
-    @Query("SELECT c FROM Company c JOIN JobOffer jo ON jo.company.id=c.id WHERE jo.state='PUBLISHED'")
+    @Query("SELECT DISTINCT c FROM Company c JOIN JobOffer jo ON jo.company.id=c.id WHERE jo.state='PUBLISHED'")
     Page<Company> findAllWithOffers(Pageable pageable);
 
     Page<Company> findAll(Specification<Company> specification, Pageable pageable);

@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
@@ -24,6 +25,9 @@ public interface JobOfferService {
 
     @PreAuthorize("permitAll()")
     List<JobOffer> findAllPublishedJobOffers(String filter);
+
+    @PreAuthorize("permitAll()")
+    Page<Location> findAllLocations(String name, Pageable pageable);
 
     @PreAuthorize("permitAll()")
     int countJobOffersForSpecialisation(UUID specialisationId);

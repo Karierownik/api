@@ -79,6 +79,7 @@ public class SecurityConfig {
                                         "/api/job-offers/published/{id}",
                                         "/api/job-offers/published",
                                         "/api/technologies/paginated",
+                                        "/api/job-offers/locations/paginated",
                                         "/api/companies/paginated",
                                         "/api/specialisations/paginated",
                                         "/api/domains",
