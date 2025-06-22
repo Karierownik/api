@@ -36,7 +36,7 @@ public class Technology extends AbstractEntity {
     @Size(max = ValidationConsts.TECHNOLOGY_NAME_MAX_LENGTH, message = ValidationConsts.TECHNOLOGY_NAME_TOO_LONG)
     private String name;
 
-    @Column(name = DatabaseConsts.TECHNOLOGY_DESCRIPTION, unique = true, nullable = false, length = ValidationConsts.TECHNOLOGY_DESCRIPTION_MAX_LENGTH)
+    @Column(name = DatabaseConsts.TECHNOLOGY_DESCRIPTION, nullable = false, length = ValidationConsts.TECHNOLOGY_DESCRIPTION_MAX_LENGTH)
     @NotBlank(message = ValidationConsts.TECHNOLOGY_DESCRIPTION_BLANK)
     @Size(min = ValidationConsts.TECHNOLOGY_DESCRIPTION_MIN_LENGTH, message = ValidationConsts.TECHNOLOGY_DESCRIPTION_TOO_SHORT)
     @Size(max = ValidationConsts.TECHNOLOGY_DESCRIPTION_MAX_LENGTH, message = ValidationConsts.TECHNOLOGY_DESCRIPTION_TOO_LONG)
