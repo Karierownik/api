@@ -15,7 +15,7 @@ import java.util.UUID;
 @Aspect
 @Component
 @Slf4j
-@Order(600)
+@Order(Ordered.LOWEST_PRECEDENCE)
 public class TransactionLoggingAspect {
 
 
