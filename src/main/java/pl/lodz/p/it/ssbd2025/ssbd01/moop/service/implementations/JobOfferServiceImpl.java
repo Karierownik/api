@@ -63,12 +63,6 @@ public class JobOfferServiceImpl implements JobOfferService {
                 .toList();
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
-    @Override
-    public List<JobOffer> getJobOffers() {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
     private Specification<JobOffer> addStateSpecificationToFilter(String filter, JobOfferState state) {
         Specification<JobOffer> stateSpec = (root, query, cb) ->
                 cb.equal(root.get("state"), state);
