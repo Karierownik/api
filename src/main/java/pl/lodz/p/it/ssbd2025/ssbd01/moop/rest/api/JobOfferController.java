@@ -40,7 +40,7 @@ public interface JobOfferController {
     @Operation(
             summary = "MOOP.5 - Find job offers matching to candidate profile. Allowed roles: CANDIDATE"
     )
-    @ApiResponse(responseCode = "200", description = "List of job offers matching candidate profile", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = JobOfferWithMatchScoreOutputDTO.class))))
+    @ApiResponse(responseCode = "200", description = "List of job offers matching candidate profile", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = JobOfferWithMatchScoreOutputDTO[].class))))
     @ApiResponse(responseCode = "401", description = "User is not authenticated", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "unauthorized")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "404", description = "Profile not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "profile.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "403", description = "User does not have required roles", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "access.denied.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
@@ -52,7 +52,7 @@ public interface JobOfferController {
     @Operation(
             summary = "MOOP.6, MOOP.8 - Find all published job offers. Allowed roles: ANONYMOUS, CANDIDATE, MODERATOR, ADMIN"
     )
-    @ApiResponse(responseCode = "200", description = "List of published job offers", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = JobOfferOutputDTO.class))))
+    @ApiResponse(responseCode = "200", description = "List of published job offers", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = JobOfferOutputDTO[].class))))
     @ApiResponse(responseCode = "204", description = "No content, no job offers found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE))
     @ApiResponse(responseCode = "400", description = "Invalid RSQL syntax", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.request.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "400", description = "Failed to parse RSQL query", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.parse.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
@@ -118,8 +118,8 @@ public interface JobOfferController {
     @ApiResponse(responseCode = "404", description = "Location not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "location.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "404", description = "Technology not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "technology.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "409", description = "Conflict, the job offer with the same title and content already exists", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "duplicated.job.offer.exception")), content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
-    @ApiResponse(responseCode = "409" , description = "Job offer has been updated by another user", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "optimistic.lock.exception")), content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
-    @ApiResponse(responseCode = "412", description = "Precondition failed, the job offer has been modified since it was last retrieved", content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Job offer has been updated by another user", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "optimistic.lock.exception")), content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "412", description = "Precondition failed, the job offer has been modified since it was last retrieved", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "exception.precondition.failed")), content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @PatchMapping
     ResponseEntity<JobOfferDetailsOutputDTO> updateJobOffer(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
@@ -145,7 +145,7 @@ public interface JobOfferController {
 
     //MOOP-22
     @Operation(
-            summary = "MOOP.22 - Find job offers by status. Allowed roles: MODERATOR"
+            summary = "MOOP.22 - Find job offers using RSQL filtering. Allowed roles: MODERATOR"
     )
     @ApiResponse(responseCode = "200", description = "List of job offers", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = JobOfferOutputDTO.class))))
     @ApiResponse(responseCode = "400", description = "Invalid RSQL syntax", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.request.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
@@ -153,7 +153,7 @@ public interface JobOfferController {
     @ApiResponse(responseCode = "400", description = "Invalid property specified in RSQL condition", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.property.specified.for.condition.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @GetMapping()
-    ResponseEntity<PageDTO<JobOfferOutputDTO>> findJobOffersByStatus(@RequestParam(value = "filter", required = false) String filter, Pageable pageable);
+    ResponseEntity<PageDTO<JobOfferOutputDTO>> findAllJobOffers(@RequestParam(value = "filter", required = false) String filter, Pageable pageable);
 
     //MOOP-24
     @PreAuthorize("hasAnyRole('MODERATOR')")

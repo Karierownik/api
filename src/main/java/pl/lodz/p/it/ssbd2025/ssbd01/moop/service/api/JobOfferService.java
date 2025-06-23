@@ -50,7 +50,7 @@ public interface JobOfferService {
     void deleteUnpublishedJobOffer(UUID id);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    Page<JobOffer> findJobOffersByStatus(String filter, Pageable pageable);
+    Page<JobOffer> findAllJobOffers(String filter, Pageable pageable);
 
     @PreAuthorize("hasAnyRole('SYSTEM')")
     List<JobOffer> findAllJobOffersWithHash();
