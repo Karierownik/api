@@ -71,8 +71,7 @@ public class TechnologyControllerImpl implements TechnologyController {
 
     @Override
     public ResponseEntity<TechnologyOutputForUpdateDTO> getTechnologyForUpdate(UUID id) {
-        Technology technology = technologyService.getTechnologyById(id);
-        TechnologyOutputForUpdateDTO technologyOutputForUpdateDTO = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technology);
+        TechnologyOutputForUpdateDTO technologyOutputForUpdateDTO = technologyService.getTechnologyById(id);
         return ResponseEntity.ok().eTag(technologyOutputForUpdateDTO.obtainEtag()).body(technologyOutputForUpdateDTO);
     }
 
