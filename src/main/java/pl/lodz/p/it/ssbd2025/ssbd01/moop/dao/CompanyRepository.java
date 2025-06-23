@@ -8,6 +8,7 @@ import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
 
 import java.util.List;
@@ -19,7 +20,10 @@ public interface CompanyRepository extends Repository<Company, UUID> {
 
     Optional<Company> findByNameIgnoreCase(String name);
 
-    List<Company> findByNameContainingIgnoreCase(String name);
+    @Query(value = """
+            SELECT new pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO(c.id, c.name, c.email, c.imageUrl, c.modifiedAt, c.createdAt)
+            FROM Company c WHERE c.name ILIKE %:name%""")
+    List<CompanyOutputDTO> findByNameContainingIgnoreCase(String name);
 
     Page<Company> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
@@ -38,7 +42,10 @@ public interface CompanyRepository extends Repository<Company, UUID> {
 
     Company saveAndFlush(Company company);
 
-    List<Company> findAll();
+    @Query(value = """
+            SELECT new pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO(c.id, c.name, c.email, c.imageUrl, c.modifiedAt, c.createdAt)
+            FROM Company c""")
+    List<CompanyOutputDTO> findAll();
 
     Page<Company> findAll(Pageable pageable);
 
