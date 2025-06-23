@@ -11,7 +11,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -33,6 +32,8 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.servlet.HandlerExceptionResolver;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.unauthorized.UnauthorizedException;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
 
 import java.util.List;
 
@@ -125,19 +126,11 @@ public class SecurityConfig {
             if (requestUri == null) {
                 requestUri = request.getRequestURI();
             }
-
             String method = request.getMethod();
 
             log.warn("Unauthorized access attempt - Endpoint: {} {}, IP: {}, Error: {}",
                     method, requestUri, clientIp, authException.getMessage());
-
-
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.getWriter().write("""
-                    {
-                        "message": "Unauthorized"
-                    }
-                    """);
+            handlerExceptionResolver.resolveException(request, response, null, new UnauthorizedException(I18n.UNAUTHORIZED));
         };
     }
 
