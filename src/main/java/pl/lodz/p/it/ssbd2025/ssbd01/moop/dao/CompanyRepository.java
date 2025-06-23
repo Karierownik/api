@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
 
 import java.util.List;
@@ -25,6 +26,11 @@ public interface CompanyRepository extends Repository<Company, UUID> {
     Optional<Company> findByName(String name);
 
     Optional<Company> findById(UUID id);
+
+    @Query("""
+        SELECT new pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO(c.id,  c.version, c.name, c.email, c.imageUrl)
+            FROM Company c WHERE c.id = :id""")
+    Optional<CompanySignedOutputDTO> findByIdProjection(UUID id);
 
     <S extends Company> List<S> saveAllAndFlush(Iterable<S> entities);
 
