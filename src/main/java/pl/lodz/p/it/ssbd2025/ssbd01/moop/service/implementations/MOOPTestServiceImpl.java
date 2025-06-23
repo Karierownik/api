@@ -1,6 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.implementations;
 
-import lombok.AllArgsConstructor;
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import jakarta.servlet.http.Cookie;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,8 +13,10 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.*;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.AuthConsts;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -20,8 +26,11 @@ import java.util.UUID;
 @Transactional(transactionManager = "moopTransactionManager", propagation = Propagation.REQUIRES_NEW, readOnly = false)
 @Service
 @org.springframework.context.annotation.Profile("test")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class MOOPTestServiceImpl {
+
+    @Value("${secret.key}")
+    private String secret;
 
     private final ProfileRepository profileRepository;
     private final MOOPLocationRepository moopLocationRepository;
@@ -34,8 +43,20 @@ public class MOOPTestServiceImpl {
     private final JobApplicationRepository jobApplicationRepository;
     private final MOOPAccountRepository mOOPAccountRepository;
 
+
     public Profile findByAccountLogin(String login) {
         return profileRepository.findProfileByAccountLogin(login).orElseThrow(ProfileNotFoundException::new);
+    }
+
+    public Cookie createAuthCookie(String subject, List<String> roles, Instant expiration) {
+        String token = JWT.create()
+                .withSubject(subject)
+                .withClaim(AuthConsts.JWT_ROLES, roles.stream().map(String::toUpperCase).toList())
+                .withIssuedAt(Instant.now())
+                .withExpiresAt(expiration)
+                .withIssuer(AuthConsts.JWT_ISSUER)
+                .sign(Algorithm.HMAC256(secret));
+        return new Cookie(AuthConsts.AUTH_COOKIE_NAME, token);
     }
 
     public List<Technology> findAllTechnologies() {

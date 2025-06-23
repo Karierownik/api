@@ -19,6 +19,7 @@ class JobOfferHashFetchTest extends InternalIntegrationTestBase {
     void shouldFetchHashes() {
 
         List<JobOfferHashDTO> outputDTOList = RestAssured.given()
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .contentType(ContentType.JSON)
                 .get(BASE_URI+"/hash")
                 .then()
