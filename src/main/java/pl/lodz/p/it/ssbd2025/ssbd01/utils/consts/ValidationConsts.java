@@ -2,6 +2,9 @@ package pl.lodz.p.it.ssbd2025.ssbd01.utils.consts;
 
 public class ValidationConsts {
 
+
+
+
     private ValidationConsts() {
         throw new IllegalStateException("Utility class");
     }
@@ -50,6 +53,12 @@ public class ValidationConsts {
     public static final String ACCOUNT_OLD_PASSWORD_HASHES_NULL = "account.old.password.hashes.null";
 
     public static final String ACCOUNT_TOKEN_BLANK = "account.token.blank";
+
+
+    public static final String TOKEN_TOKEN_TYPE_NULL = "token.token.type.null";
+    public static final String TOKEN_EXPIRES_AT_NULL = "token.expires.at.null";
+    public static final String TOKEN_ACCOUNT_NULL = "token.account.null";
+    public static final String TOKEN_CONTENT_TOO_LONG = "token.content.too.long";
 
     public static final int TWO_FACTOR_CODE_MIN_LENGTH = 8;
     public static final int TWO_FACTOR_CODE_MAX_LENGTH = 8;
@@ -199,6 +208,7 @@ public class ValidationConsts {
 
     /* login attempt */
 
+    public static final int LOGIN_ATTEMPT_IP_ADDRESS_MIN_LENGTH = 7;
     public static final int LOGIN_ATTEMPT_IP_ADDRESS_MAX_LENGTH = 15;
 
 
