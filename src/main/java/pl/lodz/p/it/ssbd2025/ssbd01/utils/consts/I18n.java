@@ -75,7 +75,7 @@ public class I18n {
     public static final String TECHNOLOGY_NAME_EMPTY_EXCEPTION = "technology.name.empty.exception";
     public static final String TECHNOLOGY_NOT_FOUND_EXCEPTION = "technology.not.found.exception";
 
-    public static final String BAD_FILETYPE = "bad.filetype";
+    public static final String BAD_FILETYPE = "bad.filetype.exception";
     public static final String NO_FILE_SELECTED_EXCEPTION = "no.file.selected.exception";
     public static final String IMAGE_UPLOAD_EXCEPTION = "image.upload.exception";
     public static final String IMAGE_DELETE_EXCEPTION = "image.delete.exception";

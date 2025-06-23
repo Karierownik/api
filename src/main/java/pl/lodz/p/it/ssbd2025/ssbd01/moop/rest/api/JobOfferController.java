@@ -105,6 +105,21 @@ public interface JobOfferController {
     ResponseEntity<Void> createJobOffer(@Valid @RequestBody JobOfferCreateDTO jobOfferCreateDTO);
 
     //MOOP-11
+    @Operation(
+            summary = "MOOP.11 - Edit job offer. Allowed roles: MODERATOR"
+    )
+    @ApiResponse(responseCode = "200", description = "Job offer updated successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = JobOfferDetailsOutputDTO.class)))
+    @ApiResponse(responseCode = "400", description = "Request body failed validation", content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "401", description = "Unauthorized, the user is not authenticated", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "unauthorized")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "403", description = "Forbidden, the user does not have the required role to perform this action", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "access.denied.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Job offer not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "job.offer.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Specialisation not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "specialisation.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Company not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "company.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Location not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "location.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Technology not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "technology.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Conflict, the job offer with the same title and content already exists", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "duplicated.job.offer.exception")), content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409" , description = "Job offer has been updated by another user", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "optimistic.lock.exception")), content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "412", description = "Precondition failed, the job offer has been modified since it was last retrieved", content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @PatchMapping
     ResponseEntity<JobOfferDetailsOutputDTO> updateJobOffer(@RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
