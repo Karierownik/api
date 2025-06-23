@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
@@ -50,8 +51,8 @@ public class TechnologyServiceImpl implements TechnologyService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
-    public Technology getTechnologyById(UUID id) {
-        return technologyRepository.findById(id).orElseThrow(TechnologyNotFoundException::new);
+    public TechnologyOutputForUpdateDTO getTechnologyById(UUID id) {
+        return technologyRepository.findByIdProjection(id).orElseThrow(TechnologyNotFoundException::new);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = false, transactionManager = "moopTransactionManager")

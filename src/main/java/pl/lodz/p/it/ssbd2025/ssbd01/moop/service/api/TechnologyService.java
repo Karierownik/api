@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public interface TechnologyService {
     Page<Technology> getAllTechnologiesPageable(String filter, Pageable pageable);
 
     @PreAuthorize("permitAll()")
-    Technology getTechnologyById(UUID id);
+    TechnologyOutputForUpdateDTO getTechnologyById(UUID id);
 
 
 
