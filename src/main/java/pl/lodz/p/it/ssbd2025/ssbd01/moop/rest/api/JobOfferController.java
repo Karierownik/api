@@ -287,6 +287,16 @@ public interface JobOfferController {
     ResponseEntity<PageDTO<JobOfferOutputDTO>> findJobOffersByStatus(@RequestParam(value = "filter", required = false) String filter, Pageable pageable);
 
     //MOOP-24
+    @Operation(
+            summary = "MOOP.24 - Archive job offer. Allowed roles: MODERATOR"
+    )
+    @ApiResponse(responseCode = "200", description = "Job offer archived successfully")
+    @ApiResponse(responseCode = "401", description = "User is not authenticated", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "unauthorized")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "403", description = "User does not have required roles", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "access.denied.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "404", description = "Job offer not found", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "job.offer.not.found.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Job offer is in pending state", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "job.offer.pending.state.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "409", description = "Job offer is already archived", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "job.offer.archived.state.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
+    @ApiResponse(responseCode = "412", description = "Etag not matching", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "optimistic.lock.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @PostMapping("/{id}/archive")
     ResponseEntity<Void> archiveJobOffer(@PathVariable UUID id);
