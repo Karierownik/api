@@ -51,11 +51,6 @@ public class ProfileControllerImpl implements ProfileController {
     }
 
     @Override
-    public ResponseEntity<ProfileOutputDTO> findByAccountLogin(String login) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
     public ResponseEntity<ProfileOutputDTO> updateProfile(String login, String ifMatch, ProfileUpdateDTO profileUpdateDTO) {
         if (!profileUpdateDTO.obtainEtag().equals(ifMatch.replace("\"", ""))) {
             throw new PreconditionFailedException();
