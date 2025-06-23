@@ -10,13 +10,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferShortApplicationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobApplication;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOfferState;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Profile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.ApplicationLimitExceededException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.moop.JobApplicationAlreadyExistsException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobApplicationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobOfferNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.ProfileNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobApplicationRepository;
@@ -93,8 +93,8 @@ public class JobOfferApplicationServiceImpl implements JobOfferApplicationServic
     }
 
     @Override
-    public JobApplication getJobApplicationForJobOffer(String login, UUID jobOfferId) {
-        return jobApplicationRepository.findJobApplicationByJobOfferIdAndProfile_Account_Login(jobOfferId, login)
-                .orElseThrow(JobApplicationNotFoundException::new);
+    public JobOfferShortApplicationOutputDTO getJobApplicationForJobOffer(String login, UUID jobOfferId) {
+        return jobApplicationRepository.findShortApplicationByJobOfferIdAndLogin(jobOfferId, login)
+                .orElse(new JobOfferShortApplicationOutputDTO(false, null));
     }
 }

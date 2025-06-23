@@ -19,8 +19,6 @@ public interface JobApplicationRepository extends Repository<JobApplication, UUI
 
     List<JobApplication> findAllJobApplicationsByProfile_Account_Login(String login);
 
-    Optional<JobApplication> findJobApplicationByJobOfferIdAndProfile_Account_Login(UUID jobOfferId, String login);
-
     @Query("""
     SELECT new pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferShortApplicationOutputDTO(
         true,

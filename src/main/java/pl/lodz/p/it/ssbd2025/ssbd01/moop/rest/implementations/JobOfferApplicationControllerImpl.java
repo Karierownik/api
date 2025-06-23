@@ -12,7 +12,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferApplica
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferShortApplicationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobApplication;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
-import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.JobApplicationNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api.JobOfferApplicationController;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferApplicationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
@@ -41,13 +40,7 @@ public class JobOfferApplicationControllerImpl implements JobOfferApplicationCon
 
     @Override
     public ResponseEntity<JobOfferShortApplicationOutputDTO> findMyApplicationByJobOfferId(UUID id, String login) {
-        JobOfferShortApplicationOutputDTO outputDTO;
-        try {
-            JobApplication jobApplication = jobOfferApplicationService.getJobApplicationForJobOffer(login, id);
-            outputDTO = JobApplicationMapper.INSTANCE.toJobOfferShortApplicationOutputDTO(jobApplication, true);
-        } catch (JobApplicationNotFoundException e) {
-            outputDTO = new JobOfferShortApplicationOutputDTO(false, null);
-        }
+        JobOfferShortApplicationOutputDTO outputDTO = jobOfferApplicationService.getJobApplicationForJobOffer(login, id);
         return ResponseEntity.ok(outputDTO);
     }
 
