@@ -4,7 +4,7 @@ import io.restassured.RestAssured;
 import io.restassured.common.mapper.TypeRef;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTOWithLinks;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +23,7 @@ class JobOfferPaginationTest extends JobOfferIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<PageDTO<JobOfferOutputDTO>>() {
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {
                 });
 
         assertEquals(1, response.size());
@@ -44,7 +44,7 @@ class JobOfferPaginationTest extends JobOfferIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<PageDTO<JobOfferOutputDTO>>() {
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {
                 });
 
 
@@ -65,7 +65,7 @@ class JobOfferPaginationTest extends JobOfferIntegrationTestBase {
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<PageDTO<JobOfferOutputDTO>>() {
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {
                 });
 
 

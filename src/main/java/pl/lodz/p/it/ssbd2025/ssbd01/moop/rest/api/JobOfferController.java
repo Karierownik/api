@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTOWithLinks;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ValidationProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LocationOutputDTO;
@@ -278,13 +280,13 @@ public interface JobOfferController {
     @Operation(
             summary = "MOOP.22 - Find job offers using RSQL filtering. Allowed roles: MODERATOR"
     )
-    @ApiResponse(responseCode = "200", description = "List of job offers", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = JobOfferOutputDTO.class))))
+    @ApiResponse(responseCode = "200", description = "List of job offers", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PageDTOWithLinks.class)))
     @ApiResponse(responseCode = "400", description = "Invalid RSQL syntax", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.request.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "400", description = "Failed to parse RSQL query", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.parse.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "400", description = "Invalid property specified in RSQL condition", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.property.specified.for.condition.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @GetMapping()
-    ResponseEntity<PageDTO<JobOfferOutputDTO>> findAllJobOffers(@RequestParam(value = "filter", required = false) String filter, Pageable pageable);
+    ResponseEntity<PageDTOWithLinks<JobOfferOutputDTO>> findAllJobOffers(@RequestParam(value = "filter", required = false) String filter, Pageable pageable, HttpServletRequest request);
 
     //MOOP-24
     @Operation(

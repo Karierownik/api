@@ -5,7 +5,7 @@ import io.restassured.common.mapper.TypeRef;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTOWithLinks;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferDetailsOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
@@ -108,7 +108,7 @@ class JobOfferFindTest extends JobOfferIntegrationTestBase {
 
     @Test
     void shouldFindJobOffersByStatusTest() {
-        PageDTO<JobOfferOutputDTO> response = RestAssured.given()
+        PageDTOWithLinks<JobOfferOutputDTO> response = RestAssured.given()
                 .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .get(BASE_URI + "?filter=state==PENDING")
                 .then()
