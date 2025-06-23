@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public interface SpecialisationService {
     Page<Specialisation> getSpecialisations(String filter, Pageable pageable);
 
     @PreAuthorize("permitAll()")
-    Specialisation findSpecialisationById(UUID id);
+    SpecialisationOutputForUpdateDTO findSpecialisationById(UUID id);
 
     @PreAuthorize("permitAll()")
     Specialisation findSpecialisationByName(String name);

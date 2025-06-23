@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.specialisation.SpecialisationOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Domain;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Specialisation;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
@@ -49,8 +50,8 @@ public class SpecialisationServiceImpl implements SpecialisationService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
-    public Specialisation findSpecialisationById(UUID id) {
-        return specialisationRepository.findById(id).orElseThrow(SpecialisationNotFoundException::new);
+    public SpecialisationOutputForUpdateDTO findSpecialisationById(UUID id) {
+        return specialisationRepository.findByIdProjection(id).orElseThrow(SpecialisationNotFoundException::new);
     }
 
     @Override
