@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
@@ -69,17 +71,17 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
-    public Company findById(UUID id) {
-        return companyRepository.findById(id).orElseThrow(CompanyNotFoundException::new);
+    public CompanySignedOutputDTO findById(UUID id) {
+        return companyRepository.findByIdProjection(id).orElseThrow(CompanyNotFoundException::new);
     }
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
-    public List<Company> findCompanies(String filter) {
-        if (filter == null || filter.isEmpty()) {
+    public List<CompanyOutputDTO> findCompanies(String name) {
+        if (name == null || name.isEmpty()) {
             return companyRepository.findAll();
         }
-        return companyRepository.findByNameContainingIgnoreCase(filter);
+        return companyRepository.findByNameContainingIgnoreCase(name);
     }
 
     @Override

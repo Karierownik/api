@@ -5,6 +5,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
 
 import java.util.List;
@@ -20,10 +22,10 @@ public interface CompanyService {
     Company updateCompany(UUID id, Company company);
 
     @PreAuthorize("hasRole('MODERATOR')")
-    Company findById(UUID id);
+    CompanySignedOutputDTO findById(UUID id);
 
     @PreAuthorize("permitAll()")
-    List<Company> findCompanies(String filter);
+    List<CompanyOutputDTO> findCompanies(String name);
 
     @PreAuthorize("permitAll()")
     Page<Company> findAllCompaniesWithOffers(String name, Pageable pageable);

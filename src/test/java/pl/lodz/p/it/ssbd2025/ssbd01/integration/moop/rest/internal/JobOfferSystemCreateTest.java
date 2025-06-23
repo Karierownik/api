@@ -96,6 +96,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                 )
         );
         RestAssured.given()
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .contentType(ContentType.JSON)
                 .body(dtoList)
                 .post(BASE_URI)
@@ -153,6 +154,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                 createDTO
         );
         RestAssured.given()
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .contentType(ContentType.JSON)
                 .body(dtoList)
                 .post(BASE_URI)
@@ -188,6 +190,7 @@ class JobOfferSystemCreateTest extends InternalIntegrationTestBase {
                 )
         );
         RestAssured.given()
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .contentType(ContentType.JSON)
                 .body(dtoList)
                 .post(BASE_URI)

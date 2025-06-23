@@ -17,16 +17,17 @@ import java.util.UUID;
 @RequestMapping("/internal/job-offers")
 public interface JobOfferIntegrationController {
 
-    @PreAuthorize("permitAll()")
+
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> createJobOffers(@RequestBody List<JobOfferSystemCreateDTO> dtoList);
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     @GetMapping(path = "hash",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<JobOfferHashDTO>> findJobOffersHashes();
 
     //MOOP-25
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     @PostMapping(value = "/archive", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> archiveJobOffers(@RequestBody @NotNull List<UUID> jobOffers);
 }

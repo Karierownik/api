@@ -1,10 +1,12 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.integration.moop.rest.internal;
 
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.integration.IntegrationTestBase;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,6 +19,7 @@ public class InternalIntegrationTestBase extends IntegrationTestBase {
     protected List<JobOffer> jobOfferList = new ArrayList<>();
     protected List<Company> companyList = new ArrayList<>();
     protected List<Location> locationList = new ArrayList<>();
+    protected Cookie systemAuthCookie;
 
     @Override
     @BeforeEach
@@ -29,6 +32,9 @@ public class InternalIntegrationTestBase extends IntegrationTestBase {
         createInitialDomains();
         createInitialSpecialisations();
         createInitialJobOffers();
+        systemAuthCookie = moopTestService.createAuthCookie("scrapper", List.of("system"), Instant.now().plusSeconds(30000));
+
+
     }
 
     void createInitialCompanies() {

@@ -23,6 +23,7 @@ public class JobOfferSystemArchiveTest extends InternalIntegrationTestBase {
         JobOffer jobOfferToArchive = jobOfferList.get(1);
 
         RestAssured.given()
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .contentType(ContentType.JSON)
                 //.cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .body(List.of(jobOfferToArchive.getId()))
@@ -51,8 +52,8 @@ public class JobOfferSystemArchiveTest extends InternalIntegrationTestBase {
         JobOffer jobOfferToArchive = jobOfferList.get(0);
 
         RestAssured.given()
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .contentType(ContentType.JSON)
-                //.cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
                 .body(List.of(jobOfferToArchive.getId()))
                 .post(BASE_URI + "/archive")
                 .then()
@@ -76,7 +77,7 @@ public class JobOfferSystemArchiveTest extends InternalIntegrationTestBase {
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
-                //.cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .body(List.of(jobOfferToArchive.getId()))
                 .post(BASE_URI + "/archive")
                 .then()
@@ -121,7 +122,7 @@ public class JobOfferSystemArchiveTest extends InternalIntegrationTestBase {
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
-                //.cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .body(List.of(jobOffer.getId()))
                 .post(BASE_URI + "/archive")
                 .then()
@@ -137,7 +138,7 @@ public class JobOfferSystemArchiveTest extends InternalIntegrationTestBase {
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
-                //.cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .body(List.of())
                 .post(BASE_URI + "/archive")
                 .then()
@@ -149,7 +150,7 @@ public class JobOfferSystemArchiveTest extends InternalIntegrationTestBase {
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
-                //.cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .cookie(systemAuthCookie.getName(), systemAuthCookie.getValue())
                 .body(List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()))
                 .post(BASE_URI + "/archive")
                 .then()

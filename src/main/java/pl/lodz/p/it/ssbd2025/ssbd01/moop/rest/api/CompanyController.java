@@ -60,7 +60,7 @@ public interface CompanyController {
     @ApiResponse(responseCode = "200", description = "List of companies", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = CompanyOutputDTO[].class)))
     @PreAuthorize("permitAll()")
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<CompanyOutputDTO>> findAll(@RequestParam(required = false) String filter);
+    ResponseEntity<List<CompanyOutputDTO>> findAll(@RequestParam(name = "filter", required = false) String name);
 
     @PreAuthorize("permitAll()")
     @GetMapping(value = "paginated", produces = MediaType.APPLICATION_JSON_VALUE)
