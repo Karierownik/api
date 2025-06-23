@@ -29,7 +29,7 @@ public interface JobOfferService {
     @PreAuthorize("permitAll()")
     int countJobOffersForSpecialisation(UUID specialisationId);
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     void createUnverifiedJobOffer(JobOffer jobOffer);
 
     @PreAuthorize("hasRole('MODERATOR')")
@@ -52,7 +52,7 @@ public interface JobOfferService {
     @PreAuthorize("hasRole('MODERATOR')")
     Page<JobOffer> findJobOffersByStatus(String filter, Pageable pageable);
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     List<JobOffer> findAllJobOffersWithHash();
 
     @PreAuthorize("hasRole('MODERATOR')")
@@ -61,6 +61,6 @@ public interface JobOfferService {
     @PreAuthorize("hasRole('MODERATOR')")
     void publishJobOffer(UUID id);
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('SYSTEM')")
     void archiveJobOfferBySystem(UUID id);
 }

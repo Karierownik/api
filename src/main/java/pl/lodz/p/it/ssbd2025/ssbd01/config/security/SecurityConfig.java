@@ -99,7 +99,6 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         "/api/accounts/update-email",
                                         "/api/accounts/revoke-email-update",
-                                        "/internal/**",
                                         "/swagger-ui/*",
                                         "/v3/api-docs/**",
                                         "/actuator/**")
