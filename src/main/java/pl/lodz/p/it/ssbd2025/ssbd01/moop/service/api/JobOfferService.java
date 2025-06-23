@@ -21,9 +21,6 @@ public interface JobOfferService {
     List<JobOfferWithMatchScore> findJobOffersMatchingCandidate(String login);
 
     @PreAuthorize("permitAll()")
-    List<JobOffer> getJobOffers();
-
-    @PreAuthorize("permitAll()")
     List<JobOffer> findAllPublishedJobOffers(String filter);
 
     @PreAuthorize("permitAll()")
