@@ -126,9 +126,140 @@ public interface JobOfferController {
                                                      @RequestBody @Valid JobOfferUpdateDTO jobOfferUpdateDTO);
 
     //MOOP-12
+    @Operation(
+            summary = "MOK.12 - Publish Job Offer. Allowed roles:  MODERATOR"
+    )
+    @ApiResponse(responseCode = "204", description = "Job offers is published")
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized the user is not authenticated",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "unauthorized")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "403",
+            description = "Unauthorized the user does not have the required role",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "access.denied.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Job Offer not found, the specified Job offer does not exist",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "job.offer.not.found.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "409",
+            description = "Specified Job offer is archived",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "job.offer.archived.state.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "409",
+            description = "Specified Job offer is published",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "job.offer.published.state.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "409",
+            description = "Specified Job offer does not have any technologies",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "kob.offer.no.technology.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "409",
+            description = "Optimistic lock exception, the job offer data in the database has been modified since it was last read",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "optimistic.lock.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
     @PreAuthorize("hasAnyRole('MODERATOR')")
     @PostMapping("/{id}/publish")
     ResponseEntity<Void> publishJobOffer(@PathVariable UUID id);
+
 
     //MOOP-13
     @Operation(

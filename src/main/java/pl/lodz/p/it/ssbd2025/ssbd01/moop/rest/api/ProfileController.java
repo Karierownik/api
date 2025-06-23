@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -24,6 +26,128 @@ import static pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts.APPLIC
 public interface ProfileController {
 
     //MOOP-1
+    @Operation(
+            summary = "MOOP.1 - Create new profile. Allowed roles: CANDIDATE"
+    )
+    @ApiResponse(responseCode = "204", description = "Job offers is published")
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized the user is not authenticated",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "unauthorized")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "403",
+            description = "Unauthorized the user does not have the required role",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "access.denied.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Request body failed validation",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ValidationProblemDetailsDto.class)
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Account for which the profile was the be created does not exist",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "profile.account.not.found.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Specified location does not exist",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "location.not.found.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Specified technology does not exist",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "technology.not.found.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
+    @ApiResponse(
+            responseCode = "409",
+            description = "Profile is already created",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetailsDto.class),
+                            extensions = {
+                                    @Extension(
+                                            name = "i18n",
+                                            properties = {
+                                                    @ExtensionProperty(name = "key", value = "profile.already.exist.exception")
+                                            }
+                                    )
+                            }
+                    )
+            }
+    )
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> createProfile(@AuthenticationPrincipal String login, @RequestBody ProfileCreateDTO profileCreateDTO);
