@@ -44,7 +44,7 @@ public interface SpecialisationController {
     ResponseEntity<List<SpecialisationOutputDTO>> getAllSpecialisations(@RequestParam(required = false) String filter);
 
     @Operation(
-            summary = "MOOP.18 - Get all specialisations paginated. Allowed roles: ANONYMOUS, CANDIDATE, MODERATOR, ADMIN"
+            summary = "Get all specialisations paginated. Allowed roles: ANONYMOUS, CANDIDATE, MODERATOR, ADMIN"
     )
     @ApiResponse(responseCode = "200", description = "Paginated list of specialisations", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PageDTO.class)))
     @ApiResponse(responseCode = "400", description = "Invalid RSQL syntax", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.request.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))

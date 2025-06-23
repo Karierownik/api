@@ -105,7 +105,7 @@ public interface JobOfferApplicationController {
     @ApiResponse(responseCode = "500", description = "File upload error", content = @Content(
             mediaType = MediaType.APPLICATION_JSON_VALUE,
             schema = @Schema(implementation = ProblemDetailsDto.class),
-            extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "internal.server.error"))
+            extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "image.upload.exception"))
     ))
     @PreAuthorize("hasAnyRole('CANDIDATE')")
     @PostMapping(value = "{jobOfferId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

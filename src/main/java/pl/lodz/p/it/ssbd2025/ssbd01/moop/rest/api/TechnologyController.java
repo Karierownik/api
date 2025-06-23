@@ -45,7 +45,7 @@ public interface TechnologyController {
     ResponseEntity<List<TechnologyOutputDTO>> getAllTechnologies(@RequestParam(required = false) String filter);
 
     @Operation(
-            summary = "MOOP.18 - Get all technologies with pagination for filtering. Allowed roles: ANONYMOUS, CANDIDATE, MODERATOR, ADMIN"
+            summary = "Get all technologies with pagination for filtering. Allowed roles: ANONYMOUS, CANDIDATE, MODERATOR, ADMIN"
     )
     @ApiResponse(responseCode = "200", description = "Page of technologies", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = TechnologyOutputDTO.class)))
     @ApiResponse(responseCode = "400", description = "Invalid RSQL syntax", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.request.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BadFileTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.ImageDeleteException;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.ImageUploadException;
 
 import java.io.InputStream;
 import java.net.URI;
@@ -38,8 +39,7 @@ public class StorageServiceImpl implements StorageService {
                             .build());
             return "/" + bucketName + "/" + fileName;
         } catch (Exception e) {
-           // throw new ImageUploadException();
-            throw new RuntimeException(e);
+            throw new ImageUploadException();
         }
     }
 
