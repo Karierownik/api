@@ -97,8 +97,7 @@ public class SpecialisationControllerImpl implements SpecialisationController {
 
     @Override
     public ResponseEntity<SpecialisationOutputForUpdateDTO> getSpecialisationForUpdate(UUID id) {
-        Specialisation specialisation = specialisationService.findSpecialisationById(id);
-        SpecialisationOutputForUpdateDTO specialisationOutputForUpdateDTO = SpecialisationMapper.INSTANCE.toSpecialisationOutputForUpdateDTO(specialisation);
+        SpecialisationOutputForUpdateDTO specialisationOutputForUpdateDTO = specialisationService.findSpecialisationById(id);
         return ResponseEntity.ok()
                 .eTag(specialisationOutputForUpdateDTO.obtainEtag())
                 .body(specialisationOutputForUpdateDTO);
