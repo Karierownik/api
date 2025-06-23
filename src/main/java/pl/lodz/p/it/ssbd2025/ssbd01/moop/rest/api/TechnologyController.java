@@ -100,7 +100,7 @@ public interface TechnologyController {
     @Operation(
             summary = "MOOP.17 - Delete technology. Allowed roles: MODERATOR"
     )
-    @ApiResponse(responseCode = "204", description = "Technology deleted")
+    @ApiResponse(responseCode = "200", description = "Technology deleted")
     @ApiResponse(responseCode = "401", description = "User is not authenticated", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "unauthorized")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "403", description = "User does not have roles required to perform this action", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "access.denied.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @ApiResponse(responseCode = "409", description = "Technology is used in job offers", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "job.offer.with.technology.exists.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
