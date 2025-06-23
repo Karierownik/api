@@ -44,7 +44,7 @@ public class CompanyControllerImpl implements CompanyController {
 
     @Override
     public ResponseEntity<CompanySignedOutputDTO> findSignedCompany(UUID id) {
-        CompanySignedOutputDTO companySignedOutputDTO = CompanyMapper.INSTANCE.toCompanySignedOutputDTO(companyService.findById(id));
+        CompanySignedOutputDTO companySignedOutputDTO = companyService.findById(id);
         return ResponseEntity.ok().eTag(companySignedOutputDTO.obtainEtag()).body(companySignedOutputDTO);
     }
 
