@@ -1,5 +1,6 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.implementations;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTOWithLinks;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.mok.LocationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.mok.Location;
@@ -133,10 +135,9 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<PageDTO<JobOfferOutputDTO>> findAllJobOffers(String filter, Pageable pageable) {
+    public ResponseEntity<PageDTOWithLinks<JobOfferOutputDTO>> findAllJobOffers(String filter, Pageable pageable, HttpServletRequest request) {
         Page<JobOffer> jobOfferPage = jobOfferService.findAllJobOffers(filter, pageable);
-        return ResponseEntity.ok(JobOfferMapper.INSTANCE.toPageResponse(jobOfferPage));
-
+        return ResponseEntity.ok(JobOfferMapper.INSTANCE.toPageResponse(jobOfferPage, request));
     }
 
     @Override

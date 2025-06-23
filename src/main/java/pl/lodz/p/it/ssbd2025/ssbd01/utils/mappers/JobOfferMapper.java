@@ -1,9 +1,10 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 import org.springframework.data.domain.Page;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTOWithLinks;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.*;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyCreateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputDTO;
@@ -12,6 +13,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.EmploymentType;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobOffer;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.ApplicationConsts;
 
 import java.util.List;
 import java.util.Set;
@@ -107,16 +109,22 @@ public interface JobOfferMapper {
     @Mapping(target = "id",source = "jobOfferHash.id")
     JobOfferHashDTO toJobOfferHashDTO(JobOffer jobOffer);
 
-    default PageDTO<JobOfferOutputDTO> toPageResponse(Page<JobOffer> jobOfferPage) {
-        List<JobOfferOutputDTO> dtoList = jobOfferPage.stream().map(INSTANCE::toJobOfferOutputDto).toList();
+    default PageDTOWithLinks<JobOfferOutputDTO> toPageResponse(Page<JobOffer> page, HttpServletRequest request) {
+        List<JobOfferOutputDTO> dtoList = page.stream().map(INSTANCE::toJobOfferOutputDto).toList();
 
-        return new PageDTO<>(
+        String previousPageUrl = page.getNumber() == 0 ? null : request.getRequestURI().replace(ApplicationConsts.APPLICATION_CONTEXT, "")
+                + "?page=" + (page.getNumber() - 1) + "&size=" + page.getSize();
+        String nextPageUrl = page.isLast() ? null : request.getRequestURI().replace(ApplicationConsts.APPLICATION_CONTEXT, "")
+                + "?page=" + (page.getNumber() + 1) + "&size=" + page.getSize();
+        return new PageDTOWithLinks<>(
                 dtoList,
-                jobOfferPage.getNumber(),
-                jobOfferPage.getSize(),
-                jobOfferPage.getTotalElements(),
-                jobOfferPage.getTotalPages(),
-                jobOfferPage.isLast()
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast(),
+                previousPageUrl,
+                nextPageUrl
         );
     }
 
