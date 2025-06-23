@@ -22,6 +22,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.matching.model.JobOfferWithMatchScore;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.formatters.LocationFormatter;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.hash.JobOfferHashGenerator;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.BetterRetryable;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.JobOfferMapper;
@@ -183,6 +184,7 @@ public class JobOfferServiceImpl implements JobOfferService {
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
+    @BetterRetryable
     public JobOffer updateJobOffer(UUID id, JobOffer updatedFields, UUID specialisationId, Set<UUID> technologies, UUID locationId,  UUID companyId) {
         JobOffer existingJobOffer = jobOfferRepository.findByIdAndStateIsNot(id, JobOfferState.ARCHIVED).orElseThrow(JobOfferNotFoundException::new);
 
@@ -247,6 +249,7 @@ public class JobOfferServiceImpl implements JobOfferService {
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
+    @BetterRetryable
     public JobOffer createJobOffer(JobOffer jobOffer, Set<UUID> technologyIds, UUID specialisationId, UUID locationId, UUID companyId) {
 
         String hashContent = JobOfferHashGenerator.generateHash(jobOffer.getTitle(), jobOffer.getContent());
@@ -311,6 +314,7 @@ public class JobOfferServiceImpl implements JobOfferService {
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
+    @BetterRetryable
     public void archiveJobOffer(UUID id) {
         JobOffer jobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
         if (jobOffer.getState().equals(JobOfferState.PENDING)) {
@@ -334,6 +338,7 @@ public class JobOfferServiceImpl implements JobOfferService {
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
+    @BetterRetryable
     public void publishJobOffer(UUID id) {
         JobOffer jobOffer = jobOfferRepository.findById(id).orElseThrow(JobOfferNotFoundException::new);
         if (jobOffer.getState().equals(JobOfferState.ARCHIVED)) {
@@ -359,6 +364,7 @@ public class JobOfferServiceImpl implements JobOfferService {
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
+    @BetterRetryable
     public void archiveJobOfferBySystem(UUID id) {
         jobOfferRepository.findById(id)
                 .ifPresent(jobOffer -> {

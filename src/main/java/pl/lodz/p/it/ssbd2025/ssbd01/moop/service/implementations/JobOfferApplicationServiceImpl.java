@@ -24,6 +24,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.JobOfferRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.dao.ProfileRepository;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api.JobOfferApplicationService;
 import pl.lodz.p.it.ssbd2025.ssbd01.moop.storage.StorageService;
+import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.BetterRetryable;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.interceptors.OptimisticLockHandling;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.loggers.MethodCallLogged;
 
@@ -65,6 +66,7 @@ public class JobOfferApplicationServiceImpl implements JobOfferApplicationServic
             maxAttemptsExpression = "${retry.max.attempts}",
             backoff = @Backoff(delayExpression = "${retry.max.delay}")
     )
+    @BetterRetryable
     public JobApplication createJobOfferApplication(String login, UUID jobOfferId, MultipartFile file) {
         JobOffer jobOffer = jobOfferRepository.findByIdAndState(jobOfferId, JobOfferState.PUBLISHED)
                 .orElseThrow(JobOfferNotFoundException::new);
