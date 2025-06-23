@@ -2,6 +2,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.service.api;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.multipart.MultipartFile;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.jobofferapplication.JobOfferShortApplicationOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.JobApplication;
 
 import java.util.List;
@@ -16,5 +17,5 @@ public interface JobOfferApplicationService {
     JobApplication createJobOfferApplication(String login, UUID jobOfferId, MultipartFile file);
 
     @PreAuthorize("hasRole('CANDIDATE')")
-    JobApplication getJobApplicationForJobOffer(String login, UUID jobOfferId);
+    JobOfferShortApplicationOutputDTO getJobApplicationForJobOffer(String login, UUID jobOfferId);
 }
