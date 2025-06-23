@@ -52,6 +52,12 @@ public class I18n {
     public static final String UNAUTHORIZED = "unauthorized";
     public static final String ACCOUNT_BLOCKED_DUE_TO_INACTIVITY_CHECK_EMAIL_TO_ACTIVATE = "account.blocked.due.to.inactivity.check.email.to.activate";
 
+    public static final String LOGIN_ATTEMPT_ACCOUNT_NULL = "login.attempt.account.null";
+    public static final String LOGIN_ATTEMPT_IP_ADDRESS_EMPTY = "login.attempt.ip.address.empty";
+    public static final String LOGIN_ATTEMPT_IP_ADDRESS_TOO_LONG = "login.attempt.ip.address.invalid.length";
+    public static final String LOGIN_ATTEMPT_DATE_NULL = "login.attempt.date.null";
+    public static final String LOGIN_ATTEMPT_IP_ADDRESS_TOO_SHORT = "login.attempt.ip.address.too.short" ;
+
 
     /* moop exceptions*/
     public static final String PROFILE_ACCOUNT_NOT_FOUND_EXCEPTION = "profile.account.not.found.exception";

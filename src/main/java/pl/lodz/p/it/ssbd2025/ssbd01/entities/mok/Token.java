@@ -1,6 +1,8 @@
 package pl.lodz.p.it.ssbd2025.ssbd01.entities.mok;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,13 +32,17 @@ public class Token extends AbstractEntity {
     // jesli 2fa to hash kodu
     // jesli PASSWORD_RESET to content nie jest potrzebny
     // (już nie jedyny) przypadek kiedy content nie potrzebny to ACTIVATE_ACCOUNT
+    @Size(max = ValidationConsts.TOKEN_CONTENT_MAX_LENGTH,
+            message = ValidationConsts.TOKEN_CONTENT_TOO_LONG)
     @Column(name = DatabaseConsts.TOKEN_CONTENT, length = ValidationConsts.TOKEN_CONTENT_MAX_LENGTH)
     private String content;
 
+    @NotNull(message = ValidationConsts.TOKEN_TOKEN_TYPE_NULL)
     @Enumerated(EnumType.STRING)
     @Column(name = DatabaseConsts.TOKEN_TYPE, nullable = false, length = ValidationConsts.TOKEN_TOKEN_TYPE_MAX_LENGTH)
     private TokenType tokenType;
 
+    @NotNull(message = ValidationConsts.TOKEN_ACCOUNT_NULL)
     @ManyToOne
     @JoinColumn(name = DatabaseConsts.ACCOUNT_ID, nullable = false,
             referencedColumnName = DatabaseConsts.ID,
@@ -44,6 +50,7 @@ public class Token extends AbstractEntity {
             updatable = false)
     private Account account;
 
+    @NotNull(message = ValidationConsts.TOKEN_EXPIRES_AT_NULL)
     @Column(name = DatabaseConsts.TOKEN_EXPIRES_AT, nullable = false)
     private LocalDateTime expiresAt;
 
