@@ -66,7 +66,7 @@ public class JobOfferServiceImpl implements JobOfferService {
     private Specification<JobOffer> addStateSpecificationToFilter(String filter, JobOfferState state) {
         Specification<JobOffer> stateSpec = (root, query, cb) ->
                 cb.equal(root.get("state"), state);
-        Specification<JobOffer> filterSpec = RSQLJPASupport.toSpecification(filter);
+        Specification<JobOffer> filterSpec = RSQLJPASupport.toSpecification(filter, true);
         return Specification.where(stateSpec).and(filterSpec);
     }
 
@@ -292,7 +292,7 @@ public class JobOfferServiceImpl implements JobOfferService {
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
     public Page<JobOffer> findAllJobOffers(String filter, Pageable pageable) {
-        return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter), pageable);
+        return jobOfferRepository.findAll(RSQLJPASupport.toSpecification(filter, true), pageable);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
