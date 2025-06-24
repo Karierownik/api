@@ -37,7 +37,7 @@ public class BetterRetryableInterceptor {
                 BetterInterceptorRegistrator.transactionTracker.remove();
             }
 
-            if(transactionLifecycleTracker.getStatus() == TransactionSynchronization.STATUS_UNKNOWN){
+            if(transactionLifecycleTracker.getStatus() != TransactionSynchronization.STATUS_COMMITTED){
                 currentTry+=1;
                 log.warn("Retrying transaction for: " + joinPoint.getSignature() + ", for: " + currentTry + " time");
                 LoggingAspect.appendLog("Retrying transaction for: " + joinPoint.getSignature() + ", for: " + currentTry + " time", LoggingAspect.YELLOW);
