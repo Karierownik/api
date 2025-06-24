@@ -85,6 +85,10 @@ public interface JobOfferController {
     @GetMapping("/published/{id}")
     ResponseEntity<JobOfferDetailsOutputDTO> findPublishedJobOfferById(@PathVariable UUID id);
 
+    @Operation(
+            summary = "Find all locations."
+    )
+    @ApiResponse(responseCode = "200", description = "List of locations", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = PageDTO.class))))
     @PreAuthorize("permitAll()")
     @GetMapping(value = "locations/paginated",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<PageDTO<LocationOutputDTO>> findAllLocations(@RequestParam(value = "name", required = false) String name, Pageable pageable);
@@ -129,9 +133,9 @@ public interface JobOfferController {
 
     //MOOP-12
     @Operation(
-            summary = "MOK.12 - Publish Job Offer. Allowed roles:  MODERATOR"
+            summary = "MOOP.12 - Publish Job Offer. Allowed roles:  MODERATOR"
     )
-    @ApiResponse(responseCode = "204", description = "Job offers is published")
+    @ApiResponse(responseCode = "204", description = "Job offer published successfully, no content returned")
     @ApiResponse(
             responseCode = "401",
             description = "Unauthorized the user is not authenticated",

@@ -56,7 +56,7 @@ public interface SpecialisationController {
 
     //MOOP-19
     @Operation(
-            summary = "Create a new specialisation",
+            summary = "MOOP.19 - Create a new specialisation",
             description = "Allows a moderator to create a new specialisation. Requires the user to have the MODERATOR role."
     )
     @ApiResponse(responseCode = "201", description = "Specialisation created successfully, no content returned", headers = {@Header(name = HttpHeaders.LOCATION, description = "Uri to created specialisation", schema = @Schema(type = "string"))})

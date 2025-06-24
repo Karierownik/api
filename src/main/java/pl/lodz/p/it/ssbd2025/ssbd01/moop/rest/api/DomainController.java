@@ -24,7 +24,7 @@ public interface DomainController {
 
     //MOOP-19
     @Operation(
-            summary = "MOOP.19 - Get all domains. Allowed roles: ANONYMOUS, CANDIDATE, MODERATOR, ADMIN"
+            summary = "Get all domains. Allowed roles: ANONYMOUS, CANDIDATE, MODERATOR, ADMIN"
     )
     @ApiResponse(
             responseCode = "200",
