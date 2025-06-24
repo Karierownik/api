@@ -20,7 +20,7 @@ public interface MOOPLocationRepository extends Repository<Location, UUID> {
 
     List<Location> findAll();
 
-    @Query("SELECT DISTINCT l FROM Location l JOIN JobOffer jo ON l.id=jo.location.id")
+    @Query("SELECT DISTINCT l FROM Location l JOIN JobOffer jo ON l.id=jo.location.id WHERE jo.state='PUBLISHED'")
     Page<Location> findAllWithOffers(Pageable pageable);
 
     @Query("SELECT DISTINCT l FROM Location l JOIN JobOffer jo ON l.id=jo.location.id WHERE l.name ILIKE %:name% AND jo.state='PUBLISHED'")
