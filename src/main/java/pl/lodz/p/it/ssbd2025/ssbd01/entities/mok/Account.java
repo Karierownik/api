@@ -88,7 +88,6 @@ public class Account extends AbstractEntity {
     )
     private Location location;
 
-    @Future(message = ValidationConsts.ACCOUNT_BLOCKED_TILL_FUTURE)
     @Column(name = DatabaseConsts.ACCOUNT_BLOCKED_TILL)
     private LocalDateTime blockedTill;
 
