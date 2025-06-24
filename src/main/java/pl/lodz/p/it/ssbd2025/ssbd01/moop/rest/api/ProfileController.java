@@ -3,6 +3,7 @@ package pl.lodz.p.it.ssbd2025.ssbd01.moop.rest.api;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.extensions.Extension;
 import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -28,7 +29,21 @@ public interface ProfileController {
     @Operation(
             summary = "MOOP.1 - Create new profile. Allowed roles: CANDIDATE"
     )
-    @ApiResponse(responseCode = "204", description = "Job offers is published")
+    @ApiResponse(
+            responseCode = "201",
+            description = "Profile created successfully",
+            content = {
+                    @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema()
+                    )
+            },
+            headers = @Header(
+                    name = HttpHeaders.LOCATION,
+                    description = "Location of the created profile",
+                    schema = @Schema(type = "string", format = "uri")
+            )
+    )
     @ApiResponse(
             responseCode = "401",
             description = "Unauthorized the user is not authenticated",
