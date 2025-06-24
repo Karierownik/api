@@ -72,9 +72,9 @@ public class JobOfferServiceImpl implements JobOfferService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true, transactionManager = "moopTransactionManager")
     @Override
-    public List<JobOffer> findAllPublishedJobOffers(String filter) {
+    public Page<JobOffer> findAllPublishedJobOffers(String filter, Pageable pageable) {
         Specification<JobOffer> stateSpec = addStateSpecificationToFilter(filter, JobOfferState.PUBLISHED);
-        return jobOfferRepository.findAll(stateSpec);
+        return jobOfferRepository.findAll(stateSpec, pageable);
     }
 
     @Override

@@ -8,6 +8,7 @@ import pl.lodz.p.it.ssbd2025.ssbd01.dto.PageDTOWithLinks;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.joboffer.JobOfferOutputDTO;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JobOfferPaginationTest extends JobOfferIntegrationTestBase {
 
@@ -73,5 +74,64 @@ class JobOfferPaginationTest extends JobOfferIntegrationTestBase {
         assertEquals(0, response.content().size());
 
 
+    }
+
+    @Test
+    void shouldReturnPageOfJobOffers_PreviousPageNull() {
+        var response = RestAssured.given()
+                .queryParam("size", 1)
+                .queryParam("page", 0)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {
+                });
+        assertEquals(1, response.size());
+        assertEquals(1, response.content().size());
+        assertNull(response.previousPage());
+        assertEquals("/job-offers?page=1&size=1", response.nextPage());
+    }
+
+    @Test
+    void shouldReturnPageOfJobOffers_NextPageNull() {
+        var response = RestAssured.given()
+                .queryParam("size", 1)
+                .queryParam("page", 2)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {
+                });
+
+        assertEquals(1, response.size());
+        assertEquals(1, response.content().size());
+        assertEquals("/job-offers?page=1&size=1", response.previousPage());
+        assertNull(response.nextPage());
+    }
+
+    @Test
+    void shouldReturnPageOfJobOffers_CorrectLinks() {
+        var response = RestAssured.given()
+                .queryParam("size", 1)
+                .queryParam("page", 1)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .get(BASE_URI)
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .body()
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {
+                });
+
+        assertEquals(1, response.size());
+        assertEquals(1, response.content().size());
+        assertEquals("/job-offers?page=0&size=1", response.previousPage());
+        assertEquals("/job-offers?page=2&size=1",response.nextPage());
     }
 }

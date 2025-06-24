@@ -49,13 +49,9 @@ public class JobOfferControllerImpl implements JobOfferController {
     }
 
     @Override
-    public ResponseEntity<List<JobOfferOutputDTO>> findAllPublishedJobOffers(String filter) {
-        List<JobOffer> jobOffers = jobOfferService.findAllPublishedJobOffers(filter);
-        List<JobOfferOutputDTO> outputDTOs = jobOffers.stream().map(
-                JobOfferMapper.INSTANCE::toJobOfferOutputDto
-        ).toList();
-        if (jobOffers.isEmpty()) return ResponseEntity.noContent().build();
-        return ResponseEntity.ok(outputDTOs);
+    public ResponseEntity<PageDTOWithLinks<JobOfferOutputDTO>> findAllPublishedJobOffers(String filter, Pageable pageable, HttpServletRequest request) {
+        Page<JobOffer> page = jobOfferService.findAllPublishedJobOffers(filter, pageable);
+        return ResponseEntity.ok(JobOfferMapper.INSTANCE.toPageResponse(page, request));
     }
 
     @Override

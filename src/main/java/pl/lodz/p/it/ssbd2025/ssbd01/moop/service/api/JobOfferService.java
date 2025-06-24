@@ -21,7 +21,7 @@ public interface JobOfferService {
     List<JobOfferWithMatchScore> findJobOffersMatchingCandidate(String login);
 
     @PreAuthorize("permitAll()")
-    List<JobOffer> findAllPublishedJobOffers(String filter);
+    Page<JobOffer> findAllPublishedJobOffers(String filter, Pageable pageable);
 
     @PreAuthorize("permitAll()")
     Page<Location> findAllLocations(String name, Pageable pageable);
