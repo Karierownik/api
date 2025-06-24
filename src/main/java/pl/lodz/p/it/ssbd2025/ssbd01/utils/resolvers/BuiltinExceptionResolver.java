@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.InvalidDataAccessResourceUsageException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.PayloadTooLargeException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.MessageOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.ProblemDetailsDto;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.consts.I18n;
 
@@ -177,17 +177,84 @@ public class BuiltinExceptionResolver {
     }
 
     @ExceptionHandler(RSQLException.class)
-    public ResponseEntity<MessageOutputDTO> handleRSQLException(RSQLException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(I18n.RSQL_INVALID_REQUEST_EXCEPTION));
+    public ResponseEntity<ProblemDetailsDto> handleRSQLException(RSQLException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsDto problemDetails = ProblemDetailsDto.builder()
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Bad request")
+                .detail("RSQL invalid request")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 
     @ExceptionHandler(RSQLParserException.class)
-    public ResponseEntity<MessageOutputDTO> handleRSQLParseException(RSQLParserException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(I18n.RSQL_PARSE_EXCEPTION));
+    public ResponseEntity<ProblemDetailsDto> handleRSQLParseException(RSQLParserException e, HttpServletRequest request) {
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsDto problemDetails = ProblemDetailsDto.builder()
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Bad request")
+                .detail("RSQL parsing error")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 
     @ExceptionHandler(InvalidDataAccessResourceUsageException.class)
-    public ResponseEntity<MessageOutputDTO> handleInvalidDataAccessResourceUsageException(InvalidDataAccessResourceUsageException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageOutputDTO(I18n.RSQL_INVALID_PROPERTY_SPECIFIED_FOR_CONDITION_EXCEPTION));
+    public ResponseEntity<ProblemDetailsDto> handleInvalidDataAccessResourceUsageException(InvalidDataAccessResourceUsageException e, HttpServletRequest request) {
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsDto problemDetails = ProblemDetailsDto.builder()
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Bad request")
+                .detail("Invalid data access resource usage")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ProblemDetailsDto> handlePropertyReferenceException(PropertyReferenceException e, HttpServletRequest request) {
+
+        String kebabType = e.getClass().getName().replace("Exception$", "").replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase();
+
+        ProblemDetailsDto problemDetails = ProblemDetailsDto.builder()
+                .type("tag:pl.lodz.p.it.ssbd2025.ssbd01, 2025:bad-request." + kebabType)
+                .title("Bad request")
+                .detail("Invalid property reference exception")
+                .exception(e.getClass().getSimpleName())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .instance(request.getRequestURI())
+                .message(e.getMessage())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problemDetails);
     }
 }

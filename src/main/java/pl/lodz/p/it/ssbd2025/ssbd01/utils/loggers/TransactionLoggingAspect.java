@@ -31,6 +31,7 @@ public class TransactionLoggingAspect {
         sb.append("  With propagation:").append(transactional.propagation());
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionLifecycleLogger(id));
+        LoggingAspect.appendLog(TransactionSynchronizationManager.getCurrentTransactionName(), LoggingAspect.CYAN);
 
         LoggingAspect.appendLog(sb.toString(), transactional.readOnly() ? LoggingAspect.CYAN : LoggingAspect.PURPLE);
     }
