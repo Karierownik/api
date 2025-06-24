@@ -61,7 +61,7 @@ public interface JobOfferController {
     @ApiResponse(responseCode = "400", description = "Invalid property specified in RSQL condition", extensions = @Extension(name = "i18n", properties = @ExtensionProperty(name = "key", value = "rsql.invalid.property.specified.for.condition.exception")), content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetailsDto.class)))
     @PreAuthorize("permitAll()")
     @GetMapping("/published")
-    ResponseEntity<List<JobOfferOutputDTO>> findAllPublishedJobOffers(@RequestParam(value = "filter", required = false) String filter);
+    ResponseEntity<PageDTOWithLinks<JobOfferOutputDTO>> findAllPublishedJobOffers(@RequestParam(value = "filter", required = false) String filter, Pageable pageable, HttpServletRequest request);
 
     //MOOP-9
     @Operation(

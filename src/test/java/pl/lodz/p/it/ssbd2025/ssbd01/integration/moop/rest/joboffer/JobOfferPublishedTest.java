@@ -11,8 +11,6 @@ import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.notfound.moop.TechnologyNotFoundException;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.TechnologyMapper;
 
-import java.util.List;
-
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
@@ -29,10 +27,10 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<List<JobOfferOutputDTO>>() {});
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {});
 
-        assertThat(response).isNotEmpty();
-        response.forEach(jobOffer -> {
+        assertThat(response.content()).isNotEmpty();
+        response.content().forEach(jobOffer -> {
             assertThat(jobOffer.title()).containsIgnoringCase(title);
         });
 
@@ -69,7 +67,7 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
                 .queryParam("filter", filter)
                 .get(BASE_URI + "/published")
                 .then()
-                .statusCode(HttpStatus.NO_CONTENT.value());
+                .statusCode(HttpStatus.OK.value());
 
         var response = RestAssured.given()
                 .queryParam("filter", filter)
@@ -96,7 +94,7 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
                 .queryParam("filter", filter)
                 .get(BASE_URI + "/published")
                 .then()
-                .statusCode(HttpStatus.NO_CONTENT.value());
+                .statusCode(HttpStatus.OK.value());
 
         var response = RestAssured.given()
                 .queryParam("filter", filter)
@@ -122,7 +120,7 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
                 .queryParam("filter", filter)
                 .get(BASE_URI + "/published")
                 .then()
-                .statusCode(HttpStatus.NO_CONTENT.value());
+                .statusCode(HttpStatus.OK.value());
 
         var response = RestAssured.given()
                 .queryParam("filter", filter)
@@ -151,11 +149,11 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<List<JobOfferOutputDTO>>() {});
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {});
 
-        assertThat(response).isNotEmpty();
+        assertThat(response.content()).isNotEmpty();
         Technology mongo = moopTestService.findTechnologyByName(technology).orElseThrow(TechnologyNotFoundException::new);
-        response.forEach(jobOffer -> {
+        response.content().forEach(jobOffer -> {
             assertThat(jobOffer.technologies()).contains(TechnologyMapper.INSTANCE.toTechnologyOutputDTO(mongo));
         });
     }
@@ -171,24 +169,14 @@ class JobOfferPublishedTest extends JobOfferIntegrationTestBase{
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .body()
-                .as(new TypeRef<List<JobOfferOutputDTO>>() {});
+                .as(new TypeRef<PageDTOWithLinks<JobOfferOutputDTO>>() {});
 
-        assertThat(response).isNotEmpty();
-        response.forEach(jobOffer -> {
+        assertThat(response.content()).isNotEmpty();
+        response.content().forEach(jobOffer -> {
             assertThat(jobOffer.specialisationName()).containsIgnoringCase(specialisation);
         });
     }
 
-    @Test
-    void shouldFilterJobOffersByTitle_NoContent() {
-        String title = "Brainfuck";
-        String filter = "title=ilike=%s".formatted(title);
-        RestAssured.given()
-                .queryParam("filter", filter)
-                .get(BASE_URI + "/published")
-                .then()
-                .statusCode(HttpStatus.NO_CONTENT.value());
-    }
 
     @Test
     void shouldNotFilterJobOffersRSQLParseException_BadRequest() {
