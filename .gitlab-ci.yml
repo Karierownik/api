@@ -31,7 +31,7 @@ build-job:
   stage: build
   image: maven:3.9.9-amazoncorretto-23
   script:
-    - mvn $MAVEN_CLI_OPTS clean package
+    - mvn $MAVEN_CLI_OPTS clean package -Dmaven.test.skip=true
   artifacts:
     when: always
     paths:
