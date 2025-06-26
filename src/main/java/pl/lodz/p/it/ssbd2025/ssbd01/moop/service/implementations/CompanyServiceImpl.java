@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanyOutputDTO;
+import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.company.CompanySignedOutputDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Company;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.moop.NoFileSelectedException;
 import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.conflict.AppOptimisticLockException;
@@ -97,6 +97,7 @@ public class CompanyServiceImpl implements CompanyService {
         if (file == null || file.isEmpty()) {
             throw new NoFileSelectedException();
         }
+        storageService.validateIsImage(file);
         if (company.getImageUrl() != null) {
             storageService.removeFile(company.getImageUrl());
         }

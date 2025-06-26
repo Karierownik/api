@@ -57,7 +57,8 @@ public class StorageServiceImpl implements StorageService {
         }
     }
 
-    private void validateIsImage(MultipartFile file) {
+    @Override
+    public void validateIsImage(MultipartFile file) {
         List<String> allowedTypes = List.of("image/jpeg", "image/png", "image/svg+xml");
         if (!allowedTypes.contains(file.getContentType())) {
             throw new BadFileTypeException();
@@ -77,20 +78,12 @@ public class StorageServiceImpl implements StorageService {
 
     @Override
     public String uploadTechnologyImage(MultipartFile file) {
-        validateIsImage(file);
         return uploadFile(TECHNOLOGY_IMAGE_BUCKET, file);
     }
 
     @Override
     public String uploadCompanyImage(MultipartFile file) {
-        validateIsImage(file);
         return uploadFile(COMPANY_IMAGE_BUCKET, file);
-    }
-
-    @Override
-    public String uploadAccountImage(MultipartFile file) {
-        validateIsImage(file);
-        return uploadFile(ACCOUNT_IMAGE_BUCKET, file);
     }
 
     private String generatePresignedUrl(String bucketName,

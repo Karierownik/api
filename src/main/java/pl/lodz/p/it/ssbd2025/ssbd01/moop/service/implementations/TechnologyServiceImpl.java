@@ -110,6 +110,7 @@ public class TechnologyServiceImpl implements TechnologyService {
         if (file == null || file.isEmpty()) {
             throw new NoFileSelectedException();
         }
+        storageService.validateIsImage(file);
         if (technology.getImageUrl() != null) {
             storageService.removeFile(technology.getImageUrl());
         }
