@@ -101,7 +101,7 @@ public class SecurityConfig {
                                         "/api/accounts/update-email",
                                         "/api/accounts/revoke-email-update",
                                         "/swagger-ui/*",
-                                        "/v3/api-docs/**",
+                                        "/api/v3/api-docs/**",
                                         "/actuator/**")
                                 .permitAll()
                                 .anyRequest().authenticated())
