@@ -11,8 +11,8 @@ import java.io.IOException;
 @Component
 public class InstanceNameHeader implements Filter {
 
-    @Value("${server.name}")
-    private String name;
+    @Value("${instance.name}")
+    private String instanceName;
 
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
@@ -22,7 +22,7 @@ public class InstanceNameHeader implements Filter {
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
         HttpServletResponse httpServletResponse = (HttpServletResponse) servletResponse;
-        httpServletResponse.setHeader("X-Instance-Name", "header value");
+        httpServletResponse.setHeader("X-Instance-Name", instanceName);
         filterChain.doFilter(servletRequest, servletResponse);
     }
 
