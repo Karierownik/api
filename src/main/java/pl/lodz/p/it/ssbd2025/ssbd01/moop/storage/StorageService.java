@@ -5,13 +5,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public interface StorageService {
+    void validateIsImage(MultipartFile file);
+
     void validateIsPDf(MultipartFile file);
 
     String uploadTechnologyImage(MultipartFile file);
 
     String uploadCompanyImage(MultipartFile file);
-
-    String uploadAccountImage(MultipartFile file);
 
     String getPresignedCvUrl(String cvUrl);
 
