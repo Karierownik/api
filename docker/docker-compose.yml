@@ -1,0 +1,68 @@
+services:
+  spring-app1:
+    image: registry.gitlab.com/iitpl/ssbd/2025/01/api:latest
+    container_name: spring-app1
+    restart: unless-stopped
+    networks:
+      - deployment_network
+    environment:
+      - DB_ADMIN_DS_URL=jdbc:postgresql://postgres/ssbd01
+      - DB_MOK_DS_URL=jdbc:postgresql://postgres/ssbd01
+      - DB_MOOP_DS_URL=jdbc:postgresql://postgres/ssbd01
+      - FRONT_URL=https://team-1.proj-sum.it.p.lodz.pl
+      - LOG_DIR=/var/log/ssbd01
+      - MAIL_HOST=smtp.gmail.com
+      - MAIL_PORT=465
+      - MAIL_USERNAME=karierownik01@gmail.com
+      - MAIL_PASSWORD=<PASSWORD>
+      - MAIL_ENCODING=UTF-8
+      - MINIO_ACCESS=admin
+      - MINIO_SECRET=<PASSWORD>
+      - MINIO_URL=http://minio1:9000
+      - MAIL_PROTOCOL=smtp
+      - MAIL_AUTH=true
+      - MAIL_SSL=true
+      - MAIL_FROM=karierownik01@gmail.com
+      - EUREKA_URI=http://eureka:8761/eureka
+      - SECURITY_USERNAME=admin
+      - SECURITY_PASSWORD=<PASSWORD>
+      - JWT_KEY=<JWT>
+      - INSTANCE_NAME=spring-app1
+    volumes:
+      - /var/log/ssbd01:/var/log/ssbd01
+
+  spring-app2:
+    image: registry.gitlab.com/iitpl/ssbd/2025/01/api:latest
+    container_name: spring-app2
+    restart: unless-stopped
+    networks:
+      - deployment_network
+    environment:
+      - DB_ADMIN_DS_URL=jdbc:postgresql://postgres/ssbd01
+      - DB_MOK_DS_URL=jdbc:postgresql://postgres/ssbd01
+      - DB_MOOP_DS_URL=jdbc:postgresql://postgres/ssbd01
+      - FRONT_URL=https://team-1.proj-sum.it.p.lodz.pl
+      - LOG_DIR=/var/log/ssbd01
+      - MAIL_HOST=smtp.gmail.com
+      - MAIL_PORT=465
+      - MAIL_USERNAME=karierownik01@gmail.com
+      - MAIL_PASSWORD=<PASSWORD>
+      - MAIL_ENCODING=UTF-8
+      - MINIO_ACCESS=admin
+      - MINIO_SECRET=<PASSWORD>
+      - MINIO_URL=http://minio1:9000
+      - MAIL_PROTOCOL=smtp
+      - MAIL_AUTH=true
+      - MAIL_SSL=true
+      - MAIL_FROM=karierownik01@gmail.com
+      - EUREKA_URI=http://eureka:8761/eureka
+      - SECURITY_USERNAME=admin
+      - SECURITY_PASSWORD=<PASSWORD>
+      - JWT_KEY=<JWT>
+      - INSTANCE_NAME=spring-app2
+    volumes:
+      - /var/log/ssbd01:/var/log/ssbd01
+
+networks:
+  deployment_network:
+    external: true
