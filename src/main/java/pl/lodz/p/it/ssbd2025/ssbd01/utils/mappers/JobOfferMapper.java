@@ -43,7 +43,7 @@ public interface JobOfferMapper {
     @Mapping(source = "jobOffer", target = "jobOffer", qualifiedByName = "mapToJobOffer")
     JobOfferWithMatchScoreOutputDTO toJobOfferWithMatchScore(JobOfferWithMatchScore jobOfferWithMatchScore);
 
-    @Mapping(target = "technologies", ignore = true)
+    @Mapping(target = "technologies", expression = "java(null)")
     JobOffer toJobOffer(JobOfferUpdateDTO jobOfferUpdateDTO);
 
     void updateJobOffer(JobOffer updatedFields, @MappingTarget JobOffer jobOffer);

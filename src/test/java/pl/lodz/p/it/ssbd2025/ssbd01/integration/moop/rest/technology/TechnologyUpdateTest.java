@@ -6,12 +6,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyOutputForUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.dto.moop.technology.TechnologyUpdateDTO;
 import pl.lodz.p.it.ssbd2025.ssbd01.entities.moop.Technology;
+import pl.lodz.p.it.ssbd2025.ssbd01.exceptions.badrequest.BadFileTypeException;
 import pl.lodz.p.it.ssbd2025.ssbd01.utils.mappers.TechnologyMapper;
 
+import java.io.IOException;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 
 class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
 
@@ -166,4 +174,88 @@ class TechnologyUpdateTest extends TechnologyIntegrationTestBase {
                 .statusCode(HttpStatus.BAD_REQUEST.value());
 
     }
+
+    @Test
+    void shouldUpdateTechnologyImage() throws IOException {
+        TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
+
+        MockMultipartFile multipartFile = new MockMultipartFile("image", "image.png", "image/png", "image".getBytes());
+
+        when(storageService.uploadTechnologyImage(any(MultipartFile.class))).thenReturn("image.png");
+
+        RestAssured.given()
+                .contentType(ContentType.MULTIPART)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .multiPart("file", multipartFile.getName(), multipartFile.getBytes(), multipartFile.getContentType())
+                .post(BASE_URI + "/%s/upload".formatted(technology.id()))
+                .then()
+                .statusCode(HttpStatus.OK.value());
+
+        assertEquals("image.png", moopTestService.findTechnologyById(technology.id()).getImageUrl());
+    }
+
+    @Test
+    void shouldNotUpdateTechnologyImage_InvalidFileType() throws IOException {
+        TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
+
+        MockMultipartFile multipartFile = new MockMultipartFile("image", "test.csv", "text/csv", "image".getBytes());
+
+        doThrow(new BadFileTypeException()).when(storageService).validateIsImage(any());
+
+        RestAssured.given()
+                .contentType(ContentType.MULTIPART)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .multiPart("file", multipartFile.getName(), multipartFile.getBytes(), multipartFile.getContentType())
+                .post(BASE_URI + "/%s/upload".formatted(technology.id()))
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldNotUpdateTechnologyImage_EmptyFile() {
+        TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
+
+        MockMultipartFile multipartFile = new MockMultipartFile("image", "test.pdf", "file/pdf", "image".getBytes());
+
+        when(storageService.uploadTechnologyImage(any(MultipartFile.class))).thenReturn("image.png");
+
+        RestAssured.given()
+                .contentType(ContentType.MULTIPART)
+                .cookie(moderatorAuthCookie.getName(), moderatorAuthCookie.getValue())
+                .multiPart("file", multipartFile.getName(), new byte[0], multipartFile.getContentType())
+                .post(BASE_URI + "/%s/upload".formatted(technology.id()))
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void shouldUpdateTechnologyImage_Forbidden() throws IOException {
+        TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
+
+        MockMultipartFile multipartFile = new MockMultipartFile("image", "image.png", "image/png", "image".getBytes());
+
+        RestAssured.given()
+                .contentType(ContentType.MULTIPART)
+                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
+                .multiPart("file", multipartFile.getName(), multipartFile.getBytes(), multipartFile.getContentType())
+                .post(BASE_URI + "/%s/upload".formatted(technology.id()))
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
+    void shouldUpdateTechnologyImage_Unauthorized() throws IOException {
+        TechnologyOutputForUpdateDTO technology = TechnologyMapper.INSTANCE.toTechnologyOutputForUpdateDTO(technologyList.getFirst());
+
+        MockMultipartFile multipartFile = new MockMultipartFile("image", "image.png", "image/png", "image".getBytes());
+
+        RestAssured.given()
+                .contentType(ContentType.MULTIPART)
+                .multiPart("file", multipartFile.getName(), multipartFile.getBytes(), multipartFile.getContentType())
+                .post(BASE_URI + "/%s/upload".formatted(technology.id()))
+                .then()
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
+    }
+
+
 }
