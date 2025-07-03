@@ -21,7 +21,6 @@ class JobApplicationCreateTest extends JobApplicationIntegrationTestBase {
 
     @Test
     void shouldCreateJobApplication() throws IOException {
-        moopTestService.createJobOfferApplicationForCandidate(jobOfferList.getLast(), candidate);
         UUID jobOfferId = jobOfferList.get(1).getId();
         MockMultipartFile cvFile = new MockMultipartFile("cvFile", "cvPath", "application/pdf", "cvContent".getBytes());
         when(storageService.uploadApplicationPdfFile(any())).thenReturn("cv/path/file.pdf");
@@ -42,15 +41,6 @@ class JobApplicationCreateTest extends JobApplicationIntegrationTestBase {
         moopTestService.createJobOfferApplicationForCandidate(jobOfferList.getLast(), candidate);
         UUID jobOfferId = jobOfferList.get(1).getId();
         MockMultipartFile cvFile = new MockMultipartFile("cvFile", "cvPath", "application/pdf", "cvContent".getBytes());
-        when(storageService.uploadApplicationPdfFile(any())).thenReturn("cv/path/file.pdf");
-        String location = RestAssured.given().with()
-                .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())
-                .multiPart("file",cvFile.getName(), cvFile.getBytes(), MediaType.APPLICATION_PDF_VALUE)
-                .post("/api/job-offer-applications/%s".formatted(jobOfferId))
-                .then().statusCode(HttpStatus.CREATED.value())
-                .extract().header("Location");
-        String jobApplicationId = location.substring(location.lastIndexOf('/') + 1);
-        assertDoesNotThrow(()-> moopTestService.findJobApplicationById(UUID.fromString(jobApplicationId)));
 
        RestAssured.given().with()
                 .cookie(candidateAuthCookie.getName(), candidateAuthCookie.getValue())

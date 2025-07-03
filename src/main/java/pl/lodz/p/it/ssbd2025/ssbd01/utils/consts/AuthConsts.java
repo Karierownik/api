@@ -19,6 +19,5 @@ public class AuthConsts {
     public static final long REFRESH_TOKEN_TTL = 15;
     public static final long ONE_TIME_CODE_TTL = 5;
 
-    public static final ChronoUnit TOKEN_TTL_UNIT= ChronoUnit.MINUTES;
-
+    public static final ChronoUnit TOKEN_TTL_UNIT= ChronoUnit.HOURS;
 }
