@@ -64,11 +64,7 @@ public class TechnologyServiceImpl implements TechnologyService {
         try {
             return technologyRepository.saveAndFlush(technology);
         } catch (DataIntegrityViolationException e) {
-            if (e.getMessage().contains("technology_name_key")) {
-                throw new TechnologyNameAlreadyExistsException();
-            } else {
-                throw e;
-            }
+            throw new TechnologyNameAlreadyExistsException();
         }
     }
 
@@ -86,11 +82,7 @@ public class TechnologyServiceImpl implements TechnologyService {
         try {
             return technologyRepository.saveAndFlush(technology);
         } catch (DataIntegrityViolationException e) {
-            if (e.getMessage().contains("technology_name_key")) {
-                throw new TechnologyNameAlreadyExistsException();
-            } else {
-                throw e;
-            }
+            throw new TechnologyNameAlreadyExistsException();
         }
     }
 

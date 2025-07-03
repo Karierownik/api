@@ -77,7 +77,7 @@ public class JobOfferApplicationServiceImpl implements JobOfferApplicationServic
         List<JobApplication> jobApplications = jobApplicationRepository
                 .findAllByProfile_Account_LoginAndCreatedAtAfter(login, LocalDateTime.now().minusHours(24));
 
-        if (jobApplications.size() > currentProfile.getApplicationLimit()) throw new ApplicationLimitExceededException();
+        if (jobApplications.size() >= currentProfile.getApplicationLimit()) throw new ApplicationLimitExceededException();
 
         JobApplication jobApplication = new JobApplication(
                 currentProfile,
