@@ -1,0 +1,23 @@
+services:
+  mariadb:
+    image: mariadb:12.0.2-ubi10
+    container_name: mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-rootpass}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-ssbd01}
+
+      DB_ADMIN_USERNAME: ${DB_ADMIN_USERNAME:-admin}
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:-admin}
+      DB_MOK_USERNAME: ${DB_MOK_USERNAME:-mok}
+      DB_MOK_PASSWORD: ${DB_MOK_PASSWORD:-mok}
+      DB_MOOP_USERNAME: ${DB_MOOP_USERNAME:-moop}
+      DB_MOOP_PASSWORD: ${DB_MOOP_PASSWORD:-moop}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      # skrypt inicjalizacyjny będzie wykonany jako root przy pierwszym starcie
+      - ./config/init-users.sh:/docker-entrypoint-initdb.d/init-users.sh:ro
+volumes:
+  mariadb-data:

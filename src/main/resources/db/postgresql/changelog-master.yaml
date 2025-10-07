@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      relativeToChangelogFile: true
+      file: init.sql
+  - includeAll:
+      relativeToChangelogFile: true
+      path: changelogs
+
+

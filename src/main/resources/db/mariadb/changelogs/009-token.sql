@@ -1,0 +1,2 @@
+insert into `token` (`created_at`, `expires_at`, `modified_at`, `version`, `account_id`, `created_by`, `id`, `modified_by`, `type`, `content`)
+values  ('2025-10-07 19:14:22.738820', '2026-03-30 13:10:11.000000', null, 0, 'e8f11b85-853b-4f35-8581-82e6f4b92f8f', null, '9d641872-cb74-4912-8bf6-2839d66c6e3e', null, 'VERIFY_ACCOUNT', null);

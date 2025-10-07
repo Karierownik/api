@@ -1,0 +1,4 @@
+insert into domain (`created_at`, `modified_at`, `version`, `created_by`, `id`, `modified_by`, `name`, `description`)
+values  ('2025-05-01 08:00:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000001', null, 'Development', 'Design, implementation, and maintenance of software systems across all platforms'),
+        ('2025-05-01 08:20:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000002', null, 'Data Science', 'Extracting insights and building data-driven solutions through analytics and AI'),
+        ('2025-05-01 08:15:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000003', null, 'Architecture', 'High-level design and strategic direction of technology systems');

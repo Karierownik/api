@@ -1,0 +1,2 @@
+insert into `profile` (`application_limit`, `created_at`, `modified_at`, `version`, `account_id`, `created_by`, `id`, `modified_by`, `preferred_employment_type_name`, `preferred_work_mode`)
+values  (5, '2025-10-07 19:14:23.233008', null, 0, '53fef3e2-699e-4339-a383-80bce8f6c6c5', null, '101ceb18-a721-42b0-908b-c5504a28bcc3', null, 'FULL_TIME', 'REMOTE');

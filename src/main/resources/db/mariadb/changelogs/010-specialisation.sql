@@ -1,0 +1,6 @@
+insert into `specialisation` (`created_at`, `modified_at`, `version`, `created_by`, `domain_id`, `id`, `modified_by`, `name`, `description`)
+values  ('2025-05-01 09:00:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000001', '73000000-0000-0000-0000-000000000001', null, 'Backend Development', 'Building server-side logic, APIs, and database interactions'),
+        ('2025-05-01 09:05:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000001', '73000000-0000-0000-0000-000000000002', null, 'Frontend Development', 'Creating user interfaces and client-side functionality'),
+        ('2025-05-01 09:45:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000002', '73000000-0000-0000-0000-000000000003', null, 'Machine Learning', 'Developing algorithms that learn from and make predictions on data'),
+        ('2025-05-01 09:50:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000002', '73000000-0000-0000-0000-000000000004', null, 'Data Analytics', 'Extracting insights from data through statistical analysis'),
+        ('2025-05-01 10:30:00.000000', null, 1, null, 'd0000000-0000-0000-0000-000000000003', '73000000-0000-0000-0000-000000000007', null, 'Cloud Architecture', 'Designing scalable, secure and cost-effective cloud solutions');

@@ -1,0 +1,2 @@
+insert into company (`id`, `version`, `created_by`, `created_at`, `modified_at`, `modified_by`, `name`, `img_url`, `email`)
+values  ('00000000-0000-0000-0000-000000000001', 1, null, '2025-06-10 09:25:00.000000', '2025-06-10 09:25:00.000000', null, 'Karierownik', null, null);

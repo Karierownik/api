@@ -27,7 +27,7 @@ public class DatabaseConsts {
     public static final String ACCOUNT_VERIFIED = "verified";
     public static final String ACCOUNT_IS_PASSWORD_CHANGE_REQUIRED = "is_password_change_required";
     public static final String ACCOUNT_LOCATION_ID = "location_id";
-    public static final String ACCOUNT_LOCATION_ID_FK = "location_id_fk";
+    public static final String ACCOUNT_LOCATION_ID_FK = "account_location_id_fk";
     public static final String ACCOUNT_BLOCKED_TILL = "blocked_till";
     public static final String ACCOUNT_ROLE_TABLE = "account_role";
     public static final String ACCOUNT_ROLE_ID = "account_role_id";
@@ -72,7 +72,7 @@ public class DatabaseConsts {
     public static final String JOB_OFFER_STATE = "state";
     public static final String JOB_OFFER_EXPIRATION_DATE = "expiration_date";
     public static final String JOB_OFFER_LOCATION_ID = "location_id";
-    public static final String JOB_OFFER_LOCATION_ID_FK = "location_id_fk";
+    public static final String JOB_OFFER_LOCATION_ID_FK = "job_offer_location_id_fk";
 
     public static final String JOB_OFFER_COMPANY_ID = "company_id";
     public static final String JOB_OFFER_COMPANY_ID_FK = "company_id_fk";
@@ -106,7 +106,7 @@ public class DatabaseConsts {
     public static final String PROFILE_LOCATION_PROFILE_ID = "profile_id";
     public static final String PROFILE_LOCATION_PROFILE_ID_FK = "profile_id_fk";
     public static final String PROFILE_LOCATION_LOCATION_ID = "location_id";
-    public static final String PROFILE_LOCATION_LOCATION_ID_FK = "location_id_fk";
+    public static final String PROFILE_LOCATION_LOCATION_ID_FK = "profile_location_location_id_fk";
     public static final String PROFILE_EMPLOYMENT_TYPE_NAME = "preferred_employment_type_name";
 
     /* attributes */

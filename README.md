@@ -34,14 +34,24 @@ git push -uf origin main
 
 ## Test and Deploy
 
-Use the built-in continuous integration in GitLab.
+By default, the application starts with the configuration for PostgreSQL.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+To use MariaDB instead, set the active Spring profile to `mariadb`:
 
+- **When running in a container:**  
+Add the following environment variable to your container configuration:
+    ```
+    SPRING_PROFILES_ACTIVE=mariadb
+    ```
+
+- **When running locally from the command line:**  
+Pass the following argument:
+    ```
+    -Dspring.profiles.active=mariadb
+    ```
+
+- **When running in IntelliJ IDEA:**  
+  Go to **Run / Edit Configurations** and set `mariadb` in the **Active profiles** field.
 ***
 
 # Editing this README
