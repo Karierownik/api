@@ -78,7 +78,8 @@ public class SecurityConfig {
                                         "/api/auth/two-factor",
                                         "/api/auth/password-change",
                                         "/api/auth/code-login/request",
-                                        "/api/auth/code-login/verify"
+                                        "/api/auth/code-login/verify",
+                                        "/api/actuator-liveness/flip"
                                 ).anonymous()
                                 .requestMatchers(
                                         HttpMethod.GET,
